@@ -1,4 +1,5 @@
 using VejleProcurement.Application.Cases;
+using VejleProcurement.Application.Screening;
 
 namespace VejleProcurement.Web.Endpoints;
 
@@ -28,6 +29,36 @@ public static class CaseEndpoints
             return procurementCase is null ? Results.NotFound() : Results.Ok(procurementCase);
         });
 
+        group.MapPost("/{caseId:guid}/screening/start", async (
+            Guid caseId,
+            ScreeningWorkflowService screeningWorkflowService,
+            CancellationToken cancellationToken) =>
+            ToResult(await screeningWorkflowService.StartAsync(caseId, cancellationToken)));
+
+        group.MapGet("/{caseId:guid}/screening", async (
+            Guid caseId,
+            ScreeningWorkflowService screeningWorkflowService,
+            CancellationToken cancellationToken) =>
+            ToResult(await screeningWorkflowService.GetAsync(caseId, cancellationToken)));
+
+        group.MapPut("/{caseId:guid}/screening/answers", async (
+            Guid caseId,
+            SaveScreeningAnswersCommand command,
+            ScreeningWorkflowService screeningWorkflowService,
+            CancellationToken cancellationToken) =>
+            ToResult(await screeningWorkflowService.SaveAnswersAsync(caseId, command, cancellationToken)));
+
+        group.MapPost("/{caseId:guid}/screening/complete", async (
+            Guid caseId,
+            ScreeningWorkflowService screeningWorkflowService,
+            CancellationToken cancellationToken) =>
+            ToResult(await screeningWorkflowService.CompleteAsync(caseId, cancellationToken)));
+
         return endpoints;
     }
+
+    private static IResult ToResult(ScreeningWorkflowResult result)
+        => result.IsSuccess
+            ? Results.Ok(result.Session)
+            : Results.ValidationProblem(result.Errors, title: "Screening request failed validation.");
 }

@@ -169,6 +169,63 @@ namespace VejleProcurement.Infrastructure.Persistence.Migrations
                     b.ToTable("ProcurementCases", (string)null);
                 });
 
+            modelBuilder.Entity("VejleProcurement.Domain.Entities.ScreeningResponse", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Comment")
+                        .HasMaxLength(1000)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("QuestionKey")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTimeOffset>("SavedAtUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("ScreeningSessionId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Value")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ScreeningSessionId", "QuestionKey")
+                        .IsUnique();
+
+                    b.ToTable("ScreeningResponses", (string)null);
+                });
+
+            modelBuilder.Entity("VejleProcurement.Domain.Entities.ScreeningSession", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("CaseId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTimeOffset?>("CompletedAtUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTimeOffset>("StartedAtUtc")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CaseId")
+                        .IsUnique();
+
+                    b.ToTable("ScreeningSessions", (string)null);
+                });
+
             modelBuilder.Entity("VejleProcurement.Domain.Rules.RoutingRule", b =>
                 {
                     b.Property<string>("Key")
@@ -249,9 +306,23 @@ namespace VejleProcurement.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade);
                 });
 
+            modelBuilder.Entity("VejleProcurement.Domain.Entities.ScreeningResponse", b =>
+                {
+                    b.HasOne("VejleProcurement.Domain.Entities.ScreeningSession", null)
+                        .WithMany("Answers")
+                        .HasForeignKey("ScreeningSessionId")
+                        .IsRequired()
+                        .OnDelete(DeleteBehavior.Cascade);
+                });
+
             modelBuilder.Entity("VejleProcurement.Domain.Entities.ProcurementCase", b =>
                 {
                     b.Navigation("History");
+                });
+
+            modelBuilder.Entity("VejleProcurement.Domain.Entities.ScreeningSession", b =>
+                {
+                    b.Navigation("Answers");
                 });
 #pragma warning restore 612, 618
         }

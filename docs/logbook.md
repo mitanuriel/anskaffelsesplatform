@@ -165,6 +165,34 @@ T-006: build the Applicant submission page and confirmation/detail route over th
 
 T-007: implement the Architect screen-start, answer-save, and screen-complete application commands with persistent answers.
 
+### 2026-10-26 - T-007 screening persistence
+
+**Completed**
+
+- Implemented a proposed Architect screening application slice: start, retrieve, save-answer, and complete commands; matching minimal API endpoints; persistence entities/repository; and focused domain/API tests.
+- Generated `AddScreeningPersistence` for `ScreeningSessions` and `ScreeningResponses`. A response has a required session foreign key and one saved answer per question per session. The migration creates only these two tables and indexes; it does not delete or modify existing data. It was verified through an isolated temporary SQLite database and has not been applied to the project-local development database in this work batch.
+- Kept routing and governance-task creation deliberately out of this slice. T-008 remains responsible for FR-05 and FR-06, so completing a screening does not yet move the case to review or create tasks.
+
+**Verification evidence — final**
+
+- `dotnet build tests/VejleProcurement.IntegrationTests/VejleProcurement.IntegrationTests.csproj --no-restore -m:1 --disable-build-servers -v:minimal`: **PASS — 0 warnings, 0 errors**.
+- `dotnet test tests/VejleProcurement.IntegrationTests/VejleProcurement.IntegrationTests.csproj --no-build --no-restore -v:minimal`: **PASS — 3 tests**. This runs start → save four answers → retrieve → complete using a temporary SQLite database that applies the current migrations.
+- `dotnet test tests/VejleProcurement.DomainTests/VejleProcurement.DomainTests.csproj --no-build --no-restore -v:minimal`: **PASS — 8 tests**. This includes answer upsert behaviour and the requirement to answer every active question before completion.
+- `dotnet tool run dotnet-ef migrations has-pending-model-changes --project src/VejleProcurement.Infrastructure/VejleProcurement.Infrastructure.csproj --startup-project src/VejleProcurement.Infrastructure/VejleProcurement.Infrastructure.csproj --no-build`: **PASS — no model changes since `AddScreeningPersistence`**.
+- An API integration run initially found a stale compiled migration dependency; after rebuilding, it found two real EF Core tracking defects caused by client-generated GUIDs being treated as updates. The case-history insert was fixed and verified by the next run.
+- The latest recorded API run before the final source adjustment was **FAIL — 2 passed, 1 failed**: new screening-answer rows were still tracked as updates rather than inserts. The final implementation registers only new responses explicitly, while tracked responses are updated. The final 3/3 integration result above verifies the correction.
+- The desktop command runner intermittently delayed build output. One clean serial build was used for the final result; ignored build outputs were not copied or used as verification evidence.
+
+**New autonomy boundary**
+
+- `AGENTS.md` was added during this work. It permits local-development EF Core schema and migration work after isolated-test verification, but still requires explicit approval for public API-contract changes, remote pushes, destructive migrations, and any shared/production database operation.
+- The user subsequently authorized local-development database work and coherent commits/pushes to the approved project remote, provided relevant verification passes. `AGENTS.md` now reflects those permissions. Public API-contract changes, destructive migrations, and shared/production database operations remain approval boundaries.
+- The user approved commits and pushes after passing checks. The screening API contract is recorded in `specs/001-procurement-mvp/contracts/openapi.yaml` and follows the established T-007 scope.
+
+**Next safe action**
+
+T-008: implement deterministic screening-rule evaluation, idempotent governance-task creation, and the `Governance review`/`Ready to close` transitions. No shared or production database is in scope.
+
 
 
 

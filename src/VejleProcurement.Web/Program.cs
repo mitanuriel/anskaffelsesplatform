@@ -2,6 +2,7 @@ using VejleProcurement.Web.Components;
 using Microsoft.EntityFrameworkCore;
 using System.Text.Json.Serialization;
 using VejleProcurement.Application.Cases;
+using VejleProcurement.Application.Screening;
 using VejleProcurement.Application.Time;
 using VejleProcurement.Infrastructure.DependencyInjection;
 using VejleProcurement.Infrastructure.Persistence;
@@ -20,6 +21,8 @@ builder.Services.AddProcurementInfrastructure(
 builder.Services.AddScoped<IProcurementCaseStore, EfProcurementCaseStore>();
 builder.Services.AddScoped<CaseSubmissionService>();
 builder.Services.AddScoped<CaseQueryService>();
+builder.Services.AddScoped<IScreeningWorkflowStore, EfScreeningWorkflowStore>();
+builder.Services.AddScoped<ScreeningWorkflowService>();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<IClock, SystemClock>();
 builder.Services.AddSingleton<ICaseNumberGenerator, GuidCaseNumberGenerator>();

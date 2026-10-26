@@ -9,6 +9,7 @@ namespace VejleProcurement.Infrastructure.Persistence;
 public sealed class ProcurementDbContext(DbContextOptions<ProcurementDbContext> options) : DbContext(options)
 {
     public DbSet<ProcurementCase> Cases => Set<ProcurementCase>();
+    public DbSet<ScreeningSession> ScreeningSessions => Set<ScreeningSession>();
     public DbSet<ScreeningQuestion> ScreeningQuestions => Set<ScreeningQuestion>();
     public DbSet<RoutingRule> RoutingRules => Set<RoutingRule>();
 
@@ -48,6 +49,33 @@ public sealed class ProcurementDbContext(DbContextOptions<ProcurementDbContext> 
             entity.Property(historyEvent => historyEvent.NewStatus).HasConversion<string>().HasMaxLength(48).IsRequired();
             entity.Property(historyEvent => historyEvent.OccurredAtUtc).IsRequired();
             entity.Property(historyEvent => historyEvent.ActorRole).HasMaxLength(80).IsRequired();
+        });
+
+        modelBuilder.Entity<ScreeningSession>(entity =>
+        {
+            entity.ToTable("ScreeningSessions");
+            entity.HasKey(session => session.Id);
+            entity.HasIndex(session => session.CaseId).IsUnique();
+            entity.Property(session => session.StartedAtUtc).IsRequired();
+            entity.HasMany(session => session.Answers)
+                .WithOne()
+                .HasForeignKey("ScreeningSessionId")
+                .IsRequired()
+                .OnDelete(DeleteBehavior.Cascade);
+            entity.Navigation(session => session.Answers)
+                .HasField("_answers")
+                .UsePropertyAccessMode(PropertyAccessMode.Field);
+        });
+
+        modelBuilder.Entity<ScreeningResponse>(entity =>
+        {
+            entity.ToTable("ScreeningResponses");
+            entity.HasKey(answer => answer.Id);
+            entity.HasIndex("ScreeningSessionId", nameof(ScreeningResponse.QuestionKey)).IsUnique();
+            entity.Property(answer => answer.QuestionKey).HasMaxLength(80).IsRequired();
+            entity.Property(answer => answer.Value).HasMaxLength(50).IsRequired();
+            entity.Property(answer => answer.Comment).HasMaxLength(1000);
+            entity.Property(answer => answer.SavedAtUtc).IsRequired();
         });
 
         modelBuilder.Entity<ScreeningQuestion>(entity =>

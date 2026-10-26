@@ -49,7 +49,49 @@ paths:
           description: Case not found
   /api/v1/cases/{caseId}/screening/complete:
     post:
-      summary: Save answers and complete architect screening
+      summary: Mark a fully answered screening ready for deterministic routing
+      parameters:
+        - $ref: '#/components/parameters/CaseId'
+      responses:
+        '200':
+          description: Screening is complete and awaiting routing
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ScreeningSession'
+        '400':
+          $ref: '#/components/responses/ValidationProblem'
+  /api/v1/cases/{caseId}/screening/start:
+    post:
+      summary: Start the architect screening for a submitted case
+      parameters:
+        - $ref: '#/components/parameters/CaseId'
+      responses:
+        '200':
+          description: Existing or newly started screening
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ScreeningSession'
+        '400':
+          $ref: '#/components/responses/ValidationProblem'
+  /api/v1/cases/{caseId}/screening:
+    get:
+      summary: Get the screening questions and saved answers for a case
+      parameters:
+        - $ref: '#/components/parameters/CaseId'
+      responses:
+        '200':
+          description: Screening session
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ScreeningSession'
+        '400':
+          $ref: '#/components/responses/ValidationProblem'
+  /api/v1/cases/{caseId}/screening/answers:
+    put:
+      summary: Save one or more architect screening answers
       parameters:
         - $ref: '#/components/parameters/CaseId'
       requestBody:
@@ -62,15 +104,16 @@ paths:
               properties:
                 answers:
                   type: array
+                  minItems: 1
                   items:
                     $ref: '#/components/schemas/ScreeningAnswerInput'
       responses:
         '200':
-          description: Screening complete and tasks routed
+          description: Answers saved
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/CaseDetail'
+                $ref: '#/components/schemas/ScreeningSession'
         '400':
           $ref: '#/components/responses/ValidationProblem'
   /api/v1/tasks:
@@ -156,6 +199,27 @@ components:
             history:
               type: array
               items: { $ref: '#/components/schemas/HistoryEvent' }
+    ScreeningSession:
+      type: object
+      required: [caseId, startedAtUtc, questions, answers]
+      properties:
+        caseId: { type: string, format: uuid }
+        startedAtUtc: { type: string, format: date-time }
+        completedAtUtc: { type: string, format: date-time, nullable: true }
+        questions:
+          type: array
+          items: { $ref: '#/components/schemas/ScreeningQuestion' }
+        answers:
+          type: array
+          items: { $ref: '#/components/schemas/ScreeningAnswer' }
+    ScreeningQuestion:
+      type: object
+      required: [key, text, sortOrder, isRequired]
+      properties:
+        key: { type: string }
+        text: { type: string }
+        sortOrder: { type: integer }
+        isRequired: { type: boolean }
     ScreeningAnswerInput:
       type: object
       required: [questionKey, value]
@@ -163,6 +227,14 @@ components:
         questionKey: { type: string, example: processes-personal-data }
         value: { type: string, enum: [Yes, No] }
         comment: { type: string, nullable: true, maxLength: 1000 }
+    ScreeningAnswer:
+      type: object
+      required: [questionKey, value, savedAtUtc]
+      properties:
+        questionKey: { type: string, example: processes-personal-data }
+        value: { type: string, enum: [Yes, No] }
+        comment: { type: string, nullable: true, maxLength: 1000 }
+        savedAtUtc: { type: string, format: date-time }
     GovernanceTask:
       type: object
       required: [id, role, title, status, dueDateUtc, checklist]
@@ -205,4 +277,3 @@ components:
         status: { type: integer }
         detail: { type: string }
         errors: { type: object, additionalProperties: { type: array, items: { type: string } } }
-
