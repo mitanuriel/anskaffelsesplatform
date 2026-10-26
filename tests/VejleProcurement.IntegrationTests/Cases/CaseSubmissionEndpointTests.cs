@@ -1,5 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
@@ -14,6 +16,11 @@ namespace VejleProcurement.IntegrationTests.Cases;
 public sealed class CaseSubmissionEndpointTests(ProcurementWebApplicationFactory factory)
     : IClassFixture<ProcurementWebApplicationFactory>
 {
+    private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web)
+    {
+        Converters = { new JsonStringEnumConverter() }
+    };
+
     [Fact]
     public async Task Post_with_required_case_details_creates_a_submitted_case()
     {
@@ -33,7 +40,10 @@ public sealed class CaseSubmissionEndpointTests(ProcurementWebApplicationFactory
 
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
 
-        var submittedCase = await response.Content.ReadFromJsonAsync<CaseSummaryDto>();
+        var responseJson = await response.Content.ReadAsStringAsync();
+        Assert.Contains("\"status\":\"Submitted\"", responseJson, StringComparison.Ordinal);
+
+        var submittedCase = JsonSerializer.Deserialize<CaseSummaryDto>(responseJson, JsonOptions);
         Assert.NotNull(submittedCase);
         Assert.Matches("^VK-\\d{4}-[A-F0-9]{32}$", submittedCase.CaseNumber);
         Assert.Equal(CaseStatus.Submitted, submittedCase.Status);

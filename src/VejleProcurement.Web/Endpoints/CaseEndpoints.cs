@@ -19,6 +19,15 @@ public static class CaseEndpoints
                 : Results.ValidationProblem(result.Errors, title: "Case submission failed validation.");
         });
 
+        group.MapGet("/{caseId:guid}", async (
+            Guid caseId,
+            CaseQueryService caseQueryService,
+            CancellationToken cancellationToken) =>
+        {
+            var procurementCase = await caseQueryService.GetByIdAsync(caseId, cancellationToken);
+            return procurementCase is null ? Results.NotFound() : Results.Ok(procurementCase);
+        });
+
         return endpoints;
     }
 }

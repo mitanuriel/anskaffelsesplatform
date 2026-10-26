@@ -141,6 +141,30 @@ T-005: implement the create-case command/application service and `POST /api/v1/c
 
 T-006: build the Applicant submission page and confirmation/detail route over this verified API/service slice.
 
+### 2026-10-26 - Applicant form and confirmation route
+
+**Task and traceability**
+
+- Completed T-006. The page implements the browser-facing portion of AC-01 without expanding scope into login, specialist views, or screening.
+
+**Implementation and review**
+
+- Replaced the template home page with an accessible Applicant form. It displays server-side field errors beside the inputs and labels the optional stakeholder fields clearly.
+- Added `/cases/{caseId}` as a persistent confirmation/detail route and `GET /api/v1/cases/{caseId}` as the matching query endpoint. The confirmation view shows case number, text status, next responsible role, supplied request data, and the audit event.
+- Made required text inputs synchronise as the user types, so submission does not depend on a focus change before the button click.
+- Configured minimal-API JSON to serialize status enums as text (for example `"Submitted"`), which aligns the implementation with `contracts/openapi.yaml`; the response had previously used an integer enum value.
+
+**Browser and automated verification completed**
+
+- In a local browser, an empty form showed initials, system-name, and purpose errors beside their fields.
+- A typed valid form submitted successfully and navigated to `/cases/{id}`. The browser showed the generated case number, `Submitted` status, `Architect` as the next role, and `CaseSubmitted` history.
+- `dotnet build src/VejleProcurement.Web/VejleProcurement.Web.csproj --no-restore`: succeeded with **0 warnings** and **0 errors**.
+- `dotnet test tests/VejleProcurement.IntegrationTests/VejleProcurement.IntegrationTests.csproj --no-restore`: **2 tests passed** after the JSON-contract assertion was added. The valid-response test now verifies `status` is serialized as the documented string `"Submitted"`.
+
+**Next task**
+
+T-007: implement the Architect screen-start, answer-save, and screen-complete application commands with persistent answers.
+
 
 
 

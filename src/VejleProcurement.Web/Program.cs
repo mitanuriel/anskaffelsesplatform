@@ -1,5 +1,6 @@
 using VejleProcurement.Web.Components;
 using Microsoft.EntityFrameworkCore;
+using System.Text.Json.Serialization;
 using VejleProcurement.Application.Cases;
 using VejleProcurement.Application.Time;
 using VejleProcurement.Infrastructure.DependencyInjection;
@@ -12,10 +13,13 @@ var builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
+builder.Services.ConfigureHttpJsonOptions(options =>
+    options.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 builder.Services.AddProcurementInfrastructure(
     builder.Configuration.GetConnectionString("Procurement") ?? "Data Source=vejle-procurement.db");
 builder.Services.AddScoped<IProcurementCaseStore, EfProcurementCaseStore>();
 builder.Services.AddScoped<CaseSubmissionService>();
+builder.Services.AddScoped<CaseQueryService>();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<IClock, SystemClock>();
 builder.Services.AddSingleton<ICaseNumberGenerator, GuidCaseNumberGenerator>();

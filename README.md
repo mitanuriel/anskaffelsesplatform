@@ -47,6 +47,12 @@ dotnet build VejleProcurement.sln --no-restore
 dotnet test VejleProcurement.sln --no-build --no-restore
 ```
 
+To run the prototype locally:
+
+```bash
+dotnet run --project src/VejleProcurement.Web/VejleProcurement.Web.csproj
+```
+
 To create the local development database from the committed migration:
 
 ```bash
@@ -55,4 +61,4 @@ dotnet tool run dotnet-ef database update \
   --startup-project src/VejleProcurement.Infrastructure/VejleProcurement.Infrastructure.csproj
 ```
 
-The first quality gate is complete: the initial solution builds with zero warnings/errors, the domain rule tests pass, and a committed SQLite migration seeds the prototype questions and routing rules. UI, API endpoints, and the genuine integration test are the next work items in `specs/001-procurement-mvp/tasks.md`.
+The first working vertical slice is complete: an Applicant can submit a validated case through the Blazor interface, receive a persistent case number and confirmation page, and read its first audit-history event. The next work item is the Architect screening workflow in `specs/001-procurement-mvp/tasks.md`.

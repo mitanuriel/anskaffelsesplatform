@@ -1,0 +1,96 @@
+@page "/cases/{CaseId:guid}"
+@inject CaseQueryService CaseQueryService
+
+<PageTitle>Case details</PageTitle>
+
+<main class="page-shell">
+    @if (_isLoading)
+    {
+        <p class="loading" role="status">Loading case…</p>
+    }
+    else if (_case is null)
+    {
+        <section class="empty-state" aria-labelledby="not-found-title">
+            <p class="eyebrow">Case not found</p>
+            <h1 id="not-found-title">We could not find that acquisition case</h1>
+            <a class="primary-button link-button" href="/">Start a new case</a>
+        </section>
+    }
+    else
+    {
+        <section class="case-header" aria-labelledby="case-title">
+            <p class="eyebrow">Case submitted</p>
+            <h1 id="case-title">@_case.SystemName</h1>
+            <p class="case-number">@_case.CaseNumber</p>
+            <p class="status-label">Status: <strong>@_case.Status</strong></p>
+        </section>
+
+        <section class="confirmation-card" aria-labelledby="what-next-title">
+            <h2 id="what-next-title">What happens next</h2>
+            <p>Your request is submitted. <strong>@_case.NextResponsibleRole</strong> is the next responsible role and will start the technical screening.</p>
+        </section>
+
+        <section class="detail-grid" aria-label="Case details">
+            <div class="detail-card">
+                <h2>Request</h2>
+                <dl>
+                    <dt>Submitted by</dt>
+                    <dd>@_case.ApplicantInitials</dd>
+                    <dt>Purpose</dt>
+                    <dd>@_case.Purpose</dd>
+                    @if (_case.DepartmentLocation is not null)
+                    {
+                        <dt>Department / location</dt>
+                        <dd>@_case.DepartmentLocation</dd>
+                    }
+                    @if (_case.Timeline is not null)
+                    {
+                        <dt>Desired timeline</dt>
+                        <dd>@_case.Timeline</dd>
+                    }
+                </dl>
+            </div>
+
+            <div class="detail-card">
+                <h2>Known details</h2>
+                <dl>
+                    <dt>Supplier</dt>
+                    <dd>@(_case.Supplier ?? "Not provided")</dd>
+                    <dt>Expected budget</dt>
+                    <dd>@(_case.Budget is null ? "Not provided" : $"{_case.Budget:N0} DKK")</dd>
+                    <dt>Data categories</dt>
+                    <dd>@(_case.DataCategories ?? "Not provided")</dd>
+                </dl>
+            </div>
+        </section>
+
+        <section class="timeline-card" aria-labelledby="timeline-title">
+            <h2 id="timeline-title">Case history</h2>
+            <ol class="timeline">
+                @foreach (var historyEvent in _case.History)
+                {
+                    <li>
+                        <p><strong>@historyEvent.EventType</strong></p>
+                        <p>@historyEvent.OccurredAtUtc.LocalDateTime.ToString("dd MMM yyyy, HH:mm") · @historyEvent.ActorRole</p>
+                    </li>
+                }
+            </ol>
+        </section>
+
+        <a class="secondary-link" href="/">Create another case</a>
+    }
+</main>
+
+@code {
+    [Parameter] public Guid CaseId { get; set; }
+
+    private CaseDetailDto? _case;
+    private bool _isLoading = true;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        _isLoading = true;
+        _case = await CaseQueryService.GetByIdAsync(CaseId, CancellationToken.None);
+        _isLoading = false;
+    }
+}

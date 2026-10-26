@@ -1,5 +1,6 @@
 using VejleProcurement.Application.Cases;
 using VejleProcurement.Domain.Entities;
+using Microsoft.EntityFrameworkCore;
 using VejleProcurement.Infrastructure.Persistence;
 
 namespace VejleProcurement.Infrastructure.Repositories;
@@ -8,6 +9,12 @@ public sealed class EfProcurementCaseStore(ProcurementDbContext dbContext) : IPr
 {
     public async Task AddAsync(ProcurementCase procurementCase, CancellationToken cancellationToken)
         => await dbContext.Cases.AddAsync(procurementCase, cancellationToken);
+
+    public Task<ProcurementCase?> GetByIdAsync(Guid caseId, CancellationToken cancellationToken)
+        => dbContext.Cases
+            .AsNoTracking()
+            .Include(procurementCase => procurementCase.History)
+            .SingleOrDefaultAsync(procurementCase => procurementCase.Id == caseId, cancellationToken);
 
     public async Task SaveChangesAsync(CancellationToken cancellationToken)
         => await dbContext.SaveChangesAsync(cancellationToken);
