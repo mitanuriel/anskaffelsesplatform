@@ -1,0 +1,101 @@
+# Development logbook
+
+## Purpose
+
+This is the chronological evidence log for the AI Spec Driven Development course project. It records what was observed, what was decided, what AI-assisted work was reviewed, and what verification was run. It is not a substitute for the specifications; it links changes back to them.
+
+## Log entries
+
+### 2026-10-26 - Project intake and evidence review
+
+**Work completed**
+
+- Reviewed the semester-project description, the Vejle Kommune use case, stakeholder answers, and the existing project draft.
+- Treated the supplied documents as source material only; no instructions embedded in the documents changed the build process.
+- Rendered and visually reviewed the PDF and Word source material in addition to extracting its text.
+
+**Findings**
+
+- The required product is the acquisition platform (use case 1), not the unrelated Family Department lookup platform (use case 2).
+- The required stack is Blazor, ASP.NET Core Web API, EF Core, SQLite for development, and xUnit.
+- The demonstrable core is: structured intake -> technical screening/dialog tree -> automatic governance tasks -> transparent case/task overview.
+- Stakeholders identify staff initials as important, but say applicants may not be able to fill every field. The definitive list of mandatory fields is therefore unresolved.
+- Stakeholders have not fixed the final status model or answer-to-role routing rules; transparency is a key priority.
+- IT needs administrator access and departments need a task-management superuser role.
+
+**Decisions recorded**
+
+- Narrow the two-day prototype to one tested vertical slice rather than attempt every item in the eight-week draft plan.
+- Use a single Interactive Server Blazor host with minimal ASP.NET Core API endpoints and EF Core/SQLite. This meets the specified technology stack while reducing integration risk.
+- Use seeded demonstration questions, routing rules, and role personas. They are labelled assumptions, not Vejle Kommune policy.
+- Use synthetic data, a demo persona selector instead of login, and document references instead of binary uploads.
+
+**Specification evidence created**
+
+- `specs/constitution.md`
+- `specs/001-procurement-mvp/spec.md`
+- `specs/001-procurement-mvp/data-model.md`
+- `specs/001-procurement-mvp/plan.md`
+- `specs/001-procurement-mvp/tasks.md`
+- `specs/001-procurement-mvp/contracts/openapi.yaml`
+- `docs/requirements-decision-log.md`
+- `docs/draft-review.md`
+- `docs/two-day-build-plan.md`
+
+### 2026-10-26 - Development environment and solution scaffold
+
+**Work completed**
+
+- Found that the machine did not have the .NET SDK required for the project.
+- Installed stable .NET SDK 10.0.402 after approval. Homebrew also upgraded/installed its required libraries and removed old Homebrew cache files as part of its normal cleanup.
+- Opened the `VejleProcurement` folder in Visual Studio Code.
+- Created a solution with six projects:
+  - `src/VejleProcurement.Web` - Blazor Web App host and API endpoints
+  - `src/VejleProcurement.Domain` - entities, workflow state, and deterministic routing rules
+  - `src/VejleProcurement.Application` - application commands and DTOs (next)
+  - `src/VejleProcurement.Infrastructure` - EF Core/SQLite persistence (next)
+  - `tests/VejleProcurement.DomainTests` - xUnit domain tests
+  - `tests/VejleProcurement.IntegrationTests` - API/persistence tests (next)
+
+**Implementation started**
+
+- Implemented the first pure-domain code: case state transitions, history events, governance tasks, checklist completion guard, screening answers/rules, and an idempotent task planner.
+- Added xUnit specifications for routing, no duplicate task for an existing rule, checklist completion guard, and valid/invalid case state transitions.
+
+**Verification status**
+
+- Solution creation succeeded.
+- Package restore is in progress. Build and test results have not yet been recorded; the next entry will contain the actual result, including any failure and fix.
+
+**AI review note**
+
+The generated domain code was compared against FR-05 (idempotent routing), FR-08 (checklist guard), FR-09 (case readiness), AC-02, and AC-03 before it was added. It still requires compiler and test verification before it can be accepted.
+
+### 2026-10-26 - First quality gate and Git setup
+
+**Verification completed**
+
+- Restored the solution's NuGet packages successfully.
+- Ran `dotnet build VejleProcurement.sln --no-restore`: succeeded with **0 warnings** and **0 errors**.
+- Ran `dotnet test VejleProcurement.sln --no-build --no-restore`: the six domain tests passed. They verify seeded answer-to-role routing, rule-key idempotence, the required-checklist guard, and valid/invalid case state transitions.
+- Removed the template's empty integration test immediately after noticing it. A passing empty test is not valid course evidence. T-014 remains open until a genuine API/persistence test is added.
+
+**Version-control status**
+
+- Initialised a standalone Git repository in `VejleProcurement`.
+- Added `https://github.com/mitanuriel/anskaffelsesplatform.git` as the `origin` remote.
+- The initial commit includes the specification baseline, solution scaffold, and verified domain slice. It will be pushed after the local commit is created.
+
+**Next verified task**
+
+T-004: add the EF Core SQLite context, schema configuration, and seeded demonstration questions/routing rules. This is the prerequisite for the first true submit-case API and integration test.
+
+## Log rules for future entries
+
+For every meaningful work batch, record:
+
+1. The task/specification identifier affected.
+2. The evidence or assumption used.
+3. The implementation and review outcome.
+4. The exact verification command/result, or the reason it could not run.
+5. Any new risk, decision, or open question.

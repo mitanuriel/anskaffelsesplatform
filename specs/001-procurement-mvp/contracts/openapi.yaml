@@ -1,0 +1,208 @@
+openapi: 3.0.3
+info:
+  title: Vejle Procurement MVP API
+  version: 0.1.0
+  description: Prototype API. Seeded screening questions and routing rules are demonstration assumptions, not municipal policy.
+paths:
+  /api/v1/cases:
+    post:
+      summary: Submit a procurement case
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateCaseRequest'
+      responses:
+        '201':
+          description: Case submitted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CaseSummary'
+        '400':
+          $ref: '#/components/responses/ValidationProblem'
+    get:
+      summary: List case summaries
+      responses:
+        '200':
+          description: Cases
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CaseSummary'
+  /api/v1/cases/{caseId}:
+    get:
+      summary: Get case detail
+      parameters:
+        - $ref: '#/components/parameters/CaseId'
+      responses:
+        '200':
+          description: Case detail
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CaseDetail'
+        '404':
+          description: Case not found
+  /api/v1/cases/{caseId}/screening/complete:
+    post:
+      summary: Save answers and complete architect screening
+      parameters:
+        - $ref: '#/components/parameters/CaseId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [answers]
+              properties:
+                answers:
+                  type: array
+                  items:
+                    $ref: '#/components/schemas/ScreeningAnswerInput'
+      responses:
+        '200':
+          description: Screening complete and tasks routed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CaseDetail'
+        '400':
+          $ref: '#/components/responses/ValidationProblem'
+  /api/v1/tasks:
+    get:
+      summary: List open governance tasks for a role
+      parameters:
+        - name: role
+          in: query
+          required: true
+          schema:
+            $ref: '#/components/schemas/GovernanceRole'
+      responses:
+        '200':
+          description: Role task queue
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/GovernanceTask'
+  /api/v1/tasks/{taskId}/complete:
+    post:
+      summary: Complete a governance task after its required checklist is complete
+      parameters:
+        - name: taskId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Task completed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GovernanceTask'
+        '400':
+          $ref: '#/components/responses/ValidationProblem'
+components:
+  parameters:
+    CaseId:
+      name: caseId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+  responses:
+    ValidationProblem:
+      description: Request was invalid or conflicts with a workflow rule
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/ProblemDetails' }
+  schemas:
+    CreateCaseRequest:
+      type: object
+      required: [applicantInitials, systemName, purpose]
+      properties:
+        applicantInitials: { type: string, minLength: 1, maxLength: 12, example: EK }
+        systemName: { type: string, minLength: 1, maxLength: 160 }
+        purpose: { type: string, minLength: 1, maxLength: 1000 }
+        departmentLocation: { type: string, nullable: true, maxLength: 160 }
+        supplier: { type: string, nullable: true, maxLength: 160 }
+        dataCategories: { type: string, nullable: true, maxLength: 500 }
+        budget: { type: number, format: decimal, nullable: true, minimum: 0 }
+        timeline: { type: string, nullable: true, maxLength: 200 }
+    CaseSummary:
+      type: object
+      required: [id, caseNumber, status, systemName, nextResponsibleRole]
+      properties:
+        id: { type: string, format: uuid }
+        caseNumber: { type: string, example: VK-2026-0001 }
+        status: { $ref: '#/components/schemas/CaseStatus' }
+        systemName: { type: string }
+        nextResponsibleRole: { type: string, nullable: true }
+        openTaskCount: { type: integer, minimum: 0 }
+    CaseDetail:
+      allOf:
+        - $ref: '#/components/schemas/CaseSummary'
+        - type: object
+          properties:
+            purpose: { type: string }
+            tasks:
+              type: array
+              items: { $ref: '#/components/schemas/GovernanceTask' }
+            history:
+              type: array
+              items: { $ref: '#/components/schemas/HistoryEvent' }
+    ScreeningAnswerInput:
+      type: object
+      required: [questionKey, value]
+      properties:
+        questionKey: { type: string, example: processes-personal-data }
+        value: { type: string, enum: [Yes, No] }
+        comment: { type: string, nullable: true, maxLength: 1000 }
+    GovernanceTask:
+      type: object
+      required: [id, role, title, status, dueDateUtc, checklist]
+      properties:
+        id: { type: string, format: uuid }
+        role: { $ref: '#/components/schemas/GovernanceRole' }
+        title: { type: string }
+        status: { type: string, enum: [Open, WaitingForInformation, Completed] }
+        dueDateUtc: { type: string, format: date-time }
+        checklist:
+          type: array
+          items: { $ref: '#/components/schemas/ChecklistItem' }
+    ChecklistItem:
+      type: object
+      required: [id, text, isRequired, isComplete]
+      properties:
+        id: { type: string, format: uuid }
+        text: { type: string }
+        isRequired: { type: boolean }
+        isComplete: { type: boolean }
+    HistoryEvent:
+      type: object
+      required: [occurredAtUtc, eventType]
+      properties:
+        occurredAtUtc: { type: string, format: date-time }
+        eventType: { type: string }
+        previousStatus: { $ref: '#/components/schemas/CaseStatus' }
+        newStatus: { $ref: '#/components/schemas/CaseStatus' }
+    CaseStatus:
+      type: string
+      enum: [Draft, Submitted, Screening, GovernanceReview, WaitingForInformation, ReadyToClose, Closed]
+    GovernanceRole:
+      type: string
+      enum: [Architect, Gdpr, ItSecurity, Legal, Finance, Procurement]
+    ProblemDetails:
+      type: object
+      properties:
+        type: { type: string, format: uri }
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string }
+        errors: { type: object, additionalProperties: { type: array, items: { type: string } } }
+

@@ -1,0 +1,46 @@
+# Constitution for the course prototype
+
+## Purpose
+
+Build a small but working prototype that proves a single acquisition-governance workflow and makes its decisions inspectable. The repository is evidence of spec-driven development, not a claim that artificial-intelligence output is correct by default.
+
+## Principles
+
+### 1. Specification before implementation
+
+Every feature begins with a behavioural specification, acceptance scenarios, an implementation plan, and small tasks. Code must link to the requirement or acceptance criterion it satisfies. A change to behaviour changes the spec first.
+
+### 2. One demonstrable vertical slice
+
+The non-negotiable demo is: submit case -> screen case -> create tasks -> complete a checklist -> view the changed case state. Nice-to-have features may not delay this route.
+
+### 3. Make uncertainty explicit
+
+Unknown municipal rules are recorded as assumptions or open questions. The prototype must never represent seeded dialog-tree questions, routing rules, status names, or document requirements as approved Vejle Kommune policy.
+
+### 4. Deterministic domain rules
+
+Workflow decisions must be expressed in ordinary code and tested. A screening answer must produce the same routing result every time. AI may help propose code or tests, but it must not decide case routing at runtime.
+
+### 5. Evidence over agent confidence
+
+AI-generated code requires a review against the spec, compiler/build feedback, and relevant automated tests. Prompts, generated changes, decisions, and test results must be summarised in the implementation log or commit messages.
+
+### 6. Safe prototype data
+
+Use synthetic cases and personas only. Do not add secrets to Git. Do not add real municipal personal data. A demo role selector is not authentication and must be labelled accordingly.
+
+### 7. Small, reviewable changes
+
+Each task should change one concern, include a check, and avoid unrelated refactoring. Do not start parallel implementation until contracts, domain vocabulary, test command, and file ownership are fixed.
+
+## Quality gates
+
+Before a task is marked complete:
+
+1. Its relevant acceptance criterion can be traced to a test or a written manual check.
+2. The code compiles and the relevant test suite passes.
+3. The UI has clear validation/error text for the affected user action.
+4. Prototype assumptions remain visible to the viewer.
+5. The decision log is updated if scope or behaviour changed.
+

@@ -1,0 +1,42 @@
+# Requirements and decisions
+
+## Evidence hierarchy
+
+The two-page project description defines the required platform and technology stack. The use-case document supplies the business problem. Stakeholder answers clarify priority and uncertainty. The draft is a useful proposal, but it is not proof that an unconfirmed workflow or business rule is final.
+
+## Confirmed needs
+
+| ID | Need | Evidence |
+| --- | --- | --- |
+| R-01 | A structured entry point must replace the fragmented intake of forms, email, phone, and meetings. | Project description and use case |
+| R-02 | Cases, screening answers, tasks, statuses, comments, and document information must be retained together. | Project description |
+| R-03 | Architecture performs technical screening through a configurable dialog tree. | Project description |
+| R-04 | Screening must create relevant governance tasks with deadlines, checklists, and evidence requirements. | Project description |
+| R-05 | Applicant, specialist, and coordinator views must make current state, outstanding work, and responsibility clear. | Project description and use case |
+| R-06 | Staff initials are important. Department/location and supplier are desired intake data; not every applicant can complete every field. | Stakeholder answers |
+| R-07 | VK IT needs administrative access; other departments need a superuser for task management. | Stakeholder answers |
+| R-08 | The status model is not fixed; transparency is a high stakeholder priority. | Stakeholder answers |
+| R-09 | Required stack: Blazor, ASP.NET Core Web API, EF Core, SQLite for development, xUnit. | Project description |
+
+## Prototype decisions
+
+| ID | Decision | Reason and impact |
+| --- | --- | --- |
+| D-01 | Use an Interactive Server Blazor Web App and minimal API endpoints in one host. | Meets the specified stack with less deployment complexity in two days. |
+| D-02 | Require applicant initials, system name, and purpose; retain department/location, supplier, data categories, budget, and timeline as optional at first intake. | Balances the mandated structured form with stakeholder guidance that users may not know all details. |
+| D-03 | Use a seeded demo dialog tree and routing rules. | The real tree was not supplied. Rules must be clearly marked as examples, not municipal policy. |
+| D-04 | Use these provisional case statuses: Draft, Submitted, Screening, Governance review, Waiting for information, Ready to close, Closed. | Mirrors the draft's proposed model while preserving a single documented assumption. |
+| D-05 | Assign MVP tasks to a role, not a named person. | Stakeholders confirmed the need for admin and departmental superuser access but did not fix individual assignment. |
+| D-06 | Use a selectable demo persona (Applicant, Architect, GDPR, Security, Legal, Finance, Procurement, Administrator) rather than real authentication. | A safe way to demonstrate role views with synthetic data; explicitly non-production. |
+| D-07 | Store a document reference (name, type, URL/identifier) instead of binary file upload. | Demonstrates traceability without implementing unsafe or time-consuming file handling. |
+
+## Open questions to validate later
+
+1. Which exact intake fields are mandatory beyond staff initials?
+2. What are the actual dialog-tree questions, answer choices, and conditional branches?
+3. Which answer causes which role(s), checklist(s), deadline(s), and document requirements?
+4. What final statuses, transitions, and closure authority are used in practice?
+5. Should a superuser only manage tasks or also manage cases in their department?
+6. What does AFA mean in this process, and when are AFA/DPIA required?
+7. Is a document reference sufficient for the course demo, or is upload explicitly required?
+

@@ -1,0 +1,27 @@
+# Implementation tasks
+
+Tasks are ordered by dependency. Do not start a later task until its stated check passes.
+
+## Foundation
+
+- [x] T-001 Create the .NET solution and four source projects described in `plan.md`. Check: `dotnet build` passes. (FR-01)
+- [x] T-002 Add formatting, test commands, `.gitignore`, and a short setup guide. Check: a fresh clone has deterministic commands. (Constitution 5)
+- [x] T-003 Create domain enums/entities and legal state-transition service. Check: invalid transitions are rejected by xUnit. (FR-02, FR-06, FR-09)
+- [ ] T-004 Add EF Core SQLite context, configuration, migration, and seed data. Check: a new database contains questions and rules. (FR-03, FR-04)
+
+## Vertical slice
+
+- [ ] T-005 Implement `POST /api/v1/cases` and submission application service. Check: AC-01 integration test passes. (FR-01 to FR-03, FR-11)
+- [ ] T-006 Build the Applicant submission page and case confirmation/detail route. Check: browser form shows field errors and case number. (AC-01)
+- [ ] T-007 Implement screen-start, answer-save, and screen-complete commands. Check: answers persist. (FR-04)
+- [ ] T-008 Implement tested routing service and task/checklist creation. Check: AC-02 unit tests pass. (FR-05, FR-06)
+- [ ] T-009 Build Architect screening page. Check: selected answers produce expected task summary. (AC-02)
+- [ ] T-010 Implement role queue query and task-completion guard. Check: AC-03 unit test passes. (FR-07, FR-08)
+- [ ] T-011 Build specialist queue/task page and visible demo-persona switch. Check: wrong-role task is not shown. (AC-03)
+- [ ] T-012 Build case detail: status, next role, tasks, screening summary, history. Check: AC-04 manual check passes. (FR-10, FR-11)
+
+## Finish and evidence
+
+- [ ] T-013 Add document-reference metadata only if T-001 to T-012 pass. Check: reference persists and displays. (FR-12)
+- [ ] T-014 Add API error responses and the core integration test. Check: invalid command returns problem details; happy path passes. (NFR)
+- [ ] T-015 Run build, tests, and manual demo script; record results and known limits in README. Check: evidence is reproducible. (Constitution 5)
