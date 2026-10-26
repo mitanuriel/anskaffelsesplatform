@@ -7,7 +7,7 @@ Tasks are ordered by dependency. Do not start a later task until its stated chec
 - [x] T-001 Create the .NET solution and four source projects described in `plan.md`. Check: `dotnet build` passes. (FR-01)
 - [x] T-002 Add formatting, test commands, `.gitignore`, and a short setup guide. Check: a fresh clone has deterministic commands. (Constitution 5)
 - [x] T-003 Create domain enums/entities and legal state-transition service. Check: invalid transitions are rejected by xUnit. (FR-02, FR-06, FR-09)
-- [ ] T-004 Add EF Core SQLite context, configuration, migration, and seed data. Check: a new database contains questions and rules. (FR-03, FR-04)
+- [x] T-004 Add EF Core SQLite context, configuration, migration, and seed data. Check: a new database contains questions and rules. (FR-03, FR-04)
 
 ## Vertical slice
 

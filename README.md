@@ -42,8 +42,17 @@ Prerequisite: .NET SDK 10.0 or later.
 
 ```bash
 dotnet restore VejleProcurement.sln
+dotnet tool restore
 dotnet build VejleProcurement.sln --no-restore
 dotnet test VejleProcurement.sln --no-build --no-restore
 ```
 
-The first quality gate is complete: the initial solution builds with zero warnings/errors, and the domain rule tests pass. Persistence, UI, API endpoints, and the genuine integration test are the next work items in `specs/001-procurement-mvp/tasks.md`.
+To create the local development database from the committed migration:
+
+```bash
+dotnet tool run dotnet-ef database update \
+  --project src/VejleProcurement.Infrastructure/VejleProcurement.Infrastructure.csproj \
+  --startup-project src/VejleProcurement.Infrastructure/VejleProcurement.Infrastructure.csproj
+```
+
+The first quality gate is complete: the initial solution builds with zero warnings/errors, the domain rule tests pass, and a committed SQLite migration seeds the prototype questions and routing rules. UI, API endpoints, and the genuine integration test are the next work items in `specs/001-procurement-mvp/tasks.md`.

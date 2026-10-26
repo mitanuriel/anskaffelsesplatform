@@ -84,11 +84,36 @@ The generated domain code was compared against FR-05 (idempotent routing), FR-08
 
 - Initialised a standalone Git repository in `VejleProcurement`.
 - Added `https://github.com/mitanuriel/anskaffelsesplatform.git` as the `origin` remote.
-- The initial commit includes the specification baseline, solution scaffold, and verified domain slice. It will be pushed after the local commit is created.
+- Initial commit `a529ccc` contains the specification baseline, solution scaffold, and verified domain slice; it was pushed to `origin/main`.
 
 **Next verified task**
 
 T-004: add the EF Core SQLite context, schema configuration, and seeded demonstration questions/routing rules. This is the prerequisite for the first true submit-case API and integration test.
+
+### 2026-10-26 - SQLite persistence and versioned configuration
+
+**Task and scope**
+
+- Completed T-004. This implements only the persistence prerequisite for the vertical slice: case storage configuration plus seeded prototype screening questions/routing rules. It does not yet expose a user interface or API.
+
+**Implementation and review**
+
+- Added `ProcurementDbContext`, a design-time context factory, dependency-injection registration, and a project-local `dotnet-ef` tool manifest.
+- Added the `InitialPersistence` migration and EF model snapshot to source control.
+- Seeded four explicitly labelled demo questions and four rules. These represent the assumptions from the specification; they are not asserted to be Vejle Kommune's final process.
+- A first migration attempt revealed that EF Core could not bind the domain constructor because `CreatedAtUtc` was not mapped. The mapping was added explicitly, then the migration was regenerated successfully.
+- A concurrent package edit initially overwrote the EF design package reference. The package reference was repaired sequentially and the restore verified before re-running the migration. Future edits to one project file will be sequential.
+
+**Verification completed**
+
+- `dotnet tool run dotnet-ef database update ...` applied migration `20261026154055_InitialPersistence` successfully.
+- SQLite query result: `ScreeningQuestions = 4`; `RoutingRules = 4`.
+- `dotnet build VejleProcurement.sln --no-restore`: succeeded with **0 warnings** and **0 errors**.
+- `dotnet test VejleProcurement.sln --no-build --no-restore`: **6 domain tests passed**. The integration-test project reports no tests by design until T-014 adds a real API/persistence scenario.
+
+**Next task**
+
+T-005: implement the create-case command/application service and `POST /api/v1/cases`, then write the first real persistence/API test for AC-01.
 
 ## Log rules for future entries
 
