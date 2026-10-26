@@ -49,12 +49,12 @@ paths:
           description: Case not found
   /api/v1/cases/{caseId}/screening/complete:
     post:
-      summary: Mark a fully answered screening ready for deterministic routing
+      summary: Complete screening and apply deterministic governance routing
       parameters:
         - $ref: '#/components/parameters/CaseId'
       responses:
         '200':
-          description: Screening is complete and awaiting routing
+          description: Screening is complete and matching governance tasks are routed
           content:
             application/json:
               schema:

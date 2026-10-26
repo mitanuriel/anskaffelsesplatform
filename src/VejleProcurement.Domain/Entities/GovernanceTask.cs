@@ -6,6 +6,11 @@ public sealed class GovernanceTask
 {
     private readonly List<ChecklistItem> _checklist;
 
+    private GovernanceTask()
+    {
+        _checklist = [];
+    }
+
     public GovernanceTask(
         Guid id,
         Guid caseId,
@@ -28,12 +33,12 @@ public sealed class GovernanceTask
         Status = GovernanceTaskStatus.Open;
     }
 
-    public Guid Id { get; }
-    public Guid CaseId { get; }
-    public string RuleKey { get; }
-    public GovernanceRole Role { get; }
-    public string Title { get; }
-    public DateTimeOffset DueDateUtc { get; }
+    public Guid Id { get; private set; }
+    public Guid CaseId { get; private set; }
+    public string RuleKey { get; private set; } = null!;
+    public GovernanceRole Role { get; private set; }
+    public string Title { get; private set; } = null!;
+    public DateTimeOffset DueDateUtc { get; private set; }
     public GovernanceTaskStatus Status { get; private set; }
     public IReadOnlyList<ChecklistItem> Checklist => _checklist;
     public DateTimeOffset? CompletedAtUtc { get; private set; }

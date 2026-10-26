@@ -21,6 +21,21 @@ public class ProcurementCaseTests
     }
 
     [Fact]
+    public void CompleteScreening_without_tasks_moves_case_to_ready_to_close()
+    {
+        var createdAt = DateTimeOffset.Parse("2026-10-26T09:00:00Z");
+        var procurementCase = new ProcurementCase(Guid.NewGuid(), "VK-2026-0001", "EK", "Demo system", "Improve case processing", createdAt);
+        procurementCase.Submit(createdAt.AddMinutes(1));
+        procurementCase.StartScreening(createdAt.AddMinutes(2));
+
+        procurementCase.CompleteScreening(hasOpenGovernanceTasks: false, createdAt.AddMinutes(3));
+
+        Assert.Equal(CaseStatus.ReadyToClose, procurementCase.Status);
+        Assert.Equal("ScreeningCompleted", procurementCase.History.Last().EventType);
+        Assert.Equal(CaseStatus.ReadyToClose, procurementCase.History.Last().NewStatus);
+    }
+
+    [Fact]
     public void Close_rejects_a_case_that_is_not_ready_to_close()
     {
         var procurementCase = new ProcurementCase(Guid.NewGuid(), "VK-2026-0001", "EK", "Demo system", "Improve case processing", DateTimeOffset.UtcNow);

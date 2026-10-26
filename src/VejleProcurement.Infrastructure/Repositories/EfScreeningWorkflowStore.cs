@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using VejleProcurement.Application.Screening;
 using VejleProcurement.Domain.Configuration;
 using VejleProcurement.Domain.Entities;
+using VejleProcurement.Domain.Rules;
 using VejleProcurement.Infrastructure.Persistence;
 
 namespace VejleProcurement.Infrastructure.Repositories;
@@ -25,11 +26,26 @@ public sealed class EfScreeningWorkflowStore(ProcurementDbContext dbContext) : I
             .OrderBy(question => question.SortOrder)
             .ToListAsync(cancellationToken);
 
+    public async Task<IReadOnlyList<RoutingRule>> GetRoutingRulesAsync(CancellationToken cancellationToken)
+        => await dbContext.RoutingRules
+            .AsNoTracking()
+            .OrderBy(rule => rule.Key)
+            .ToListAsync(cancellationToken);
+
+    public async Task<IReadOnlyList<GovernanceTask>> GetTasksForCaseAsync(Guid caseId, CancellationToken cancellationToken)
+        => await dbContext.GovernanceTasks
+            .Include(task => task.Checklist)
+            .Where(task => task.CaseId == caseId)
+            .ToListAsync(cancellationToken);
+
     public async Task AddCaseHistoryEventAsync(CaseHistoryEvent historyEvent, CancellationToken cancellationToken)
         => await dbContext.AddAsync(historyEvent, cancellationToken);
 
     public async Task AddScreeningResponseAsync(ScreeningResponse response, CancellationToken cancellationToken)
         => await dbContext.AddAsync(response, cancellationToken);
+
+    public async Task AddGovernanceTaskAsync(GovernanceTask governanceTask, CancellationToken cancellationToken)
+        => await dbContext.GovernanceTasks.AddAsync(governanceTask, cancellationToken);
 
     public async Task AddSessionAsync(ScreeningSession session, CancellationToken cancellationToken)
         => await dbContext.ScreeningSessions.AddAsync(session, cancellationToken);

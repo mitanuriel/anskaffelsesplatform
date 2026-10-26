@@ -7,9 +7,9 @@ public class ScreeningTaskPlannerTests
 {
     private static readonly RoutingRule[] Rules =
     [
-        new("personal-data", "processes-personal-data", "Yes", GovernanceRole.Gdpr, "GDPR review", 10),
-        new("external-supplier", "uses-external-supplier", "Yes", GovernanceRole.Procurement, "Procurement review", 10),
-        new("sensitive-data", "processes-sensitive-data", "Yes", GovernanceRole.ItSecurity, "Security review", 7)
+        new("personal-data", "processes-personal-data", "Yes", GovernanceRole.Gdpr, "GDPR review", 10, "Assess whether a DPIA is required."),
+        new("external-supplier", "uses-external-supplier", "Yes", GovernanceRole.Procurement, "Procurement review", 10, "Review the supplier and procurement route."),
+        new("sensitive-data", "processes-sensitive-data", "Yes", GovernanceRole.ItSecurity, "Security review", 7, "Review security classification and required controls.")
     ];
 
     [Fact]

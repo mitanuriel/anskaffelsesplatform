@@ -2,6 +2,7 @@ using VejleProcurement.Application.Time;
 using VejleProcurement.Domain.Configuration;
 using VejleProcurement.Domain.Entities;
 using VejleProcurement.Domain.Enums;
+using VejleProcurement.Domain.Rules;
 
 namespace VejleProcurement.Application.Screening;
 
@@ -94,6 +95,12 @@ public sealed class ScreeningWorkflowService(
 
     public async Task<ScreeningWorkflowResult> CompleteAsync(Guid caseId, CancellationToken cancellationToken)
     {
+        var procurementCase = await store.GetCaseForUpdateAsync(caseId, cancellationToken);
+        if (procurementCase is null)
+        {
+            return ScreeningWorkflowResult.ValidationFailed("caseId", "The procurement case was not found.");
+        }
+
         var session = await store.GetSessionForUpdateAsync(caseId, cancellationToken);
         if (session is null)
         {
@@ -101,13 +108,42 @@ public sealed class ScreeningWorkflowService(
         }
 
         var questions = await store.GetActiveQuestionsAsync(cancellationToken);
+        var now = clock.UtcNow;
         try
         {
-            session.Complete(questions.Where(question => question.IsActive).Select(question => question.Key), clock.UtcNow);
+            session.Complete(questions.Where(question => question.IsActive).Select(question => question.Key), now);
         }
         catch (InvalidOperationException exception)
         {
             return ScreeningWorkflowResult.ValidationFailed("answers", exception.Message);
+        }
+
+        var existingTasks = await store.GetTasksForCaseAsync(caseId, cancellationToken);
+        var rules = await store.GetRoutingRulesAsync(cancellationToken);
+        var plannedTasks = ScreeningTaskPlanner.Plan(
+            session.Answers.Select(answer => new ScreeningAnswer(answer.QuestionKey, answer.Value, answer.Comment)),
+            rules,
+            existingTasks.Select(task => task.RuleKey).ToHashSet(StringComparer.OrdinalIgnoreCase));
+
+        foreach (var plannedTask in plannedTasks)
+        {
+            var governanceTask = new GovernanceTask(
+                Guid.NewGuid(),
+                caseId,
+                plannedTask.RuleKey,
+                plannedTask.Role,
+                plannedTask.Title,
+                now.AddDays(plannedTask.DueDays),
+                [new ChecklistItem(Guid.NewGuid(), plannedTask.ChecklistItemText, isRequired: true)]);
+            await store.AddGovernanceTaskAsync(governanceTask, cancellationToken);
+        }
+
+        if (procurementCase.Status == CaseStatus.Screening)
+        {
+            procurementCase.CompleteScreening(
+                hasOpenGovernanceTasks: existingTasks.Any(task => task.Status != GovernanceTaskStatus.Completed) || plannedTasks.Count > 0,
+                now);
+            await store.AddCaseHistoryEventAsync(procurementCase.History.Last(), cancellationToken);
         }
 
         await store.SaveChangesAsync(cancellationToken);

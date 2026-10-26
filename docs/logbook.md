@@ -193,6 +193,25 @@ T-007: implement the Architect screen-start, answer-save, and screen-complete ap
 
 T-008: implement deterministic screening-rule evaluation, idempotent governance-task creation, and the `Governance review`/`Ready to close` transitions. No shared or production database is in scope.
 
+### 2026-10-26 - T-008 deterministic governance routing
+
+**Completed**
+
+- Implemented deterministic routing from a completed Architect screening to governance tasks (FR-05 and FR-06). The service evaluates the seeded rules, creates at most one task for each case/rule pair, and leaves a repeated complete request idempotent.
+- Added one required prototype checklist item to every generated task. The GDPR route explicitly creates the `Assess whether a DPIA is required.` checklist item; these are demo-support prompts, not legal determinations.
+- A case with one or more matched rules moves to `GovernanceReview`; a case with no matched rules moves to `ReadyToClose`. Both outcomes store a single `ScreeningCompleted` history event.
+- Generated `AddGovernanceTaskRouting`. Its forward migration adds a required seeded checklist-text field, creates `GovernanceTasks` and `ChecklistItems`, and adds the case/rule uniqueness constraint. It does not delete or alter existing case, answer, or screening data. It has only been exercised in isolated temporary SQLite test databases during this batch; no shared or production database is in scope.
+
+**Verification evidence — final**
+
+- `dotnet test tests/VejleProcurement.IntegrationTests/VejleProcurement.IntegrationTests.csproj --no-restore -v:minimal --logger "trx;LogFileName=t008-routing.trx" --results-directory …/work/t008-test-results`: **PASS — 4 tests**. This includes matching GDPR/procurement routing, the DPIA item, repeated-completion idempotency, and the no-match ready-to-close path in isolated SQLite databases.
+- `dotnet test tests/VejleProcurement.DomainTests/VejleProcurement.DomainTests.csproj --no-restore -v:minimal`: **PASS — 9 tests**. This includes the no-task `ReadyToClose` transition.
+- `dotnet tool run dotnet-ef migrations has-pending-model-changes --project src/VejleProcurement.Infrastructure/VejleProcurement.Infrastructure.csproj --startup-project src/VejleProcurement.Infrastructure/VejleProcurement.Infrastructure.csproj --no-build`: **PASS — no model changes since `AddGovernanceTaskRouting`**.
+
+**Next safe action**
+
+T-009: build the Architect screening page over the verified commands, including a human-readable generated-task summary. No local migration needs applying for that UI work.
+
 
 
 

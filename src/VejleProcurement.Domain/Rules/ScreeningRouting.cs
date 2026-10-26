@@ -10,13 +10,15 @@ public sealed record RoutingRule(
     string ExpectedValue,
     GovernanceRole TargetRole,
     string TaskTitle,
-    int DueDays);
+    int DueDays,
+    string ChecklistItemText);
 
 public sealed record PlannedGovernanceTask(
     string RuleKey,
     GovernanceRole Role,
     string Title,
-    int DueDays);
+    int DueDays,
+    string ChecklistItemText);
 
 public static class ScreeningTaskPlanner
 {
@@ -35,7 +37,12 @@ public static class ScreeningTaskPlanner
                            && string.Equals(answer, rule.ExpectedValue, StringComparison.OrdinalIgnoreCase))
             .GroupBy(rule => rule.Key, StringComparer.OrdinalIgnoreCase)
             .Select(group => group.First())
-            .Select(rule => new PlannedGovernanceTask(rule.Key, rule.TargetRole, rule.TaskTitle, rule.DueDays))
+            .Select(rule => new PlannedGovernanceTask(
+                rule.Key,
+                rule.TargetRole,
+                rule.TaskTitle,
+                rule.DueDays,
+                rule.ChecklistItemText))
             .ToList();
     }
 }

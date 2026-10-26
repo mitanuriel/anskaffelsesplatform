@@ -107,6 +107,76 @@ namespace VejleProcurement.Infrastructure.Persistence.Migrations
                     b.ToTable("CaseHistoryEvents", (string)null);
                 });
 
+            modelBuilder.Entity("VejleProcurement.Domain.Entities.ChecklistItem", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("GovernanceTaskId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("IsComplete")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("IsRequired")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("GovernanceTaskId");
+
+                    b.ToTable("ChecklistItems", (string)null);
+                });
+
+            modelBuilder.Entity("VejleProcurement.Domain.Entities.GovernanceTask", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("CaseId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTimeOffset?>("CompletedAtUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTimeOffset>("DueDateUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Role")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("RuleKey")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(160)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CaseId", "RuleKey")
+                        .IsUnique();
+
+                    b.ToTable("GovernanceTasks", (string)null);
+                });
+
             modelBuilder.Entity("VejleProcurement.Domain.Entities.ProcurementCase", b =>
                 {
                     b.Property<Guid>("Id")
@@ -232,6 +302,11 @@ namespace VejleProcurement.Infrastructure.Persistence.Migrations
                         .HasMaxLength(80)
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("ChecklistItemText")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("TEXT");
+
                     b.Property<int>("DueDays")
                         .HasColumnType("INTEGER");
 
@@ -263,6 +338,7 @@ namespace VejleProcurement.Infrastructure.Persistence.Migrations
                         new
                         {
                             Key = "personal-data",
+                            ChecklistItemText = "Assess whether a DPIA is required.",
                             DueDays = 10,
                             ExpectedValue = "Yes",
                             QuestionKey = "processes-personal-data",
@@ -272,6 +348,7 @@ namespace VejleProcurement.Infrastructure.Persistence.Migrations
                         new
                         {
                             Key = "sensitive-data",
+                            ChecklistItemText = "Review security classification and required controls.",
                             DueDays = 7,
                             ExpectedValue = "Yes",
                             QuestionKey = "processes-sensitive-data",
@@ -281,6 +358,7 @@ namespace VejleProcurement.Infrastructure.Persistence.Migrations
                         new
                         {
                             Key = "external-supplier",
+                            ChecklistItemText = "Review the supplier and procurement route.",
                             DueDays = 10,
                             ExpectedValue = "Yes",
                             QuestionKey = "uses-external-supplier",
@@ -290,6 +368,7 @@ namespace VejleProcurement.Infrastructure.Persistence.Migrations
                         new
                         {
                             Key = "budget-threshold",
+                            ChecklistItemText = "Confirm funding and budget approval.",
                             DueDays = 10,
                             ExpectedValue = "Yes",
                             QuestionKey = "exceeds-demo-budget-threshold",
@@ -306,13 +385,27 @@ namespace VejleProcurement.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade);
                 });
 
+            modelBuilder.Entity("VejleProcurement.Domain.Entities.ChecklistItem", b =>
+                {
+                    b.HasOne("VejleProcurement.Domain.Entities.GovernanceTask", null)
+                        .WithMany("Checklist")
+                        .HasForeignKey("GovernanceTaskId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("VejleProcurement.Domain.Entities.ScreeningResponse", b =>
                 {
                     b.HasOne("VejleProcurement.Domain.Entities.ScreeningSession", null)
                         .WithMany("Answers")
                         .HasForeignKey("ScreeningSessionId")
-                        .IsRequired()
-                        .OnDelete(DeleteBehavior.Cascade);
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("VejleProcurement.Domain.Entities.GovernanceTask", b =>
+                {
+                    b.Navigation("Checklist");
                 });
 
             modelBuilder.Entity("VejleProcurement.Domain.Entities.ProcurementCase", b =>

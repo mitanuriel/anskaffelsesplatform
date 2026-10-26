@@ -9,6 +9,7 @@ namespace VejleProcurement.Infrastructure.Persistence;
 public sealed class ProcurementDbContext(DbContextOptions<ProcurementDbContext> options) : DbContext(options)
 {
     public DbSet<ProcurementCase> Cases => Set<ProcurementCase>();
+    public DbSet<GovernanceTask> GovernanceTasks => Set<GovernanceTask>();
     public DbSet<ScreeningSession> ScreeningSessions => Set<ScreeningSession>();
     public DbSet<ScreeningQuestion> ScreeningQuestions => Set<ScreeningQuestion>();
     public DbSet<RoutingRule> RoutingRules => Set<RoutingRule>();
@@ -78,6 +79,33 @@ public sealed class ProcurementDbContext(DbContextOptions<ProcurementDbContext> 
             entity.Property(answer => answer.SavedAtUtc).IsRequired();
         });
 
+        modelBuilder.Entity<GovernanceTask>(entity =>
+        {
+            entity.ToTable("GovernanceTasks");
+            entity.HasKey(task => task.Id);
+            entity.HasIndex(task => new { task.CaseId, task.RuleKey }).IsUnique();
+            entity.Property(task => task.RuleKey).HasMaxLength(80).IsRequired();
+            entity.Property(task => task.Role).HasConversion<string>().HasMaxLength(40).IsRequired();
+            entity.Property(task => task.Title).HasMaxLength(160).IsRequired();
+            entity.Property(task => task.DueDateUtc).IsRequired();
+            entity.Property(task => task.Status).HasConversion<string>().HasMaxLength(40).IsRequired();
+            entity.HasMany(task => task.Checklist)
+                .WithOne()
+                .HasForeignKey("GovernanceTaskId")
+                .IsRequired()
+                .OnDelete(DeleteBehavior.Cascade);
+            entity.Navigation(task => task.Checklist)
+                .HasField("_checklist")
+                .UsePropertyAccessMode(PropertyAccessMode.Field);
+        });
+
+        modelBuilder.Entity<ChecklistItem>(entity =>
+        {
+            entity.ToTable("ChecklistItems");
+            entity.HasKey(item => item.Id);
+            entity.Property(item => item.Text).HasMaxLength(500).IsRequired();
+        });
+
         modelBuilder.Entity<ScreeningQuestion>(entity =>
         {
             entity.ToTable("ScreeningQuestions");
@@ -96,6 +124,7 @@ public sealed class ProcurementDbContext(DbContextOptions<ProcurementDbContext> 
             entity.Property(rule => rule.ExpectedValue).HasMaxLength(50).IsRequired();
             entity.Property(rule => rule.TargetRole).HasConversion<string>().HasMaxLength(40).IsRequired();
             entity.Property(rule => rule.TaskTitle).HasMaxLength(160).IsRequired();
+            entity.Property(rule => rule.ChecklistItemText).HasMaxLength(500).IsRequired();
             entity.HasData(PrototypeScreeningConfiguration.Rules);
         });
     }
@@ -114,9 +143,9 @@ public static class PrototypeScreeningConfiguration
 
     public static readonly RoutingRule[] Rules =
     [
-        new("personal-data", "processes-personal-data", "Yes", GovernanceRole.Gdpr, "GDPR review", 10),
-        new("sensitive-data", "processes-sensitive-data", "Yes", GovernanceRole.ItSecurity, "IT Security review", 7),
-        new("external-supplier", "uses-external-supplier", "Yes", GovernanceRole.Procurement, "Procurement review", 10),
-        new("budget-threshold", "exceeds-demo-budget-threshold", "Yes", GovernanceRole.Finance, "Finance review", 10)
+        new("personal-data", "processes-personal-data", "Yes", GovernanceRole.Gdpr, "GDPR review", 10, "Assess whether a DPIA is required."),
+        new("sensitive-data", "processes-sensitive-data", "Yes", GovernanceRole.ItSecurity, "IT Security review", 7, "Review security classification and required controls."),
+        new("external-supplier", "uses-external-supplier", "Yes", GovernanceRole.Procurement, "Procurement review", 10, "Review the supplier and procurement route."),
+        new("budget-threshold", "exceeds-demo-budget-threshold", "Yes", GovernanceRole.Finance, "Finance review", 10, "Confirm funding and budget approval.")
     ];
 }

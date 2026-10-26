@@ -29,6 +29,7 @@ The two-page project description defines the required platform and technology st
 | D-05 | Assign MVP tasks to a role, not a named person. | Stakeholders confirmed the need for admin and departmental superuser access but did not fix individual assignment. |
 | D-06 | Use a selectable demo persona (Applicant, Architect, GDPR, Security, Legal, Finance, Procurement, Administrator) rather than real authentication. | A safe way to demonstrate role views with synthetic data; explicitly non-production. |
 | D-07 | Store a document reference (name, type, URL/identifier) instead of binary file upload. | Demonstrates traceability without implementing unsafe or time-consuming file handling. |
+| D-08 | Generate one required, seeded prototype checklist item with each rule-created task. The GDPR task includes a DPIA assessment item; all checklist text is demonstration-only. | The supplied rules did not include full checklists, but the course specification requires task/checklist creation. Keeping the template on the seeded rule makes the assumption visible and replaceable. |
 
 ## Open questions to validate later
 
@@ -39,4 +40,3 @@ The two-page project description defines the required platform and technology st
 5. Should a superuser only manage tasks or also manage cases in their department?
 6. What does AFA mean in this process, and when are AFA/DPIA required?
 7. Is a document reference sufficient for the course demo, or is upload explicitly required?
-

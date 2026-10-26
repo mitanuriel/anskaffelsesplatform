@@ -1,7 +1,11 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using VejleProcurement.Application.Screening;
+using VejleProcurement.Domain.Enums;
+using VejleProcurement.Infrastructure.Persistence;
 
 namespace VejleProcurement.IntegrationTests.Cases;
 
@@ -42,6 +46,82 @@ public sealed class ScreeningWorkflowEndpointTests(ProcurementWebApplicationFact
         var completedScreening = await completeResponse.Content.ReadFromJsonAsync<ScreeningSessionDto>();
         Assert.NotNull(completedScreening);
         Assert.NotNull(completedScreening.CompletedAtUtc);
+
+        using (var scope = factory.Services.CreateScope())
+        {
+            var dbContext = scope.ServiceProvider.GetRequiredService<ProcurementDbContext>();
+            var tasks = await dbContext.GovernanceTasks
+                .Include(task => task.Checklist)
+                .Where(task => task.CaseId == caseId)
+                .OrderBy(task => task.RuleKey)
+                .ToListAsync();
+            var routedCase = await dbContext.Cases
+                .Include(caseItem => caseItem.History)
+                .SingleAsync(caseItem => caseItem.Id == caseId);
+
+            Assert.Collection(
+                tasks,
+                task => Assert.Equal(GovernanceRole.Procurement, task.Role),
+                task =>
+                {
+                    Assert.Equal(GovernanceRole.Gdpr, task.Role);
+                    var dpiaItem = Assert.Single(task.Checklist);
+                    Assert.True(dpiaItem.IsRequired);
+                    Assert.Contains("DPIA", dpiaItem.Text, StringComparison.Ordinal);
+                });
+            Assert.Equal(CaseStatus.GovernanceReview, routedCase.Status);
+            Assert.Single(routedCase.History, historyEvent => historyEvent.EventType == "ScreeningCompleted");
+        }
+
+        var retryResponse = await client.PostAsync($"/api/v1/cases/{caseId}/screening/complete", null);
+        Assert.Equal(HttpStatusCode.OK, retryResponse.StatusCode);
+
+        using (var scope = factory.Services.CreateScope())
+        {
+            var dbContext = scope.ServiceProvider.GetRequiredService<ProcurementDbContext>();
+            var taskCount = await dbContext.GovernanceTasks.CountAsync(task => task.CaseId == caseId);
+            var routedCase = await dbContext.Cases
+                .Include(caseItem => caseItem.History)
+                .SingleAsync(caseItem => caseItem.Id == caseId);
+
+            Assert.Equal(2, taskCount);
+            Assert.Single(routedCase.History, historyEvent => historyEvent.EventType == "ScreeningCompleted");
+        }
+    }
+
+    [Fact]
+    public async Task Complete_with_no_matching_rules_moves_the_case_to_ready_to_close()
+    {
+        using var client = factory.CreateClient();
+        var caseId = await CreateSubmittedCaseAsync(client);
+
+        var startResponse = await client.PostAsync($"/api/v1/cases/{caseId}/screening/start", null);
+        Assert.Equal(HttpStatusCode.OK, startResponse.StatusCode);
+
+        var saveResponse = await client.PutAsJsonAsync($"/api/v1/cases/{caseId}/screening/answers", new
+        {
+            answers = new[]
+            {
+                new { questionKey = "processes-personal-data", value = "No", comment = (string?)null },
+                new { questionKey = "processes-sensitive-data", value = "No", comment = (string?)null },
+                new { questionKey = "uses-external-supplier", value = "No", comment = (string?)null },
+                new { questionKey = "exceeds-demo-budget-threshold", value = "No", comment = (string?)null }
+            }
+        });
+        Assert.Equal(HttpStatusCode.OK, saveResponse.StatusCode);
+
+        var completeResponse = await client.PostAsync($"/api/v1/cases/{caseId}/screening/complete", null);
+        Assert.Equal(HttpStatusCode.OK, completeResponse.StatusCode);
+
+        using var scope = factory.Services.CreateScope();
+        var dbContext = scope.ServiceProvider.GetRequiredService<ProcurementDbContext>();
+        var routedCase = await dbContext.Cases
+            .Include(caseItem => caseItem.History)
+            .SingleAsync(caseItem => caseItem.Id == caseId);
+
+        Assert.Equal(CaseStatus.ReadyToClose, routedCase.Status);
+        Assert.Empty(await dbContext.GovernanceTasks.Where(task => task.CaseId == caseId).ToListAsync());
+        Assert.Single(routedCase.History, historyEvent => historyEvent.EventType == "ScreeningCompleted");
     }
 
     private static async Task<Guid> CreateSubmittedCaseAsync(HttpClient client)
