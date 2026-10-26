@@ -24,8 +24,30 @@ public sealed class ProcurementDbContext(DbContextOptions<ProcurementDbContext> 
             entity.Property(caseItem => caseItem.SystemName).HasMaxLength(160).IsRequired();
             entity.Property(caseItem => caseItem.Purpose).HasMaxLength(1000).IsRequired();
             entity.Property(caseItem => caseItem.CreatedAtUtc).IsRequired();
+            entity.Property(caseItem => caseItem.DepartmentLocation).HasMaxLength(160);
+            entity.Property(caseItem => caseItem.Supplier).HasMaxLength(160);
+            entity.Property(caseItem => caseItem.DataCategories).HasMaxLength(500);
+            entity.Property(caseItem => caseItem.Budget).HasPrecision(18, 2);
+            entity.Property(caseItem => caseItem.Timeline).HasMaxLength(200);
             entity.Property(caseItem => caseItem.Status).HasConversion<string>().HasMaxLength(48).IsRequired();
-            entity.Ignore(caseItem => caseItem.History);
+            entity.HasMany(caseItem => caseItem.History)
+                .WithOne()
+                .HasForeignKey("CaseId")
+                .OnDelete(DeleteBehavior.Cascade);
+            entity.Navigation(caseItem => caseItem.History)
+                .HasField("_history")
+                .UsePropertyAccessMode(PropertyAccessMode.Field);
+        });
+
+        modelBuilder.Entity<CaseHistoryEvent>(entity =>
+        {
+            entity.ToTable("CaseHistoryEvents");
+            entity.HasKey(historyEvent => historyEvent.Id);
+            entity.Property(historyEvent => historyEvent.EventType).HasMaxLength(80).IsRequired();
+            entity.Property(historyEvent => historyEvent.PreviousStatus).HasConversion<string>().HasMaxLength(48);
+            entity.Property(historyEvent => historyEvent.NewStatus).HasConversion<string>().HasMaxLength(48).IsRequired();
+            entity.Property(historyEvent => historyEvent.OccurredAtUtc).IsRequired();
+            entity.Property(historyEvent => historyEvent.ActorRole).HasMaxLength(80).IsRequired();
         });
 
         modelBuilder.Entity<ScreeningQuestion>(entity =>

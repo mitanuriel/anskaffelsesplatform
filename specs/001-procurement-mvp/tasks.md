@@ -11,7 +11,7 @@ Tasks are ordered by dependency. Do not start a later task until its stated chec
 
 ## Vertical slice
 
-- [ ] T-005 Implement `POST /api/v1/cases` and submission application service. Check: AC-01 integration test passes. (FR-01 to FR-03, FR-11)
+- [x] T-005 Implement `POST /api/v1/cases` and submission application service. Check: AC-01 integration test passes. (FR-01 to FR-03, FR-11)
 - [ ] T-006 Build the Applicant submission page and case confirmation/detail route. Check: browser form shows field errors and case number. (AC-01)
 - [ ] T-007 Implement screen-start, answer-save, and screen-complete commands. Check: answers persist. (FR-04)
 - [ ] T-008 Implement tested routing service and task/checklist creation. Check: AC-02 unit tests pass. (FR-05, FR-06)

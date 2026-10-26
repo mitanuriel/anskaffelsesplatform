@@ -69,6 +69,44 @@ namespace VejleProcurement.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("VejleProcurement.Domain.Entities.CaseHistoryEvent", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ActorRole")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid?>("CaseId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("EventType")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("NewStatus")
+                        .IsRequired()
+                        .HasMaxLength(48)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTimeOffset>("OccurredAtUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("PreviousStatus")
+                        .HasMaxLength(48)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CaseId");
+
+                    b.ToTable("CaseHistoryEvents", (string)null);
+                });
+
             modelBuilder.Entity("VejleProcurement.Domain.Entities.ProcurementCase", b =>
                 {
                     b.Property<Guid>("Id")
@@ -80,12 +118,24 @@ namespace VejleProcurement.Infrastructure.Persistence.Migrations
                         .HasMaxLength(12)
                         .HasColumnType("TEXT");
 
+                    b.Property<decimal?>("Budget")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("CaseNumber")
                         .IsRequired()
                         .HasMaxLength(32)
                         .HasColumnType("TEXT");
 
                     b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("DataCategories")
+                        .HasMaxLength(500)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("DepartmentLocation")
+                        .HasMaxLength(160)
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Purpose")
@@ -98,9 +148,17 @@ namespace VejleProcurement.Infrastructure.Persistence.Migrations
                         .HasMaxLength(48)
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("Supplier")
+                        .HasMaxLength(160)
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("SystemName")
                         .IsRequired()
                         .HasMaxLength(160)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Timeline")
+                        .HasMaxLength(200)
                         .HasColumnType("TEXT");
 
                     b.HasKey("Id");
@@ -181,6 +239,19 @@ namespace VejleProcurement.Infrastructure.Persistence.Migrations
                             TargetRole = "Finance",
                             TaskTitle = "Finance review"
                         });
+                });
+
+            modelBuilder.Entity("VejleProcurement.Domain.Entities.CaseHistoryEvent", b =>
+                {
+                    b.HasOne("VejleProcurement.Domain.Entities.ProcurementCase", null)
+                        .WithMany("History")
+                        .HasForeignKey("CaseId")
+                        .OnDelete(DeleteBehavior.Cascade);
+                });
+
+            modelBuilder.Entity("VejleProcurement.Domain.Entities.ProcurementCase", b =>
+                {
+                    b.Navigation("History");
                 });
 #pragma warning restore 612, 618
         }

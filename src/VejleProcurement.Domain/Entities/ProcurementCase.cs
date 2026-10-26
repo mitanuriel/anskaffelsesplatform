@@ -13,7 +13,12 @@ public sealed class ProcurementCase
         string applicantInitials,
         string systemName,
         string purpose,
-        DateTimeOffset createdAtUtc)
+        DateTimeOffset createdAtUtc,
+        string? departmentLocation = null,
+        string? supplier = null,
+        string? dataCategories = null,
+        decimal? budget = null,
+        string? timeline = null)
     {
         if (string.IsNullOrWhiteSpace(caseNumber)) throw new ArgumentException("Case number is required.", nameof(caseNumber));
         if (string.IsNullOrWhiteSpace(applicantInitials)) throw new ArgumentException("Applicant initials are required.", nameof(applicantInitials));
@@ -26,6 +31,11 @@ public sealed class ProcurementCase
         SystemName = systemName.Trim();
         Purpose = purpose.Trim();
         CreatedAtUtc = createdAtUtc;
+        DepartmentLocation = NormalizeOptional(departmentLocation);
+        Supplier = NormalizeOptional(supplier);
+        DataCategories = NormalizeOptional(dataCategories);
+        Budget = budget;
+        Timeline = NormalizeOptional(timeline);
         Status = CaseStatus.Draft;
     }
 
@@ -35,6 +45,11 @@ public sealed class ProcurementCase
     public string SystemName { get; }
     public string Purpose { get; }
     public DateTimeOffset CreatedAtUtc { get; }
+    public string? DepartmentLocation { get; }
+    public string? Supplier { get; }
+    public string? DataCategories { get; }
+    public decimal? Budget { get; }
+    public string? Timeline { get; }
     public CaseStatus Status { get; private set; }
     public IReadOnlyList<CaseHistoryEvent> History => _history;
 
@@ -68,6 +83,15 @@ public sealed class ProcurementCase
         WorkflowStateMachine.EnsureTransition(Status, nextStatus);
         var previousStatus = Status;
         Status = nextStatus;
-        _history.Add(new CaseHistoryEvent(occurredAtUtc, eventType, previousStatus, nextStatus, actorRole));
+        _history.Add(new CaseHistoryEvent(
+            Guid.NewGuid(),
+            occurredAtUtc,
+            eventType,
+            previousStatus,
+            nextStatus,
+            actorRole));
     }
+
+    private static string? NormalizeOptional(string? value)
+        => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
 }

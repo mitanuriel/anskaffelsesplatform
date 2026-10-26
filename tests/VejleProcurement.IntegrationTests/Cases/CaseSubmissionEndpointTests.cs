@@ -1,0 +1,96 @@
+using System.Net;
+using System.Net.Http.Json;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using VejleProcurement.Application.Cases;
+using VejleProcurement.Domain.Enums;
+using VejleProcurement.Infrastructure.Persistence;
+
+namespace VejleProcurement.IntegrationTests.Cases;
+
+public sealed class CaseSubmissionEndpointTests(ProcurementWebApplicationFactory factory)
+    : IClassFixture<ProcurementWebApplicationFactory>
+{
+    [Fact]
+    public async Task Post_with_required_case_details_creates_a_submitted_case()
+    {
+        using var client = factory.CreateClient();
+
+        var response = await client.PostAsJsonAsync("/api/v1/cases", new
+        {
+            applicantInitials = "EK",
+            systemName = "Demo acquisition platform",
+            purpose = "Coordinate governance tasks for a proposed SaaS acquisition.",
+            departmentLocation = "Digitalisation",
+            supplier = "Demo supplier",
+            dataCategories = "Contact details",
+            budget = 75000m,
+            timeline = "Q1"
+        });
+
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+
+        var submittedCase = await response.Content.ReadFromJsonAsync<CaseSummaryDto>();
+        Assert.NotNull(submittedCase);
+        Assert.Matches("^VK-\\d{4}-[A-F0-9]{32}$", submittedCase.CaseNumber);
+        Assert.Equal(CaseStatus.Submitted, submittedCase.Status);
+        Assert.Equal("Architect", submittedCase.NextResponsibleRole);
+        Assert.Equal(0, submittedCase.OpenTaskCount);
+
+        using var scope = factory.Services.CreateScope();
+        var dbContext = scope.ServiceProvider.GetRequiredService<ProcurementDbContext>();
+        var persistedCase = await dbContext.Cases
+            .Include(caseItem => caseItem.History)
+            .SingleAsync(caseItem => caseItem.Id == submittedCase.Id);
+
+        var historyEvent = Assert.Single(persistedCase.History);
+        Assert.Equal("CaseSubmitted", historyEvent.EventType);
+        Assert.Equal(CaseStatus.Draft, historyEvent.PreviousStatus);
+        Assert.Equal(CaseStatus.Submitted, historyEvent.NewStatus);
+    }
+
+    [Fact]
+    public async Task Post_without_required_details_returns_validation_problem()
+    {
+        using var client = factory.CreateClient();
+
+        var response = await client.PostAsJsonAsync("/api/v1/cases", new
+        {
+            applicantInitials = "",
+            systemName = "",
+            purpose = ""
+        });
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+}
+
+public sealed class ProcurementWebApplicationFactory : WebApplicationFactory<Program>
+{
+    private readonly string _databasePath = Path.Combine(
+        Path.GetTempPath(),
+        $"vejle-procurement-tests-{Guid.NewGuid():N}.db");
+
+    protected override void ConfigureWebHost(IWebHostBuilder builder)
+    {
+        builder.UseEnvironment("Testing");
+        builder.ConfigureAppConfiguration((_, configuration) =>
+            configuration.AddInMemoryCollection(new Dictionary<string, string?>
+            {
+                ["ConnectionStrings:Procurement"] = $"Data Source={_databasePath}"
+            }));
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        base.Dispose(disposing);
+
+        if (disposing && File.Exists(_databasePath))
+        {
+            File.Delete(_databasePath);
+        }
+    }
+}

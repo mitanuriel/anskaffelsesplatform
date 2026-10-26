@@ -115,6 +115,35 @@ T-004: add the EF Core SQLite context, schema configuration, and seeded demonstr
 
 T-005: implement the create-case command/application service and `POST /api/v1/cases`, then write the first real persistence/API test for AC-01.
 
+### 2026-10-26 - Verified create-case vertical slice
+
+**Task and traceability**
+
+- Completed T-005 and its AC-01 acceptance scenario: server-side validated case submission through `POST /api/v1/cases`.
+- This slice covers FR-01 through FR-03 and FR-11 without claiming that the still-unbuilt screening, task queue, or case-detail UI exists.
+
+**Implementation and review**
+
+- Added a `CreateProcurementCaseCommand`, submission service, persistence abstraction, EF Core repository, and a `VK-{year}-{GUID}` case-number generator.
+- Required initials, system name, and purpose are validated in the application service. Optional department/location, supplier, data categories, budget, and timeline are stored when supplied; a negative budget is rejected.
+- Added the `AddCaseIntakeDetails` migration for optional intake data and the `AddCaseHistoryEvents` migration for the audit timeline.
+- During review of AC-01, identified that a domain history event was only held in memory. Added EF mapping for `CaseHistoryEvents` and strengthened the API test to query the persisted case and prove that the `CaseSubmitted` event is stored. This was completed before marking T-005 done.
+- The first test-host approach accidentally registered SQLite and EF InMemory together. It was replaced with an isolated temporary SQLite database, so the test exercises the same migration path as the real development application.
+
+**Verification completed**
+
+- `dotnet build src/VejleProcurement.Infrastructure/VejleProcurement.Infrastructure.csproj --no-restore`: succeeded with **0 warnings** and **0 errors**.
+- `dotnet test tests/VejleProcurement.IntegrationTests/VejleProcurement.IntegrationTests.csproj --no-restore`: **2 tests passed**. They prove valid submission persists a uniquely numbered Submitted case with a persisted history event, and invalid submission returns HTTP 400 validation details.
+- `dotnet test tests/VejleProcurement.DomainTests/VejleProcurement.DomainTests.csproj --no-restore`: **6 tests passed**.
+- Dependency-manifest generation was unusually slow on this machine after package changes, but completed successfully. No compiler or test failures remained.
+
+**Next task**
+
+T-006: build the Applicant submission page and confirmation/detail route over this verified API/service slice.
+
+
+
+
 ## Log rules for future entries
 
 For every meaningful work batch, record:

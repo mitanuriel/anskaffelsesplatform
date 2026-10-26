@@ -1,12 +1,39 @@
 using VejleProcurement.Web.Components;
+using Microsoft.EntityFrameworkCore;
+using VejleProcurement.Application.Cases;
+using VejleProcurement.Application.Time;
+using VejleProcurement.Infrastructure.DependencyInjection;
+using VejleProcurement.Infrastructure.Persistence;
+using VejleProcurement.Infrastructure.Repositories;
+using VejleProcurement.Web.Endpoints;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
+builder.Services.AddProcurementInfrastructure(
+    builder.Configuration.GetConnectionString("Procurement") ?? "Data Source=vejle-procurement.db");
+builder.Services.AddScoped<IProcurementCaseStore, EfProcurementCaseStore>();
+builder.Services.AddScoped<CaseSubmissionService>();
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddSingleton<IClock, SystemClock>();
+builder.Services.AddSingleton<ICaseNumberGenerator, GuidCaseNumberGenerator>();
 
 var app = builder.Build();
+
+using (var scope = app.Services.CreateScope())
+{
+    var dbContext = scope.ServiceProvider.GetRequiredService<ProcurementDbContext>();
+    if (dbContext.Database.IsRelational())
+    {
+        dbContext.Database.Migrate();
+    }
+    else
+    {
+        dbContext.Database.EnsureCreated();
+    }
+}
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
@@ -23,5 +50,8 @@ app.UseAntiforgery();
 app.MapStaticAssets();
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
+app.MapCaseEndpoints();
 
 app.Run();
+
+public partial class Program;
