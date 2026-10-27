@@ -10,6 +10,11 @@ public sealed class EfProcurementCaseStore(ProcurementDbContext dbContext) : IPr
     public async Task AddAsync(ProcurementCase procurementCase, CancellationToken cancellationToken)
         => await dbContext.Cases.AddAsync(procurementCase, cancellationToken);
 
+    public async Task<IReadOnlyList<ProcurementCase>> GetAllAsync(CancellationToken cancellationToken)
+        => await dbContext.Cases
+            .AsNoTracking()
+            .ToListAsync(cancellationToken);
+
     public Task<ProcurementCase?> GetByIdAsync(Guid caseId, CancellationToken cancellationToken)
         => dbContext.Cases
             .AsNoTracking()

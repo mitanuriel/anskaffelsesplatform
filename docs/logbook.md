@@ -350,6 +350,31 @@ T-015: run the documented full build/test/demo evidence, update the README with 
 
 All listed implementation tasks T-001 through T-015 are complete. Future work needs a new approved specification or stakeholder decision.
 
+### 2026-10-27 - FR-013 case-overview navigation
+
+**Specification alignment**
+
+- The updated specification labels the requirement FR-013 and adds AC-05, although the implementation request referred to FR-015. The on-disk requirement identifier is retained for traceability.
+- The previous case-detail page only linked to new-case creation, so it did not provide a case-overview destination. `plan.md` was reviewed and needs no change: the existing Interactive Server Blazor page can call the established application query service directly.
+
+**Completed**
+
+- Added the `/cases` case-overview page. It lists persisted cases newest first with an accessible detail link, case number, status, and submission timestamp.
+- Added the semantic “Back to overview” link to case detail. A link is the appropriate accessible control for a page-to-page navigation action; it returns to `/cases` without redesigning the existing detail, submission, screening, or specialist pages.
+- Added the narrow application/repository query required by the overview. The overview's sort occurs in the application service because the SQLite provider cannot translate `DateTimeOffset` ordering; no schema, migration, dependency, or API-contract change was needed.
+- Added two rendered-route integration tests: one verifies the detail-page return link and the other verifies that the overview displays a submitted case and links to its detail page.
+
+**Verification evidence — final**
+
+- `dotnet test tests/VejleProcurement.IntegrationTests/VejleProcurement.IntegrationTests.csproj --no-restore -m:1 --disable-build-servers -p:UseSharedCompilation=false -v:minimal --filter "FullyQualifiedName~CaseNavigationPageTests"`: **PASS — 2 AC-05 tests**; affected source and integration-test projects built successfully.
+- `dotnet test tests/VejleProcurement.IntegrationTests/VejleProcurement.IntegrationTests.csproj --no-build --no-restore -v:minimal`: **PASS — 9 integration tests** using disposable SQLite databases.
+- Manual browser check at `http://127.0.0.1:5087/cases`: **PASS** — opening a case and selecting “Back to overview” returned to the populated `/cases` page.
+
+**Data impact / next safe action**
+
+- The browser check queried existing local synthetic cases only; it applied no schema change and made no shared or external change.
+- All current specification tasks, including T-016 and T-017, are complete. Further work needs a new approved requirement.
+
 
 
 

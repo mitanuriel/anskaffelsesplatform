@@ -6,6 +6,17 @@ namespace VejleProcurement.Application.Cases;
 
 public sealed class CaseQueryService(IProcurementCaseStore caseStore)
 {
+    public async Task<IReadOnlyList<CaseOverviewItemDto>> GetOverviewAsync(CancellationToken cancellationToken)
+        => (await caseStore.GetAllAsync(cancellationToken))
+            .OrderByDescending(procurementCase => procurementCase.CreatedAtUtc)
+            .Select(procurementCase => new CaseOverviewItemDto(
+                procurementCase.Id,
+                procurementCase.CaseNumber,
+                procurementCase.Status,
+                procurementCase.SystemName,
+                procurementCase.CreatedAtUtc))
+            .ToArray();
+
     public async Task<CaseDetailDto?> GetByIdAsync(Guid caseId, CancellationToken cancellationToken)
     {
         var procurementCase = await caseStore.GetByIdAsync(caseId, cancellationToken);
@@ -68,3 +79,10 @@ public sealed class CaseQueryService(IProcurementCaseStore caseStore)
                 .Select(item => new ChecklistItemDto(item.Id, item.Text, item.IsRequired, item.IsComplete))
                 .ToArray());
 }
+
+public sealed record CaseOverviewItemDto(
+    Guid Id,
+    string CaseNumber,
+    CaseStatus Status,
+    string SystemName,
+    DateTimeOffset CreatedAtUtc);

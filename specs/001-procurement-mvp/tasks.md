@@ -25,3 +25,8 @@ Tasks are ordered by dependency. Do not start a later task until its stated chec
 - [x] T-013 Add document-reference metadata only if T-001 to T-012 pass. Check: reference persists and displays. (FR-12)
 - [x] T-014 Add API error responses and the core integration test. Check: invalid command returns problem details; happy path passes. (NFR)
 - [x] T-015 Run build, tests, and manual demo script; record results and known limits in README. Check: evidence is reproducible. (Constitution 5)
+
+## Specification updates
+
+- [x] T-016 Implement a case overview route and a case-detail "Back to overview" navigation link. Check: AC-05 navigation target is available. (FR-013, AC-05)
+- [x] T-017 Add rendered-route integration coverage for the overview and return navigation. Check: AC-05 tests pass. (FR-013, AC-05)
