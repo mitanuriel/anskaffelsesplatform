@@ -2,6 +2,7 @@ using VejleProcurement.Web.Components;
 using Microsoft.EntityFrameworkCore;
 using System.Text.Json.Serialization;
 using VejleProcurement.Application.Cases;
+using VejleProcurement.Application.Documents;
 using VejleProcurement.Application.Screening;
 using VejleProcurement.Application.Tasks;
 using VejleProcurement.Application.Time;
@@ -20,8 +21,10 @@ builder.Services.ConfigureHttpJsonOptions(options =>
 builder.Services.AddProcurementInfrastructure(
     builder.Configuration.GetConnectionString("Procurement") ?? "Data Source=vejle-procurement.db");
 builder.Services.AddScoped<IProcurementCaseStore, EfProcurementCaseStore>();
+builder.Services.AddScoped<IDocumentReferenceStore, EfDocumentReferenceStore>();
 builder.Services.AddScoped<CaseSubmissionService>();
 builder.Services.AddScoped<CaseQueryService>();
+builder.Services.AddScoped<DocumentReferenceService>();
 builder.Services.AddScoped<IScreeningWorkflowStore, EfScreeningWorkflowStore>();
 builder.Services.AddScoped<ScreeningWorkflowService>();
 builder.Services.AddScoped<ScreeningTaskSummaryService>();

@@ -288,6 +288,28 @@ T-012: complete the Applicant case-detail page with status, correct next respons
 
 T-013: add document-reference metadata only (display name, type, and external URL/identifier), because T-001 through T-012 now pass. No file-content upload is in scope.
 
+### 2026-10-27 - T-013 document-reference metadata
+
+**Completed**
+
+- Implemented FR-12 and decision D-07 as metadata only: each reference has a display name, document type, external URL or identifier, and added timestamp. No file-content upload or binary storage was added.
+- Added an application service with required-field validation and bounded lengths (200/100/1000 characters), an EF Core repository, and an `AddDocumentReferences` migration. References are shown newest first on the Applicant case-detail page.
+- Added an isolated integration test for successful persistence/retrieval and another for invalid empty metadata. The UI uses the server-side service directly and displays external references as text, so an identifier is supported without treating untrusted input as a browser link.
+- Inspected and applied the migration to an isolated SQLite database before applying it to the local development database. It adds only an empty child table, foreign key, and case index; existing case data was preserved.
+
+**Verification evidence — final**
+
+- `dotnet test tests/VejleProcurement.IntegrationTests/VejleProcurement.IntegrationTests.csproj --no-restore -v:minimal --filter "FullyQualifiedName~DocumentReferenceServiceTests"`: **PASS — 2 focused tests**; the build also completed with **0 warnings, 0 errors**.
+- `dotnet tool run dotnet-ef database update ... --connection 'Data Source=/private/tmp/vejle-procurement-t013-isolated.db' --no-build`: **PASS** — all migrations, including `AddDocumentReferences`, applied to the isolated database. Schema inspection confirmed the expected six columns and case index.
+- `dotnet test tests/VejleProcurement.IntegrationTests/VejleProcurement.IntegrationTests.csproj --no-build --no-restore -v:minimal`: **PASS — 7 integration tests** using disposable SQLite databases.
+- `dotnet test tests/VejleProcurement.DomainTests/VejleProcurement.DomainTests.csproj --no-build --no-restore -v:minimal`: **PASS — 9 domain tests**.
+- `dotnet tool run dotnet-ef migrations has-pending-model-changes ... --no-build`: **PASS — no pending model changes**.
+- Browser check at `http://127.0.0.1:5087/cases/{id}`: **PASS** — a reference named `Data-processing agreement`, type `Agreement`, identifier `esdh:2026-42` saved and displayed. Direct local SQLite verification confirmed the persisted values.
+
+**Next safe action**
+
+T-014: assess the established API error contract and add the specified Problem Details evidence/core happy-path integration test. Any public-contract extension will be identified before implementation.
+
 
 
 

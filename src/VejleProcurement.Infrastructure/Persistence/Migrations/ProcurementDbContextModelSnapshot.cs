@@ -134,6 +134,40 @@ namespace VejleProcurement.Infrastructure.Persistence.Migrations
                     b.ToTable("ChecklistItems", (string)null);
                 });
 
+            modelBuilder.Entity("VejleProcurement.Domain.Entities.DocumentReference", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTimeOffset>("AddedAtUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("CaseId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("DisplayName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("DocumentType")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ExternalReference")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CaseId");
+
+                    b.ToTable("DocumentReferences", (string)null);
+                });
+
             modelBuilder.Entity("VejleProcurement.Domain.Entities.GovernanceTask", b =>
                 {
                     b.Property<Guid>("Id")
@@ -390,6 +424,15 @@ namespace VejleProcurement.Infrastructure.Persistence.Migrations
                     b.HasOne("VejleProcurement.Domain.Entities.GovernanceTask", null)
                         .WithMany("Checklist")
                         .HasForeignKey("GovernanceTaskId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("VejleProcurement.Domain.Entities.DocumentReference", b =>
+                {
+                    b.HasOne("VejleProcurement.Domain.Entities.ProcurementCase", null)
+                        .WithMany()
+                        .HasForeignKey("CaseId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });

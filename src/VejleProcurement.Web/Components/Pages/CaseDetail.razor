@@ -1,5 +1,6 @@
 @page "/cases/{CaseId:guid}"
 @inject CaseQueryService CaseQueryService
+@inject DocumentReferenceService DocumentReferenceService
 @inject ScreeningWorkflowService ScreeningWorkflowService
 
 <PageTitle>Case details</PageTitle>
@@ -115,6 +116,88 @@
             }
         </section>
 
+        <section class="timeline-card" aria-labelledby="document-references-title">
+            <h2 id="document-references-title">Document references</h2>
+            <p class="section-intro">Record a document name, type, and URL or external identifier. This prototype stores reference metadata only; it does not upload file contents.</p>
+
+            @if (_documentReferences.Count == 0)
+            {
+                <p>No document references have been added.</p>
+            }
+            else
+            {
+                <ul class="generated-task-list" aria-label="Document references">
+                    @foreach (var documentReference in _documentReferences)
+                    {
+                        <li>
+                            <h3>@documentReference.DisplayName</h3>
+                            <p><strong>@documentReference.DocumentType</strong></p>
+                            <p>@documentReference.ExternalReference</p>
+                            <p>Added @documentReference.AddedAtUtc.LocalDateTime.ToString("dd MMM yyyy, HH:mm")</p>
+                        </li>
+                    }
+                </ul>
+            }
+
+            @if (_documentSubmissionError is not null)
+            {
+                <div class="alert alert-error" role="alert">@_documentSubmissionError</div>
+            }
+
+            <EditForm class="case-form" Model="@_documentForm" OnSubmit="AddDocumentReferenceAsync" FormName="document-reference">
+                <div class="form-section">
+                    <h3>Add a document reference</h3>
+                    <div class="form-grid">
+                        <div class="form-field">
+                            <label for="document-display-name">Document name <span aria-hidden="true">*</span></label>
+                            <InputText id="document-display-name" class="@DocumentInputClass(nameof(DocumentReferenceFormModel.DisplayName))" @bind-Value="_documentForm.DisplayName" />
+                            @if (_documentErrors.TryGetValue(nameof(DocumentReferenceFormModel.DisplayName), out var displayNameErrors))
+                            {
+                                <ul class="field-errors" aria-live="polite">
+                                    @foreach (var error in displayNameErrors)
+                                    {
+                                        <li>@error</li>
+                                    }
+                                </ul>
+                            }
+                        </div>
+
+                        <div class="form-field">
+                            <label for="document-type">Document type <span aria-hidden="true">*</span></label>
+                            <InputText id="document-type" class="@DocumentInputClass(nameof(DocumentReferenceFormModel.DocumentType))" @bind-Value="_documentForm.DocumentType" />
+                            @if (_documentErrors.TryGetValue(nameof(DocumentReferenceFormModel.DocumentType), out var documentTypeErrors))
+                            {
+                                <ul class="field-errors" aria-live="polite">
+                                    @foreach (var error in documentTypeErrors)
+                                    {
+                                        <li>@error</li>
+                                    }
+                                </ul>
+                            }
+                        </div>
+
+                        <div class="form-field form-field-wide">
+                            <label for="document-external-reference">URL or external identifier <span aria-hidden="true">*</span></label>
+                            <InputText id="document-external-reference" class="@DocumentInputClass(nameof(DocumentReferenceFormModel.ExternalReference))" @bind-Value="_documentForm.ExternalReference" />
+                            @if (_documentErrors.TryGetValue(nameof(DocumentReferenceFormModel.ExternalReference), out var externalReferenceErrors))
+                            {
+                                <ul class="field-errors" aria-live="polite">
+                                    @foreach (var error in externalReferenceErrors)
+                                    {
+                                        <li>@error</li>
+                                    }
+                                </ul>
+                            }
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button class="primary-button" type="submit" disabled="@_isSavingDocument">@(_isSavingDocument ? "Saving reference…" : "Save reference")</button>
+                </div>
+            </EditForm>
+        </section>
+
         <section class="timeline-card" aria-labelledby="timeline-title">
             <h2 id="timeline-title">Case history</h2>
             <ol class="timeline">
@@ -137,22 +220,73 @@
 
     private CaseDetailDto? _case;
     private ScreeningSessionDto? _screening;
+    private IReadOnlyList<DocumentReferenceDto> _documentReferences = [];
+    private DocumentReferenceFormModel _documentForm = new();
+    private IReadOnlyDictionary<string, string[]> _documentErrors = new Dictionary<string, string[]>();
+    private string? _documentSubmissionError;
     private bool _isLoading = true;
+    private bool _isSavingDocument;
 
     protected override async Task OnParametersSetAsync()
     {
         _isLoading = true;
         _case = await CaseQueryService.GetByIdAsync(CaseId, CancellationToken.None);
         _screening = null;
+        _documentReferences = [];
+        _documentForm = new DocumentReferenceFormModel();
+        _documentErrors = new Dictionary<string, string[]>();
+        _documentSubmissionError = null;
 
         if (_case is not null)
         {
             var screeningResult = await ScreeningWorkflowService.GetAsync(CaseId, CancellationToken.None);
             _screening = screeningResult.IsSuccess ? screeningResult.Session : null;
+            await LoadDocumentReferencesAsync();
         }
 
         _isLoading = false;
     }
+
+    private async Task AddDocumentReferenceAsync(EditContext _)
+    {
+        _isSavingDocument = true;
+        _documentErrors = new Dictionary<string, string[]>();
+        _documentSubmissionError = null;
+
+        try
+        {
+            var result = await DocumentReferenceService.AddAsync(
+                CaseId,
+                new AddDocumentReferenceCommand(
+                    _documentForm.DisplayName,
+                    _documentForm.DocumentType,
+                    _documentForm.ExternalReference),
+                CancellationToken.None);
+
+            if (!result.IsSuccess)
+            {
+                _documentErrors = result.Errors;
+                return;
+            }
+
+            _documentForm = new DocumentReferenceFormModel();
+            await LoadDocumentReferencesAsync();
+        }
+        catch
+        {
+            _documentSubmissionError = "The document reference could not be saved. Please try again.";
+        }
+        finally
+        {
+            _isSavingDocument = false;
+        }
+    }
+
+    private async Task LoadDocumentReferencesAsync()
+        => _documentReferences = await DocumentReferenceService.GetForCaseAsync(CaseId, CancellationToken.None);
+
+    private string DocumentInputClass(string field)
+        => _documentErrors.ContainsKey(field) ? "form-control invalid" : "form-control";
 
     private static string DisplayStatus(CaseStatus status) => status switch
     {
@@ -170,4 +304,11 @@
     };
 
     private static string TaskCountLabel(int count) => count == 1 ? "task" : "tasks";
+
+    private sealed class DocumentReferenceFormModel
+    {
+        public string? DisplayName { get; set; }
+        public string? DocumentType { get; set; }
+        public string? ExternalReference { get; set; }
+    }
 }

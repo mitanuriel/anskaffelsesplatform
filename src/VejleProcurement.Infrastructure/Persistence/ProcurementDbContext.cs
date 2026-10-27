@@ -10,6 +10,7 @@ public sealed class ProcurementDbContext(DbContextOptions<ProcurementDbContext> 
 {
     public DbSet<ProcurementCase> Cases => Set<ProcurementCase>();
     public DbSet<GovernanceTask> GovernanceTasks => Set<GovernanceTask>();
+    public DbSet<DocumentReference> DocumentReferences => Set<DocumentReference>();
     public DbSet<ScreeningSession> ScreeningSessions => Set<ScreeningSession>();
     public DbSet<ScreeningQuestion> ScreeningQuestions => Set<ScreeningQuestion>();
     public DbSet<RoutingRule> RoutingRules => Set<RoutingRule>();
@@ -104,6 +105,21 @@ public sealed class ProcurementDbContext(DbContextOptions<ProcurementDbContext> 
             entity.ToTable("ChecklistItems");
             entity.HasKey(item => item.Id);
             entity.Property(item => item.Text).HasMaxLength(500).IsRequired();
+        });
+
+        modelBuilder.Entity<DocumentReference>(entity =>
+        {
+            entity.ToTable("DocumentReferences");
+            entity.HasKey(documentReference => documentReference.Id);
+            entity.HasIndex(documentReference => documentReference.CaseId);
+            entity.Property(documentReference => documentReference.DisplayName).HasMaxLength(200).IsRequired();
+            entity.Property(documentReference => documentReference.DocumentType).HasMaxLength(100).IsRequired();
+            entity.Property(documentReference => documentReference.ExternalReference).HasMaxLength(1000).IsRequired();
+            entity.Property(documentReference => documentReference.AddedAtUtc).IsRequired();
+            entity.HasOne<ProcurementCase>()
+                .WithMany()
+                .HasForeignKey(documentReference => documentReference.CaseId)
+                .OnDelete(DeleteBehavior.Cascade);
         });
 
         modelBuilder.Entity<ScreeningQuestion>(entity =>
