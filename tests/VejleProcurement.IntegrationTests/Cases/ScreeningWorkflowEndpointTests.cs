@@ -71,6 +71,12 @@ public sealed class ScreeningWorkflowEndpointTests(ProcurementWebApplicationFact
                 });
             Assert.Equal(CaseStatus.GovernanceReview, routedCase.Status);
             Assert.Single(routedCase.History, historyEvent => historyEvent.EventType == "ScreeningCompleted");
+
+            var taskSummaryService = scope.ServiceProvider.GetRequiredService<ScreeningTaskSummaryService>();
+            var taskSummaries = await taskSummaryService.GetForCaseAsync(caseId, CancellationToken.None);
+            var gdprSummary = Assert.Single(taskSummaries, task => task.Role == nameof(GovernanceRole.Gdpr));
+            Assert.Contains("DPIA", Assert.Single(gdprSummary.RequiredChecklistItems), StringComparison.Ordinal);
+            Assert.Single(taskSummaries, task => task.Role == nameof(GovernanceRole.Procurement));
         }
 
         var retryResponse = await client.PostAsync($"/api/v1/cases/{caseId}/screening/complete", null);

@@ -66,6 +66,7 @@ h2 {
 
 .alert { margin: 1rem 0; padding: 1rem; }
 .alert-error { border: 1px solid #b42318; background: #fff0ef; color: #8a1812; }
+.alert-success { border: 1px solid #1d7a46; background: #eff9f1; color: #145a33; }
 
 .case-form {
     overflow: hidden;
@@ -152,6 +153,20 @@ textarea.compact-textarea { min-height: 4.4rem; }
 .primary-button:hover, .primary-button:focus { background: #004f55; }
 .primary-button:disabled { cursor: wait; opacity: .7; }
 
+.secondary-button {
+    border: 1px solid #006e75;
+    border-radius: 7px;
+    padding: .68rem 1rem;
+    background: #fff;
+    color: #005e65;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.secondary-button:hover, .secondary-button:focus { background: #e6f4f4; }
+.secondary-button:disabled { cursor: wait; opacity: .7; }
+
 .case-number {
     margin-bottom: 1rem;
     color: #33536e;
@@ -197,6 +212,40 @@ dd { margin: .12rem 0 0; overflow-wrap: anywhere; }
 
 .secondary-link { display: inline-block; margin-top: 1.5rem; color: #005e65; font-weight: 700; }
 .loading { color: #526271; }
+
+.screening-question {
+    margin: 0;
+    padding: 1.2rem 0;
+    border: 0;
+    border-bottom: 1px solid #e3e9ee;
+}
+
+.screening-question:first-of-type { padding-top: 0; }
+.screening-question:last-child { padding-bottom: 0; border-bottom: 0; }
+.screening-question legend { margin-bottom: .65rem; color: #1b344b; font-weight: 650; }
+.screening-question > label { margin-top: 1rem; }
+
+.radio-option {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    margin: 0 .9rem .2rem 0;
+    font-weight: 500;
+}
+
+.task-summary-card {
+    margin-top: 1.5rem;
+    padding: 1.35rem;
+    border: 1px solid #9fc7af;
+    border-radius: 12px;
+    background: #fff;
+}
+
+.generated-task-list { display: grid; gap: .85rem; margin: 1rem 0 0; padding: 0; list-style: none; }
+.generated-task-list > li { padding: 1rem; border: 1px solid #d7e0e7; border-radius: 8px; background: #f8fbfc; }
+.generated-task-list h3 { margin: 0 0 .3rem; color: #163f63; font-size: 1rem; }
+.generated-task-list p { margin-bottom: .45rem; }
+.generated-task-list ul { margin: .35rem 0 0; padding-left: 1.2rem; }
 
 #blazor-error-ui {
     display: none;

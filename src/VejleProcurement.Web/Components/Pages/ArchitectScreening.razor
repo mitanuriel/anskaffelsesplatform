@@ -1,0 +1,251 @@
+@page "/cases/{CaseId:guid}/screening"
+@inject CaseQueryService CaseQueryService
+@inject ScreeningWorkflowService ScreeningWorkflowService
+@inject ScreeningTaskSummaryService ScreeningTaskSummaryService
+
+<PageTitle>Architect screening</PageTitle>
+
+<main class="page-shell">
+    @if (_isLoading)
+    {
+        <p class="loading" role="status">Opening screening…</p>
+    }
+    else if (_case is null)
+    {
+        <section class="empty-state" aria-labelledby="not-found-title">
+            <p class="eyebrow">Case not found</p>
+            <h1 id="not-found-title">We could not find that acquisition case</h1>
+            <a class="primary-button link-button" href="/">Start a new case</a>
+        </section>
+    }
+    else
+    {
+        <section class="hero" aria-labelledby="screening-title">
+            <p class="eyebrow">Architect · prototype screening</p>
+            <h1 id="screening-title">Technical screening for @_case.SystemName</h1>
+            <p class="case-number">@_case.CaseNumber</p>
+            <p>Answer the seeded demonstration questions. Completing the screening creates only the governance tasks selected by the server-side routing rules.</p>
+        </section>
+
+        <aside class="prototype-note" aria-label="Prototype notice">
+            <strong>Demo boundary:</strong> These questions, routes, deadlines, and checklist prompts are seeded course-demo configuration, not municipal policy.
+        </aside>
+
+        @if (_formError is not null)
+        {
+            <div class="alert alert-error" role="alert">@_formError</div>
+        }
+
+        @if (_successMessage is not null)
+        {
+            <div class="alert alert-success" role="status">@_successMessage</div>
+        }
+
+        @if (_session is not null && _session.CompletedAtUtc is not null)
+        {
+            <section class="confirmation-card" aria-labelledby="completed-title">
+                <h2 id="completed-title">Screening complete</h2>
+                <p>The screening was completed on @_session.CompletedAtUtc.Value.LocalDateTime.ToString("dd MMM yyyy, HH:mm"). The generated task summary is shown below.</p>
+            </section>
+        }
+        else if (_session is not null)
+        {
+            <EditForm class="case-form" Model="@_answers" OnSubmit="SaveAsync" FormName="architect-screening">
+                <div class="form-section">
+                    <h2>Screening questions</h2>
+                    <p class="section-intro">Select an answer for every question. You can save a draft before completing the screening.</p>
+
+                    @foreach (var question in _session.Questions)
+                    {
+                        var answer = _answers[question.Key];
+                        <fieldset class="screening-question" @key="question.Key">
+                            <legend>@question.Text <span aria-hidden="true">*</span></legend>
+                            <InputRadioGroup Name="@($"answer-{question.Key}")" @bind-Value="answer.Value">
+                                <label class="radio-option"><InputRadio Value="@("Yes")" /> Yes</label>
+                                <label class="radio-option"><InputRadio Value="@("No")" /> No</label>
+                            </InputRadioGroup>
+                            <label for="@($"comment-{question.Key}")">Context for this answer <span class="optional-label">Optional</span></label>
+                            <InputTextArea id="@($"comment-{question.Key}")" class="form-control compact-textarea" @bind-Value="answer.Comment" />
+                        </fieldset>
+                    }
+                </div>
+
+                <div class="form-actions">
+                    <button class="secondary-button" type="submit" disabled="@_isSaving">@(_isSaving ? "Saving answers…" : "Save answers")</button>
+                    <button class="primary-button" type="button" @onclick="CompleteAsync" disabled="@(_isSaving || _isCompleting)">@(_isCompleting ? "Completing screening…" : "Complete screening")</button>
+                    <p>Completion creates the matching governance tasks exactly once.</p>
+                </div>
+            </EditForm>
+        }
+
+        @if (_session is not null && _session.CompletedAtUtc is not null)
+        {
+            <section class="task-summary-card" aria-labelledby="task-summary-title">
+                <h2 id="task-summary-title">Generated governance tasks</h2>
+                @if (_tasks.Count == 0)
+                {
+                    <p>No governance rules matched these answers. The case is ready to close.</p>
+                }
+                else
+                {
+                    <p>The following task summary reflects the tasks created by the server-side routing rules.</p>
+                    <ul class="generated-task-list">
+                        @foreach (var task in _tasks)
+                        {
+                            <li>
+                                <h3>@task.Title</h3>
+                                <p><strong>@task.Role</strong> · Due @task.DueDateUtc.LocalDateTime.ToString("dd MMM yyyy")</p>
+                                @if (task.RequiredChecklistItems.Count > 0)
+                                {
+                                    <p>Required checklist:</p>
+                                    <ul>
+                                        @foreach (var checklistItem in task.RequiredChecklistItems)
+                                        {
+                                            <li>@checklistItem</li>
+                                        }
+                                    </ul>
+                                }
+                            </li>
+                        }
+                    </ul>
+                }
+            </section>
+        }
+
+        <a class="secondary-link" href="@($"/cases/{CaseId}")">Back to case</a>
+    }
+</main>
+
+@code {
+    [Parameter] public Guid CaseId { get; set; }
+
+    private CaseDetailDto? _case;
+    private ScreeningSessionDto? _session;
+    private Dictionary<string, ScreeningAnswerFormModel> _answers = new(StringComparer.OrdinalIgnoreCase);
+    private IReadOnlyList<ScreeningTaskSummaryDto> _tasks = [];
+    private string? _formError;
+    private string? _successMessage;
+    private bool _isLoading = true;
+    private bool _isSaving;
+    private bool _isCompleting;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        _isLoading = true;
+        _formError = null;
+        _successMessage = null;
+        _case = await CaseQueryService.GetByIdAsync(CaseId, CancellationToken.None);
+
+        if (_case is not null)
+        {
+            var result = await ScreeningWorkflowService.StartAsync(CaseId, CancellationToken.None);
+            if (result.IsSuccess)
+            {
+                SetSession(result.Session!);
+                await LoadTasksAsync();
+            }
+            else
+            {
+                SetFormError(result.Errors);
+            }
+        }
+
+        _isLoading = false;
+    }
+
+    private async Task SaveAsync(EditContext _)
+    {
+        _isSaving = true;
+        _formError = null;
+        _successMessage = null;
+
+        try
+        {
+            var result = await ScreeningWorkflowService.SaveAnswersAsync(CaseId, ToCommand(), CancellationToken.None);
+            if (!result.IsSuccess)
+            {
+                SetFormError(result.Errors);
+                return;
+            }
+
+            SetSession(result.Session!);
+            _successMessage = "Answers saved. Complete the screening when you are ready.";
+        }
+        catch
+        {
+            _formError = "The answers could not be saved. Please try again.";
+        }
+        finally
+        {
+            _isSaving = false;
+        }
+    }
+
+    private async Task CompleteAsync()
+    {
+        _isCompleting = true;
+        _formError = null;
+        _successMessage = null;
+
+        try
+        {
+            var saveResult = await ScreeningWorkflowService.SaveAnswersAsync(CaseId, ToCommand(), CancellationToken.None);
+            if (!saveResult.IsSuccess)
+            {
+                SetFormError(saveResult.Errors);
+                return;
+            }
+
+            var completeResult = await ScreeningWorkflowService.CompleteAsync(CaseId, CancellationToken.None);
+            if (!completeResult.IsSuccess)
+            {
+                SetFormError(completeResult.Errors);
+                return;
+            }
+
+            SetSession(completeResult.Session!);
+            await LoadTasksAsync();
+            _successMessage = "Screening completed and governance tasks were created.";
+        }
+        catch
+        {
+            _formError = "The screening could not be completed. Please try again.";
+        }
+        finally
+        {
+            _isCompleting = false;
+        }
+    }
+
+    private SaveScreeningAnswersCommand ToCommand()
+        => new(_answers.Values
+            .OrderBy(answer => answer.QuestionKey)
+            .Select(answer => new ScreeningAnswerInputDto(answer.QuestionKey, answer.Value, answer.Comment))
+            .ToArray());
+
+    private void SetSession(ScreeningSessionDto session)
+    {
+        _session = session;
+        var savedAnswers = session.Answers.ToDictionary(answer => answer.QuestionKey, StringComparer.OrdinalIgnoreCase);
+        _answers = session.Questions.ToDictionary(
+            question => question.Key,
+            question => new ScreeningAnswerFormModel(
+                question.Key,
+                savedAnswers.GetValueOrDefault(question.Key)?.Value,
+                savedAnswers.GetValueOrDefault(question.Key)?.Comment),
+            StringComparer.OrdinalIgnoreCase);
+    }
+
+    private async Task LoadTasksAsync()
+        => _tasks = await ScreeningTaskSummaryService.GetForCaseAsync(CaseId, CancellationToken.None);
+
+    private void SetFormError(IReadOnlyDictionary<string, string[]> errors)
+        => _formError = string.Join(" ", errors.Values.SelectMany(messages => messages));
+
+    private sealed class ScreeningAnswerFormModel(string questionKey, string? value, string? comment)
+    {
+        public string QuestionKey { get; } = questionKey;
+        public string? Value { get; set; } = value;
+        public string? Comment { get; set; } = comment;
+    }
+}

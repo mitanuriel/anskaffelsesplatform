@@ -212,6 +212,25 @@ T-008: implement deterministic screening-rule evaluation, idempotent governance-
 
 T-009: build the Architect screening page over the verified commands, including a human-readable generated-task summary. No local migration needs applying for that UI work.
 
+### 2026-10-26 - T-009 Architect screening interface
+
+**Completed**
+
+- Added `/cases/{caseId}/screening`, linked from the case confirmation route. The page opens or resumes the existing server-side screening, displays the seeded questions with accessible Yes/No controls, supports a draft save, and surfaces server validation errors.
+- Completing the page saves the current answers first and then invokes the verified completion workflow. The UI does not evaluate routing rules itself: it displays a server-generated summary of the actual governance tasks, due dates, and required checklist prompts.
+- Added the small application query service used by the page to map persisted governance tasks into a display-safe summary. This preserves the documented API contract while keeping task-routing rules on the server.
+- Manual browser acceptance check: created a synthetic case, selected Yes for personal-data and external-supplier, selected No for sensitive-data and budget, and completed screening. The page displayed exactly GDPR review (with the DPIA prompt) and Procurement review. The project-local development app applied the already-reviewed `AddScreeningPersistence` and `AddGovernanceTaskRouting` migrations successfully; neither migration deletes records.
+
+**Verification evidence — final**
+
+- `dotnet build src/VejleProcurement.Web/VejleProcurement.Web.csproj --no-restore -m:1 --disable-build-servers -v:minimal`: **PASS — 0 warnings, 0 errors**.
+- Browser check at `http://127.0.0.1:5087`: **PASS** — selected answers produced the expected GDPR and Procurement task summary and required DPIA checklist text.
+- `dotnet test tests/VejleProcurement.IntegrationTests/VejleProcurement.IntegrationTests.csproj --no-restore -v:minimal --logger "trx;LogFileName=t009-architect-screening.trx" --results-directory …/work/t009-test-results`: **PASS — 4 tests**. The routing integration scenario now also asserts that the presentation query returns GDPR and Procurement summaries and the DPIA item.
+
+**Next safe action**
+
+T-010: implement the server-side role queue query and required-checklist completion guard for AC-03. This should extend the existing application/infrastructure task access without changing authentication, which remains out of scope.
+
 
 
 

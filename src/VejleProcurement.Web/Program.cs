@@ -23,6 +23,7 @@ builder.Services.AddScoped<CaseSubmissionService>();
 builder.Services.AddScoped<CaseQueryService>();
 builder.Services.AddScoped<IScreeningWorkflowStore, EfScreeningWorkflowStore>();
 builder.Services.AddScoped<ScreeningWorkflowService>();
+builder.Services.AddScoped<ScreeningTaskSummaryService>();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<IClock, SystemClock>();
 builder.Services.AddSingleton<ICaseNumberGenerator, GuidCaseNumberGenerator>();
