@@ -310,6 +310,23 @@ T-013: add document-reference metadata only (display name, type, and external UR
 
 T-014: assess the established API error contract and add the specified Problem Details evidence/core happy-path integration test. Any public-contract extension will be identified before implementation.
 
+### 2026-10-27 - T-014 API Problem Details and core contract evidence
+
+**Completed**
+
+- Compared the endpoints to the approved OpenAPI contract. Case submission, screening, task-queue validation, and task completion already return `Results.ValidationProblem`, matching the contract's `400 application/problem+json` response. No public API extension or contract rewrite was required.
+- Strengthened the core case-submission integration test to verify the full invalid-command response: HTTP 400, `application/problem+json`, the approved title, status 400, and errors keyed to the three required fields. The existing happy-path half of the same test verifies `201 Created`, submitted status, persisted case, and its initial history event.
+- The only production code needed for this task was already present and is now protected by the stronger contract test. No new dependencies, schema changes, or runtime API surface were introduced.
+
+**Verification evidence — final**
+
+- `dotnet test tests/VejleProcurement.IntegrationTests/VejleProcurement.IntegrationTests.csproj --no-restore -v:minimal --filter "FullyQualifiedName~CaseSubmissionEndpointTests" --logger "trx;LogFileName=t014-api-contract.trx" --results-directory …/work/t014-test-results`: **PASS — 2 tests**; source projects and integration-test project built successfully.
+- `dotnet test tests/VejleProcurement.IntegrationTests/VejleProcurement.IntegrationTests.csproj --no-build --no-restore -v:minimal --logger "trx;LogFileName=t014-full-integration.trx" --results-directory …/work/t014-full-test-results`: **PASS — 7 integration tests** using disposable SQLite databases.
+
+**Next safe action**
+
+T-015: run the documented full build/test/demo evidence, update the README with exact reproducible commands and known MVP limits, then make the final evidence commit.
+
 
 
 

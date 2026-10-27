@@ -3,6 +3,8 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -75,6 +77,15 @@ public sealed class CaseSubmissionEndpointTests(ProcurementWebApplicationFactory
         });
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
+
+        var problem = await response.Content.ReadFromJsonAsync<ValidationProblemDetails>();
+        Assert.NotNull(problem);
+        Assert.Equal("Case submission failed validation.", problem.Title);
+        Assert.Equal(StatusCodes.Status400BadRequest, problem.Status);
+        Assert.Contains(nameof(CreateProcurementCaseCommand.ApplicantInitials), problem.Errors.Keys);
+        Assert.Contains(nameof(CreateProcurementCaseCommand.SystemName), problem.Errors.Keys);
+        Assert.Contains(nameof(CreateProcurementCaseCommand.Purpose), problem.Errors.Keys);
     }
 }
 
