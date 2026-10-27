@@ -37,6 +37,19 @@ public sealed class CaseNavigationPageTests(ProcurementWebApplicationFactory fac
         Assert.Contains($"href=\"/cases/{caseId}\"", page, StringComparison.Ordinal);
     }
 
+    [Fact]
+    public async Task Specialist_task_queue_renders_a_back_to_case_overview_link()
+    {
+        using var client = factory.CreateClient();
+
+        var response = await client.GetAsync("/tasks");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var page = await response.Content.ReadAsStringAsync();
+        Assert.Contains("href=\"/cases\"", page, StringComparison.Ordinal);
+        Assert.Contains("Back to case overview", page, StringComparison.Ordinal);
+    }
+
     private static async Task<Guid> SubmitCaseAsync(HttpClient client, string systemName)
     {
         var response = await client.PostAsJsonAsync("/api/v1/cases", new

@@ -30,3 +30,4 @@ Tasks are ordered by dependency. Do not start a later task until its stated chec
 
 - [x] T-016 Implement a case overview route and a case-detail "Back to overview" navigation link. Check: AC-05 navigation target is available. (FR-013, AC-05)
 - [x] T-017 Add rendered-route integration coverage for the overview and return navigation. Check: AC-05 tests pass. (FR-013, AC-05)
+- [x] T-018 Add a specialist-task-queue return link to the case overview. Check: `/tasks` navigation route test passes. (Navigation follow-up)

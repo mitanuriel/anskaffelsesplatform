@@ -375,6 +375,22 @@ All listed implementation tasks T-001 through T-015 are complete. Future work ne
 - The browser check queried existing local synthetic cases only; it applied no schema change and made no shared or external change.
 - All current specification tasks, including T-016 and T-017, are complete. Further work needs a new approved requirement.
 
+### 2026-10-27 - T-018 specialist task-queue return navigation
+
+**Completed**
+
+- The case-detail return control implemented for AC-05 did not make the same overview destination available from the specialist queue. Added an accessible “Back to case overview” link to the task-queue header; it points to the existing `/cases` overview and does not alter task workflow behavior.
+- Extended the existing rendered-route navigation suite to verify that `/tasks` returns HTTP 200 and contains the correct overview link and label.
+
+**Verification evidence — final**
+
+- `dotnet test tests/VejleProcurement.IntegrationTests/VejleProcurement.IntegrationTests.csproj --no-restore -m:1 --disable-build-servers -p:UseSharedCompilation=false -v:minimal --filter "FullyQualifiedName~CaseNavigationPageTests"`: **PASS — 3 navigation tests**; affected source and integration-test projects built successfully.
+- `dotnet test tests/VejleProcurement.IntegrationTests/VejleProcurement.IntegrationTests.csproj --no-build --no-restore -v:minimal`: **PASS — 10 integration tests** using disposable SQLite databases.
+
+**Data impact / next safe action**
+
+- No schema, API, dependency, or task-workflow change. The local development server can now be restarted and `/tasks` refreshed to use the new return link.
+
 
 
 
