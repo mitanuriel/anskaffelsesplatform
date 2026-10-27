@@ -327,6 +327,29 @@ T-014: assess the established API error contract and add the specified Problem D
 
 T-015: run the documented full build/test/demo evidence, update the README with exact reproducible commands and known MVP limits, then make the final evidence commit.
 
+### 2026-10-27 - T-015 final reproducibility evidence
+
+**Completed**
+
+- Replaced the README's stale first-vertical-slice progress note with the finished local run command, a five-step demo script, verification evidence, document-reference boundary, and known MVP limits.
+- Ran the specified solution build and complete test suite after the T-014 contract test change. The domain and integration suites remain isolated from the local demo database.
+- Executed the five-step manual demo on a new synthetic case (`Final demo acquisition`): submitted the case; completed Architect screening with personal-data and external-supplier answers; observed exactly GDPR and Procurement tasks; completed GDPR's required checklist/task; and confirmed the Applicant view showed Governance review, one remaining Procurement task, Procurement as next role, the answer summary, and three history events.
+
+**Verification evidence — final**
+
+- `dotnet build VejleProcurement.sln --no-restore -m:1 --disable-build-servers -p:UseSharedCompilation=false -v:minimal`: **PASS — 0 warnings, 0 errors**.
+- `dotnet test VejleProcurement.sln --no-build --no-restore -v:minimal`: **PASS — 9 domain tests and 7 integration tests**.
+- Manual browser demo at `http://127.0.0.1:5087`: **PASS — all five documented steps** using local synthetic data.
+
+**Known limits / data impact**
+
+- The manual demo created synthetic records in the ignored local SQLite development database only. No shared database, production system, or external integration was changed.
+- The app remains deliberately non-production: no real login/authorization, ESDH, file contents, notifications, or policy/legal guarantees. These limits are stated in the README.
+
+**Next safe action**
+
+All listed implementation tasks T-001 through T-015 are complete. Future work needs a new approved specification or stakeholder decision.
+
 
 
 

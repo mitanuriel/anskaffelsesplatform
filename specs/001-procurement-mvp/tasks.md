@@ -24,4 +24,4 @@ Tasks are ordered by dependency. Do not start a later task until its stated chec
 
 - [x] T-013 Add document-reference metadata only if T-001 to T-012 pass. Check: reference persists and displays. (FR-12)
 - [x] T-014 Add API error responses and the core integration test. Check: invalid command returns problem details; happy path passes. (NFR)
-- [ ] T-015 Run build, tests, and manual demo script; record results and known limits in README. Check: evidence is reproducible. (Constitution 5)
+- [x] T-015 Run build, tests, and manual demo script; record results and known limits in README. Check: evidence is reproducible. (Constitution 5)

@@ -50,8 +50,10 @@ dotnet test VejleProcurement.sln --no-build --no-restore
 To run the prototype locally:
 
 ```bash
-dotnet run --project src/VejleProcurement.Web/VejleProcurement.Web.csproj
+dotnet run --project src/VejleProcurement.Web/VejleProcurement.Web.csproj --no-build --no-restore --urls http://127.0.0.1:5087
 ```
+
+Open `http://127.0.0.1:5087` in a browser. The application applies the committed migrations to the local SQLite development database on startup. It is safe to delete that local database if you want a fresh demo; it contains synthetic data only.
 
 To create the local development database from the committed migration:
 
@@ -61,4 +63,29 @@ dotnet tool run dotnet-ef database update \
   --startup-project src/VejleProcurement.Infrastructure/VejleProcurement.Infrastructure.csproj
 ```
 
-The first working vertical slice is complete: an Applicant can submit a validated case through the Blazor interface, receive a persistent case number and confirmation page, and read its first audit-history event. The next work item is the Architect screening workflow in `specs/001-procurement-mvp/tasks.md`.
+## Five-step demo
+
+1. As Applicant, submit a case with a system name and purpose.
+2. Open Architect screening and answer **Yes** to personal data and external supplier, **No** to sensitive data and the demo budget threshold; then complete screening.
+3. Show the resulting GDPR and Procurement tasks, their due dates, and required checklist items.
+4. In the specialist task queue, select the visible GDPR demo persona, complete its required checklist item, and complete the task.
+5. Return to the Applicant case page. It shows Governance review, the remaining Procurement task, Procurement as the next role, the screening summary, and the status history.
+
+The case-detail page also supports document references as metadata only (display name, type, and URL/identifier); it deliberately does not upload or store file contents.
+
+## Reproducibility evidence
+
+Verified locally on 27 October 2026:
+
+- `dotnet build VejleProcurement.sln --no-restore -m:1 --disable-build-servers -p:UseSharedCompilation=false -v:minimal` — **PASS: 0 warnings, 0 errors**.
+- `dotnet test VejleProcurement.sln --no-build --no-restore -v:minimal` — **PASS: 9 domain tests and 7 integration tests**. The integration suite uses disposable SQLite databases.
+- The five-step browser script above — **PASS** using a new synthetic case. It created exactly one GDPR and one Procurement task; completing GDPR left Procurement as the single open task and next responsible role.
+
+## Known limits
+
+- The selected persona is a visible course-demo switch, not real authentication or authorization. This prototype must not be used to process municipal cases.
+- Screening questions, routing rules, deadlines, and checklists are seeded demo assumptions, not confirmed municipal policy.
+- Document references keep only metadata; there is no file upload, binary document storage, ESDH connector, or external-document availability check.
+- There is no email, calendar, finance, notification, configurable workflow, reporting, retention-policy, legal-assessment, deployment, or production-support implementation.
+
+For requirements-to-code traceability, start with `specs/001-procurement-mvp/spec.md`, `specs/001-procurement-mvp/tasks.md`, and `docs/logbook.md`.
