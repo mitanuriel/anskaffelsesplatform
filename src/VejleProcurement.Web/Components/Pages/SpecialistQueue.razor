@@ -1,0 +1,210 @@
+@page "/tasks"
+@inject TaskWorkflowService TaskWorkflowService
+
+<PageTitle>Specialist task queue</PageTitle>
+
+<main class="page-shell">
+    <section class="hero" aria-labelledby="queue-title">
+        <p class="eyebrow">Governance work · prototype</p>
+        <h1 id="queue-title">Specialist task queue</h1>
+        <p>Choose a demo persona to view that role’s open governance tasks.</p>
+    </section>
+
+    <aside class="prototype-note" aria-label="Prototype notice">
+        <strong>Demo boundary:</strong> Selecting a persona only changes the demonstration view. It is not sign-in, authentication, or authorization.
+    </aside>
+
+    <section class="persona-card" aria-labelledby="persona-title">
+        <h2 id="persona-title">Demo persona</h2>
+        <label for="demo-persona">View queue as</label>
+        <select id="demo-persona" class="form-control persona-select" value="@_selectedPersona" @onchange="ChangePersonaAsync">
+            <option value="Applicant">Applicant</option>
+            <option value="Architect">Architect</option>
+            <option value="Gdpr">GDPR</option>
+            <option value="ItSecurity">IT Security</option>
+            <option value="Legal">Legal</option>
+            <option value="Finance">Finance</option>
+            <option value="Procurement">Procurement</option>
+            <option value="Administrator">Administrator</option>
+        </select>
+        <p class="section-intro">The selected value is visible for the course demo only. The server still owns task and checklist workflow rules.</p>
+    </section>
+
+    @if (_error is not null)
+    {
+        <div class="alert alert-error" role="alert">@_error</div>
+    }
+
+    @if (_isLoading)
+    {
+        <p class="loading" role="status">Loading @_personaLabel queue…</p>
+    }
+    else if (SelectedRole is null)
+    {
+        <section class="empty-state" aria-labelledby="no-queue-title">
+            <h2 id="no-queue-title">No specialist queue for @_personaLabel</h2>
+            <p>This persona has no governance-task queue in the MVP. Choose a specialist role to inspect its open work.</p>
+        </section>
+    }
+    else if (_tasks.Count == 0)
+    {
+        <section class="empty-state" aria-labelledby="empty-queue-title">
+            <h2 id="empty-queue-title">No open tasks for @_personaLabel</h2>
+            <p>Tasks owned by other roles are deliberately not shown in this queue.</p>
+        </section>
+    }
+    else
+    {
+        <section class="queue-list" aria-labelledby="open-tasks-title">
+            <h2 id="open-tasks-title">Open @_personaLabel tasks</h2>
+            @foreach (var task in _tasks)
+            {
+                <article class="queue-task" @key="task.Id">
+                    <div class="queue-task-heading">
+                        <div>
+                            <p class="eyebrow">@DisplayRole(task.Role)</p>
+                            <h3>@task.Title</h3>
+                        </div>
+                        <p class="due-date">Due <strong>@task.DueDateUtc.LocalDateTime.ToString("dd MMM yyyy")</strong></p>
+                    </div>
+
+                    <fieldset class="task-checklist">
+                        <legend>Required checklist</legend>
+                        @foreach (var item in task.Checklist)
+                        {
+                            <label class="checklist-option" @key="item.Id">
+                                <input type="checkbox"
+                                       checked="@item.IsComplete"
+                                       disabled="@(item.IsComplete || _busyTaskId == task.Id)"
+                                       @onchange="() => MarkChecklistItemCompleteAsync(task.Id, item.Id)" />
+                                <span>@item.Text @if (item.IsRequired) { <span class="required-label">Required</span> }</span>
+                            </label>
+                        }
+                    </fieldset>
+
+                    <button class="primary-button" type="button" disabled="@(_busyTaskId == task.Id)" @onclick="() => CompleteTaskAsync(task.Id)">
+                        @(_busyTaskId == task.Id ? "Updating task…" : "Complete task")
+                    </button>
+                </article>
+            }
+        </section>
+    }
+</main>
+
+@code {
+    private IReadOnlyList<GovernanceTaskDto> _tasks = [];
+    private string _selectedPersona = nameof(GovernanceRole.Gdpr);
+    private string? _error;
+    private Guid? _busyTaskId;
+    private bool _isLoading = true;
+
+    private GovernanceRole? SelectedRole => _selectedPersona switch
+    {
+        nameof(GovernanceRole.Architect) => GovernanceRole.Architect,
+        nameof(GovernanceRole.Gdpr) => GovernanceRole.Gdpr,
+        nameof(GovernanceRole.ItSecurity) => GovernanceRole.ItSecurity,
+        nameof(GovernanceRole.Legal) => GovernanceRole.Legal,
+        nameof(GovernanceRole.Finance) => GovernanceRole.Finance,
+        nameof(GovernanceRole.Procurement) => GovernanceRole.Procurement,
+        _ => null
+    };
+
+    private string _personaLabel => _selectedPersona switch
+    {
+        nameof(GovernanceRole.Gdpr) => "GDPR",
+        nameof(GovernanceRole.ItSecurity) => "IT Security",
+        _ => _selectedPersona
+    };
+
+    protected override async Task OnInitializedAsync() => await LoadQueueAsync();
+
+    private async Task ChangePersonaAsync(ChangeEventArgs args)
+    {
+        _selectedPersona = args.Value?.ToString() ?? nameof(GovernanceRole.Gdpr);
+        await LoadQueueAsync();
+    }
+
+    private async Task MarkChecklistItemCompleteAsync(Guid taskId, Guid checklistItemId)
+    {
+        _busyTaskId = taskId;
+        _error = null;
+
+        try
+        {
+            var result = await TaskWorkflowService.MarkChecklistItemCompleteAsync(taskId, checklistItemId, CancellationToken.None);
+            if (!result.IsSuccess)
+            {
+                SetError(result.Errors);
+                return;
+            }
+
+            await LoadQueueAsync();
+        }
+        catch
+        {
+            _error = "The checklist item could not be updated. Please try again.";
+        }
+        finally
+        {
+            _busyTaskId = null;
+        }
+    }
+
+    private async Task CompleteTaskAsync(Guid taskId)
+    {
+        _busyTaskId = taskId;
+        _error = null;
+
+        try
+        {
+            var result = await TaskWorkflowService.CompleteAsync(taskId, CancellationToken.None);
+            if (!result.IsSuccess)
+            {
+                SetError(result.Errors);
+                return;
+            }
+
+            await LoadQueueAsync();
+        }
+        catch
+        {
+            _error = "The task could not be completed. Please try again.";
+        }
+        finally
+        {
+            _busyTaskId = null;
+        }
+    }
+
+    private async Task LoadQueueAsync()
+    {
+        _isLoading = true;
+        _error = null;
+
+        try
+        {
+            _tasks = SelectedRole is { } role
+                ? await TaskWorkflowService.GetOpenQueueAsync(role, CancellationToken.None)
+                : [];
+        }
+        catch
+        {
+            _tasks = [];
+            _error = "The task queue could not be loaded. Please try again.";
+        }
+        finally
+        {
+            _isLoading = false;
+        }
+    }
+
+    private void SetError(IReadOnlyDictionary<string, string[]> errors)
+        => _error = string.Join(" ", errors.Values.SelectMany(messages => messages));
+
+    private static string DisplayRole(GovernanceRole role) => role switch
+    {
+        GovernanceRole.Gdpr => "GDPR",
+        GovernanceRole.ItSecurity => "IT Security",
+        _ => role.ToString()
+    };
+}

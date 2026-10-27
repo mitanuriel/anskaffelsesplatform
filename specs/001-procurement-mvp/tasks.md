@@ -17,7 +17,7 @@ Tasks are ordered by dependency. Do not start a later task until its stated chec
 - [x] T-008 Implement tested routing service and task/checklist creation. Check: AC-02 unit tests pass. (FR-05, FR-06)
 - [x] T-009 Build Architect screening page. Check: selected answers produce expected task summary. (AC-02)
 - [x] T-010 Implement role queue query and task-completion guard. Check: AC-03 unit test passes. (FR-07, FR-08)
-- [ ] T-011 Build specialist queue/task page and visible demo-persona switch. Check: wrong-role task is not shown. (AC-03)
+- [x] T-011 Build specialist queue/task page and visible demo-persona switch. Check: wrong-role task is not shown. (AC-03)
 - [ ] T-012 Build case detail: status, next role, tasks, screening summary, history. Check: AC-04 manual check passes. (FR-10, FR-11)
 
 ## Finish and evidence

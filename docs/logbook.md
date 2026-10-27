@@ -250,6 +250,25 @@ T-010: implement the server-side role queue query and required-checklist complet
 
 T-011: build the specialist queue/task page and the visibly labelled demo-persona selector. It should call the verified application service and must make clear that a selected persona is a demo view, not authentication.
 
+### 2026-10-27 - T-011 specialist queue and demo-persona view
+
+**Completed**
+
+- Added `/tasks`: a specialist queue with all eight requested demo personas. The selector is explicitly labelled as a course-demo view and explains that it is not authentication or authorization.
+- A specialist role loads only its open tasks through the verified server-side queue service. Each task shows role, due date, and required checklist. The page calls the existing server-side checklist and completion commands, rather than deciding workflow status in the browser.
+- Added an entry point to the specialist queue from the completed Architect-screening route. No schema, migration, dependency, or public API-contract change was needed.
+- Manual review caught a presentation flaw where a completion-guard error replaced the task list. The page now keeps the queue visible while showing the accessible error message, so the specialist can complete the required checklist item and retry.
+
+**Verification evidence — final**
+
+- `dotnet build src/VejleProcurement.Web/VejleProcurement.Web.csproj --no-restore -m:1 --disable-build-servers -v:minimal`: **PASS — 0 warnings, 0 errors**.
+- Browser check at `http://127.0.0.1:5087/tasks`: **PASS** — the GDPR selection showed only GDPR tasks; switching to Procurement excluded the GDPR task and showed only Procurement work. Attempting completion while its required checklist item was unchecked showed the server validation message and retained the task in the queue.
+- `dotnet test tests/VejleProcurement.IntegrationTests/VejleProcurement.IntegrationTests.csproj --no-build --no-restore -v:minimal --logger "trx;LogFileName=t011-regression.trx" --results-directory …/work/t011-test-results`: **PASS — 5 integration tests** using disposable SQLite databases.
+
+**Next safe action**
+
+T-012: complete the Applicant case-detail page with status, correct next responsible role, open tasks and due dates, screening summary, and history for AC-04.
+
 
 
 

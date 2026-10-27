@@ -211,6 +211,7 @@ dd { margin: .12rem 0 0; overflow-wrap: anywhere; }
 .timeline p + p { color: #637687; font-size: .9rem; }
 
 .secondary-link { display: inline-block; margin-top: 1.5rem; color: #005e65; font-weight: 700; }
+.secondary-link-inline { margin-left: 1rem; }
 .loading { color: #526271; }
 
 .screening-question {
@@ -247,6 +248,37 @@ dd { margin: .12rem 0 0; overflow-wrap: anywhere; }
 .generated-task-list p { margin-bottom: .45rem; }
 .generated-task-list ul { margin: .35rem 0 0; padding-left: 1.2rem; }
 
+.persona-card {
+    margin: 1.5rem 0;
+    padding: 1.35rem;
+    border: 1px solid #d7e0e7;
+    border-radius: 12px;
+    background: #fff;
+}
+
+.persona-card h2 { margin-bottom: 1rem; }
+.persona-select { max-width: 22rem; }
+
+.queue-list { margin-top: 1.5rem; }
+.queue-task {
+    margin-top: 1rem;
+    padding: 1.35rem;
+    border: 1px solid #d7e0e7;
+    border-radius: 12px;
+    background: #fff;
+}
+
+.queue-task-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; }
+.queue-task h3 { margin: 0; color: #163f63; font-size: 1.1rem; }
+.queue-task .eyebrow { margin-bottom: .25rem; }
+.due-date { margin: 0; color: #526271; white-space: nowrap; }
+
+.task-checklist { margin: 1.25rem 0; padding: 1rem; border: 1px solid #d7e0e7; border-radius: 8px; }
+.task-checklist legend { padding: 0 .25rem; color: #1b344b; font-weight: 650; }
+.checklist-option { display: flex; align-items: flex-start; gap: .55rem; margin: .6rem 0 0; font-weight: 500; }
+.checklist-option input { margin-top: .25rem; }
+.required-label { color: #526271; font-size: .85rem; font-weight: 650; }
+
 #blazor-error-ui {
     display: none;
     position: fixed;
@@ -267,4 +299,6 @@ dd { margin: .12rem 0 0; overflow-wrap: anywhere; }
     .form-field-wide { grid-column: auto; }
     .form-section, .form-actions { padding: 1.2rem; }
     .form-actions { align-items: flex-start; flex-direction: column; }
+    .queue-task-heading { flex-direction: column; }
+    .secondary-link-inline { margin-left: 0; }
 }
