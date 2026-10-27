@@ -5,8 +5,8 @@ using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using VejleProcurement.Application.Cases;
 using VejleProcurement.Domain.Enums;
 using VejleProcurement.Infrastructure.Persistence;
@@ -87,11 +87,12 @@ public sealed class ProcurementWebApplicationFactory : WebApplicationFactory<Pro
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment("Testing");
-        builder.ConfigureAppConfiguration((_, configuration) =>
-            configuration.AddInMemoryCollection(new Dictionary<string, string?>
-            {
-                ["ConnectionStrings:Procurement"] = $"Data Source={_databasePath}"
-            }));
+        builder.ConfigureServices(services =>
+        {
+            services.RemoveAll<DbContextOptions<ProcurementDbContext>>();
+            services.AddDbContext<ProcurementDbContext>(options =>
+                options.UseSqlite($"Data Source={_databasePath}"));
+        });
     }
 
     protected override void Dispose(bool disposing)

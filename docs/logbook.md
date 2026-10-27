@@ -231,6 +231,25 @@ T-009: build the Architect screening page over the verified commands, including 
 
 T-010: implement the server-side role queue query and required-checklist completion guard for AC-03. This should extend the existing application/infrastructure task access without changing authentication, which remains out of scope.
 
+### 2026-10-27 - T-010 role queue and checklist completion guard
+
+**Completed**
+
+- Implemented the already-specified `GET /api/v1/tasks?role=…` queue and `POST /api/v1/tasks/{taskId}/complete` endpoints over a dedicated application service and EF Core store. The queue returns only uncompleted tasks for the requested role, including their checklists.
+- Completing a task delegates to the domain guard: a missing required checklist item returns a validation problem and leaves the task open. An internal application command marks a checklist item complete for the later specialist UI; it is not a new public API surface.
+- When the final governance task completes, the server moves the case to `ReadyToClose` and records one `AllRequiredTasksCompleted` history event. No database schema change or migration was required.
+- Review found two test/runtime defects before completion: SQLite cannot translate `DateTimeOffset` ordering, so the small role queue is ordered in memory after its filtered query; and the integration factory had not actually replaced the production registration, allowing tests to see the project-local demo database. The factory now explicitly replaces the `ProcurementDbContext` registration with a unique temporary SQLite database, preserving isolation and disposable cleanup.
+
+**Verification evidence — final**
+
+- `dotnet test tests/VejleProcurement.IntegrationTests/VejleProcurement.IntegrationTests.csproj --no-restore -v:minimal --filter "FullyQualifiedName~TaskWorkflowEndpointTests" --logger "trx;LogFileName=t010-task-workflow.trx" --results-directory …/work/t010-test-results`: **PASS — 1 focused AC-03 test**. It proves role-scoped queues, HTTP 400 when the required checklist is unfinished, successful completion after completing the item, and the final `ReadyToClose` case transition.
+- `dotnet test tests/VejleProcurement.IntegrationTests/VejleProcurement.IntegrationTests.csproj --no-build --no-restore -v:minimal --logger "trx;LogFileName=t010-full-integration.trx" --results-directory …/work/t010-test-results`: **PASS — 5 integration tests** using disposable SQLite databases.
+- `dotnet test tests/VejleProcurement.DomainTests/VejleProcurement.DomainTests.csproj --no-build --no-restore -v:minimal`: **PASS — 9 domain tests**.
+
+**Next safe action**
+
+T-011: build the specialist queue/task page and the visibly labelled demo-persona selector. It should call the verified application service and must make clear that a selected persona is a demo view, not authentication.
+
 
 
 

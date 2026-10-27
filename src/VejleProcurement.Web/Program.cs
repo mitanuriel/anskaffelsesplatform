@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using System.Text.Json.Serialization;
 using VejleProcurement.Application.Cases;
 using VejleProcurement.Application.Screening;
+using VejleProcurement.Application.Tasks;
 using VejleProcurement.Application.Time;
 using VejleProcurement.Infrastructure.DependencyInjection;
 using VejleProcurement.Infrastructure.Persistence;
@@ -24,6 +25,8 @@ builder.Services.AddScoped<CaseQueryService>();
 builder.Services.AddScoped<IScreeningWorkflowStore, EfScreeningWorkflowStore>();
 builder.Services.AddScoped<ScreeningWorkflowService>();
 builder.Services.AddScoped<ScreeningTaskSummaryService>();
+builder.Services.AddScoped<ITaskWorkflowStore, EfTaskWorkflowStore>();
+builder.Services.AddScoped<TaskWorkflowService>();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<IClock, SystemClock>();
 builder.Services.AddSingleton<ICaseNumberGenerator, GuidCaseNumberGenerator>();
@@ -59,6 +62,7 @@ app.MapStaticAssets();
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
 app.MapCaseEndpoints();
+app.MapTaskEndpoints();
 
 app.Run();
 
