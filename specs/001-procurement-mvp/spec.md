@@ -28,6 +28,7 @@ Deliver a synthetic-data prototype for the lifecycle of one IT acquisition. The 
 | FR-10 | The system shall show the case status, next responsible role, open tasks, due dates, screening summary, and status history on one case-detail view. |
 | FR-11 | The system shall record a history event whenever a case is submitted, screening is completed, or case status changes. |
 | FR-12 | The system shall retain a document reference (display name, type, URL/identifier) when a user supplies it; it shall not upload file contents in this MVP. |
+| FR-013 | Users must be able to return from a case details page to the case overview. |
 
 ## Prototype screening configuration
 
@@ -74,6 +75,11 @@ When all required items are complete and the task is completed, then the task st
 
 Given a case has an open role-owned task, when the Applicant views the case, then they can see the current case status, open task count, next responsible role, due date, and history without seeing internal specialist-only notes.
 
+### AC-05 Usability
+Given I am viewing a case details page,
+When I click the "Back to overview" button,
+Then I am returned to the case overview.
+
 ## Non-functional requirements
 
 - Use Blazor, ASP.NET Core Web API, EF Core, SQLite in development, and xUnit.
@@ -86,3 +92,5 @@ Given a case has an open role-owned task, when the Applicant views the case, the
 
 Real authentication, authorization enforcement, file upload, email/calendar/ESDH/economy integration, notifications, configurable workflow designer, production retention policy, legal assessment, reporting, and deployment are outside this two-day MVP.
 
+- Redesigning the entire navigation system.
+- Changing unrelated UI components.
