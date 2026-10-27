@@ -16,6 +16,15 @@ public sealed class EfProcurementCaseStore(ProcurementDbContext dbContext) : IPr
             .Include(procurementCase => procurementCase.History)
             .SingleOrDefaultAsync(procurementCase => procurementCase.Id == caseId, cancellationToken);
 
+    public async Task<IReadOnlyList<GovernanceTask>> GetTasksForCaseAsync(
+        Guid caseId,
+        CancellationToken cancellationToken)
+        => await dbContext.GovernanceTasks
+            .AsNoTracking()
+            .Include(task => task.Checklist)
+            .Where(task => task.CaseId == caseId)
+            .ToListAsync(cancellationToken);
+
     public async Task SaveChangesAsync(CancellationToken cancellationToken)
         => await dbContext.SaveChangesAsync(cancellationToken);
 }

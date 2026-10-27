@@ -269,6 +269,25 @@ T-011: build the specialist queue/task page and the visibly labelled demo-person
 
 T-012: complete the Applicant case-detail page with status, correct next responsible role, open tasks and due dates, screening summary, and history for AC-04.
 
+### 2026-10-27 - T-012 transparent Applicant case detail
+
+**Completed**
+
+- Replaced the detail query’s placeholder `Architect`/zero-task values with the actual persisted governance tasks. The `GET /api/v1/cases/{caseId}` response now fulfils its existing documented `tasks`, `openTaskCount`, and `nextResponsibleRole` fields.
+- The next responsible role is the owner of the earliest open task; it remains Architect when a submitted or in-progress case has no governance task yet. Completed tasks are retained in the detail task list for transparency but excluded from the open count and next-role selection.
+- Expanded the Applicant-facing detail page with task titles, roles, due dates and state; a read-only screening question/answer summary; and the existing status history. It intentionally does not expose internal specialist notes, which are out of scope and not stored in the MVP.
+- Manual review found and corrected a Razor pluralisation typo before completion. No schema, migration, dependency, or public-contract extension was needed.
+
+**Verification evidence — final**
+
+- `dotnet build src/VejleProcurement.Web/VejleProcurement.Web.csproj --no-restore -m:1 --disable-build-servers -v:minimal`: **PASS — 0 warnings, 0 errors**.
+- `dotnet test tests/VejleProcurement.IntegrationTests/VejleProcurement.IntegrationTests.csproj --no-restore -v:minimal --filter "FullyQualifiedName~TaskWorkflowEndpointTests" --logger "trx;LogFileName=t012-case-detail.trx" --results-directory …/work/t012-test-results`: **PASS — 1 focused AC-04/AC-03 test**. It verifies GovernanceReview status, GDPR next role, two open tasks with due dates, and the screening-completed history in the API detail result.
+- Browser check at `http://127.0.0.1:5087/cases/{id}`: **PASS** — a synthetic case with personal-data and external-supplier answers showed Governance review, GDPR as next role, two open tasks and due dates, the four answer values, and the three status-history events.
+
+**Next safe action**
+
+T-013: add document-reference metadata only (display name, type, and external URL/identifier), because T-001 through T-012 now pass. No file-content upload is in scope.
+
 
 
 

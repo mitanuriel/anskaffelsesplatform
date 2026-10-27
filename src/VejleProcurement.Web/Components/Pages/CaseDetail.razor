@@ -1,5 +1,6 @@
 @page "/cases/{CaseId:guid}"
 @inject CaseQueryService CaseQueryService
+@inject ScreeningWorkflowService ScreeningWorkflowService
 
 <PageTitle>Case details</PageTitle>
 
@@ -19,16 +20,24 @@
     else
     {
         <section class="case-header" aria-labelledby="case-title">
-            <p class="eyebrow">Case submitted</p>
+            <p class="eyebrow">Acquisition case</p>
             <h1 id="case-title">@_case.SystemName</h1>
             <p class="case-number">@_case.CaseNumber</p>
-            <p class="status-label">Status: <strong>@_case.Status</strong></p>
+            <p class="status-label">Status: <strong>@DisplayStatus(_case.Status)</strong></p>
         </section>
 
         <section class="confirmation-card" aria-labelledby="what-next-title">
             <h2 id="what-next-title">What happens next</h2>
-            <p>Your request is submitted. <strong>@_case.NextResponsibleRole</strong> is the next responsible role and will start the technical screening.</p>
+            @if (_case.NextResponsibleRole is not null)
+            {
+                <p><strong>@DisplayRole(_case.NextResponsibleRole)</strong> is the next responsible role. There are @_case.OpenTaskCount open governance @TaskCountLabel(_case.OpenTaskCount).</p>
+            }
+            else
+            {
+                <p>There are no open governance tasks. The case is ready for the next lifecycle decision.</p>
+            }
             <a class="secondary-link" href="@($"/cases/{CaseId}/screening")">Open Architect screening</a>
+            <a class="secondary-link secondary-link-inline" href="/tasks">Open specialist task queue</a>
         </section>
 
         <section class="detail-grid" aria-label="Case details">
@@ -65,6 +74,47 @@
             </div>
         </section>
 
+        <section class="task-summary-card" aria-labelledby="case-tasks-title">
+            <h2 id="case-tasks-title">Governance tasks</h2>
+            @if (_case.Tasks.Count == 0)
+            {
+                <p>No governance tasks have been created for this case.</p>
+            }
+            else
+            {
+                <p>@_case.OpenTaskCount open @TaskCountLabel(_case.OpenTaskCount).</p>
+                <ul class="generated-task-list">
+                    @foreach (var task in _case.Tasks)
+                    {
+                        <li>
+                            <h3>@task.Title</h3>
+                            <p><strong>@DisplayRole(task.Role.ToString())</strong> · Due @task.DueDateUtc.LocalDateTime.ToString("dd MMM yyyy") · @task.Status</p>
+                        </li>
+                    }
+                </ul>
+            }
+        </section>
+
+        <section class="timeline-card" aria-labelledby="screening-summary-title">
+            <h2 id="screening-summary-title">Screening summary</h2>
+            @if (_screening is null)
+            {
+                <p>The Architect screening has not started yet.</p>
+            }
+            else
+            {
+                <p>@(_screening.CompletedAtUtc is null ? "Screening in progress." : "Screening complete.")</p>
+                <dl>
+                    @foreach (var question in _screening.Questions.OrderBy(question => question.SortOrder))
+                    {
+                        var answer = _screening.Answers.SingleOrDefault(item => item.QuestionKey == question.Key);
+                        <dt>@question.Text</dt>
+                        <dd>@(answer?.Value ?? "Not answered")</dd>
+                    }
+                </dl>
+            }
+        </section>
+
         <section class="timeline-card" aria-labelledby="timeline-title">
             <h2 id="timeline-title">Case history</h2>
             <ol class="timeline">
@@ -86,12 +136,38 @@
     [Parameter] public Guid CaseId { get; set; }
 
     private CaseDetailDto? _case;
+    private ScreeningSessionDto? _screening;
     private bool _isLoading = true;
 
     protected override async Task OnParametersSetAsync()
     {
         _isLoading = true;
         _case = await CaseQueryService.GetByIdAsync(CaseId, CancellationToken.None);
+        _screening = null;
+
+        if (_case is not null)
+        {
+            var screeningResult = await ScreeningWorkflowService.GetAsync(CaseId, CancellationToken.None);
+            _screening = screeningResult.IsSuccess ? screeningResult.Session : null;
+        }
+
         _isLoading = false;
     }
+
+    private static string DisplayStatus(CaseStatus status) => status switch
+    {
+        CaseStatus.GovernanceReview => "Governance review",
+        CaseStatus.ReadyToClose => "Ready to close",
+        CaseStatus.WaitingForInformation => "Waiting for information",
+        _ => status.ToString()
+    };
+
+    private static string DisplayRole(string role) => role switch
+    {
+        nameof(GovernanceRole.Gdpr) => "GDPR",
+        nameof(GovernanceRole.ItSecurity) => "IT Security",
+        _ => role
+    };
+
+    private static string TaskCountLabel(int count) => count == 1 ? "task" : "tasks";
 }

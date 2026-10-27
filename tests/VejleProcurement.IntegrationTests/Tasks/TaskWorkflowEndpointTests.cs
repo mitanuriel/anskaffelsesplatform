@@ -4,6 +4,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using VejleProcurement.Application.Cases;
 using VejleProcurement.Application.Tasks;
 using VejleProcurement.Domain.Enums;
 using VejleProcurement.IntegrationTests.Cases;
@@ -24,6 +25,18 @@ public sealed class TaskWorkflowEndpointTests(ProcurementWebApplicationFactory f
     {
         using var client = factory.CreateClient();
         var caseId = await CreateRoutedCaseAsync(client);
+
+        var detailResponse = await client.GetAsync($"/api/v1/cases/{caseId}");
+        detailResponse.EnsureSuccessStatusCode();
+        var caseDetail = await detailResponse.Content.ReadFromJsonAsync<CaseDetailDto>(JsonOptions);
+        Assert.NotNull(caseDetail);
+        Assert.Equal(CaseStatus.GovernanceReview, caseDetail.Status);
+        Assert.Equal(nameof(GovernanceRole.Gdpr), caseDetail.NextResponsibleRole);
+        Assert.Equal(2, caseDetail.OpenTaskCount);
+        Assert.Equal(2, caseDetail.Tasks.Count);
+        Assert.All(caseDetail.Tasks, task => Assert.Equal(GovernanceTaskStatus.Open, task.Status));
+        Assert.All(caseDetail.Tasks, task => Assert.True(task.DueDateUtc > DateTimeOffset.UtcNow));
+        Assert.Contains(caseDetail.History, historyEvent => historyEvent.EventType == "ScreeningCompleted");
 
         var gdprQueue = await GetQueueAsync(client, GovernanceRole.Gdpr);
         var gdprTask = Assert.Single(gdprQueue);

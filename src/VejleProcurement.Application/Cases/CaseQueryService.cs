@@ -1,3 +1,7 @@
+using VejleProcurement.Application.Tasks;
+using VejleProcurement.Domain.Entities;
+using VejleProcurement.Domain.Enums;
+
 namespace VejleProcurement.Application.Cases;
 
 public sealed class CaseQueryService(IProcurementCaseStore caseStore)
@@ -9,6 +13,13 @@ public sealed class CaseQueryService(IProcurementCaseStore caseStore)
         {
             return null;
         }
+
+        var tasks = await caseStore.GetTasksForCaseAsync(caseId, cancellationToken);
+        var openTasks = tasks
+            .Where(task => task.Status != GovernanceTaskStatus.Completed)
+            .OrderBy(task => task.DueDateUtc)
+            .ThenBy(task => task.Role)
+            .ToArray();
 
         return new CaseDetailDto(
             procurementCase.Id,
@@ -22,8 +33,13 @@ public sealed class CaseQueryService(IProcurementCaseStore caseStore)
             procurementCase.DataCategories,
             procurementCase.Budget,
             procurementCase.Timeline,
-            "Architect",
-            0,
+            GetNextResponsibleRole(procurementCase.Status, openTasks),
+            openTasks.Length,
+            tasks
+                .OrderBy(task => task.DueDateUtc)
+                .ThenBy(task => task.Role)
+                .Select(ToDto)
+                .ToArray(),
             procurementCase.History
                 .OrderBy(historyEvent => historyEvent.OccurredAtUtc)
                 .Select(historyEvent => new CaseHistoryEventDto(
@@ -34,4 +50,21 @@ public sealed class CaseQueryService(IProcurementCaseStore caseStore)
                     historyEvent.ActorRole))
                 .ToArray());
     }
+
+    private static string? GetNextResponsibleRole(
+        CaseStatus status,
+        IReadOnlyList<GovernanceTask> openTasks)
+        => openTasks.FirstOrDefault()?.Role.ToString() ??
+           (status is CaseStatus.Submitted or CaseStatus.Screening ? GovernanceRole.Architect.ToString() : null);
+
+    private static GovernanceTaskDto ToDto(GovernanceTask task)
+        => new(
+            task.Id,
+            task.Role,
+            task.Title,
+            task.Status,
+            task.DueDateUtc,
+            task.Checklist
+                .Select(item => new ChecklistItemDto(item.Id, item.Text, item.IsRequired, item.IsComplete))
+                .ToArray());
 }

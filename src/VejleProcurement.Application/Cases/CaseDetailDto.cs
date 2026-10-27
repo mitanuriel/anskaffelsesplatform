@@ -1,4 +1,5 @@
 using VejleProcurement.Domain.Enums;
+using VejleProcurement.Application.Tasks;
 
 namespace VejleProcurement.Application.Cases;
 
@@ -16,6 +17,7 @@ public sealed record CaseDetailDto(
     string? Timeline,
     string? NextResponsibleRole,
     int OpenTaskCount,
+    IReadOnlyList<GovernanceTaskDto> Tasks,
     IReadOnlyList<CaseHistoryEventDto> History);
 
 public sealed record CaseHistoryEventDto(
