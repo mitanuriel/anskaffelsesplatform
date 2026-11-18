@@ -79,3 +79,7 @@ feature/<short-description>
 
 `develop` is the shared integration branch. Every change begins from it on a focused `feature/<short-description>` branch. I commit and push the feature branch, review it through a pull request, and merge it into `develop` only after the GitHub Actions run succeeds. `main` remains the stable baseline and receives only approved release pull requests from `develop`. For this infrastructure change, the concrete branch is `feature/docker-ci`, which demonstrates the flow rather than merging container and CI work directly into `main`.
 
+### Autonomy boundary
+
+After a feature pull request has passing CI, the coding agent owns the integration step and merges it into `develop`. The final release step is deliberately different: the agent may open a `develop` to `main` pull request and report its checks, but it must leave that pull request open. The project owner alone decides whether and when to merge to `main`.
+
