@@ -87,6 +87,9 @@ Then I am returned to the case overview.
 - Use synthetic seed data and no secrets in source control.
 - Display prototype/demo limitations in the application shell.
 - All important actions must have accessible labels and a text equivalent for status colour.
+- The application must be runnable in Docker. The development container must run the full test suite before starting the web application, and its SQLite data must survive ordinary container restarts in a named volume.
+- Every pushed commit and pull request must be verified by CI: restore dependencies, build the solution in Release mode, run the full xUnit suite, and build the production runtime image.
+- Development must use the documented branch flow: `feature/<short-description>` branches start from `develop`, are merged into `develop` through a pull request only after CI passes, and `main` is updated only through a release pull request from `develop`.
 
 ## Out of scope
 

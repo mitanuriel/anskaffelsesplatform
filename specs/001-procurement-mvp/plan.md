@@ -50,3 +50,32 @@ The initial public API is described in `contracts/openapi.yaml`. The UI may call
 - Unit test: last required task completion moves the case to Ready to close.
 - Integration test: submit case, complete screening, retrieve case detail.
 
+## Delivery infrastructure and Git flow
+
+The prototype must be reproducible locally and verified before changes are integrated. The delivery infrastructure is part of the technical solution, not a separate afterthought.
+
+### Container workflow
+
+1. `docker compose up --build` starts the development target on port `5087`.
+2. The container-start script runs `dotnet test` in Release mode before it starts the web application. A failing test prevents the application from starting.
+3. The development database is SQLite in the named `procurement-data` volume, so normal container restarts do not discard the local demo data.
+4. The multi-stage `Dockerfile` uses an SDK build/test stage and only publishes after the test stage succeeds. The final image is an ASP.NET runtime image without SDK or test source.
+
+### Continuous integration
+
+GitHub Actions runs `.github/workflows/ci.yml` on every push, pull request, and manual dispatch. It restores dependencies, builds the full solution in Release mode, runs the complete xUnit suite, and builds the verified production image. This creates the same minimum quality gate for a local change and a shared branch.
+
+### Branch strategy
+
+```text
+feature/<short-description>
+          |  pull request + passing CI
+          v
+       develop
+          |  release pull request + passing CI
+          v
+        main
+```
+
+`develop` is the shared integration branch. Every change begins from it on a focused `feature/<short-description>` branch. I commit and push the feature branch, review it through a pull request, and merge it into `develop` only after the GitHub Actions run succeeds. `main` remains the stable baseline and receives only approved release pull requests from `develop`. For this infrastructure change, the concrete branch is `feature/docker-ci`, which demonstrates the flow rather than merging container and CI work directly into `main`.
+
