@@ -1,0 +1,14 @@
+.git
+.github
+.vs
+.vscode
+**/bin
+**/obj
+**/TestResults
+**/*.user
+*.db
+*.db-shm
+*.db-wal
+README.md
+docs
+report

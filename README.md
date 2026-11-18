@@ -55,6 +55,33 @@ dotnet run --project src/VejleProcurement.Web/VejleProcurement.Web.csproj --no-b
 
 Open `http://127.0.0.1:5087` in a browser. The application applies the committed migrations to the local SQLite development database on startup. It is safe to delete that local database if you want a fresh demo; it contains synthetic data only.
 
+## Run with Docker
+
+Docker Compose starts a local development container on `http://127.0.0.1:5087`:
+
+```bash
+docker compose up --build
+```
+
+The development container runs the complete test suite before it starts the web application. If a test fails, the application does not start. The SQLite database is stored in the named `procurement-data` Docker volume, so it persists between normal restarts. To stop the container, run `docker compose down`.
+
+The `Dockerfile` also produces a smaller production-style runtime image. Its build passes through a test stage before publishing the application; the runtime image itself does not contain the SDK or test source.
+
+## Continuous integration
+
+GitHub Actions runs on every push and pull request. It restores dependencies, builds the solution in Release mode, runs the full xUnit suite, and builds the verified production image. The workflow is defined in `.github/workflows/ci.yml`.
+
+## Branching strategy
+
+Development follows a simple integration flow:
+
+1. `main` is the stable baseline and is only updated through an approved release pull request from `develop`.
+2. `develop` is the shared integration branch.
+3. Each change starts from `develop` on a branch named `feature/<short-description>`.
+4. A feature branch is committed, pushed, and reviewed through a pull request into `develop`. It is merged only after the CI workflow passes.
+
+For example, the Docker and CI work is developed on `feature/docker-ci` and reviewed into `develop`; it does not merge directly into `main`.
+
 To create the local development database from the committed migration:
 
 ```bash
