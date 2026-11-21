@@ -71,6 +71,10 @@ The `Dockerfile` also produces a smaller production-style runtime image. Its bui
 
 GitHub Actions runs on every push and pull request. It restores dependencies, builds the solution in Release mode, runs the full xUnit suite, and builds the verified production image. The workflow is defined in `.github/workflows/ci.yml`.
 
+## Planned static analysis and coverage
+
+The delivered CI workflow does not yet generate a coverage report or run SonarQube Cloud analysis. The staged specification, implementation plan, and task list are in `specs/002-static-analysis/`. The first implementation step is to establish a verified baseline; no coverage percentage or SonarQube quality gate is currently claimed or enforced. Static analysis will be an additional review signal and will not replace specification review, tests, or manual verification.
+
 ## Branching strategy
 
 Development follows a simple integration flow:

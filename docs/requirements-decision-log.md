@@ -30,6 +30,7 @@ The two-page project description defines the required platform and technology st
 | D-06 | Use a selectable demo persona (Applicant, Architect, GDPR, Security, Legal, Finance, Procurement, Administrator) rather than real authentication. | A safe way to demonstrate role views with synthetic data; explicitly non-production. |
 | D-07 | Store a document reference (name, type, URL/identifier) instead of binary file upload. | Demonstrates traceability without implementing unsafe or time-consuming file handling. |
 | D-08 | Generate one required, seeded prototype checklist item with each rule-created task. The GDPR task includes a DPIA assessment item; all checklist text is demonstration-only. | The supplied rules did not include full checklists, but the course specification requires task/checklist creation. Keeping the template on the seeded rule makes the assumption visible and replaceable. |
+| D-09 | Plan a staged SonarQube Cloud and coverage-analysis feature in `specs/002-static-analysis`; do not configure it or claim a quality metric until ownership, secrets, report format, and a first baseline are verified. | Current CI already builds, tests, and containerizes the application, but it provides no coverage report or static analysis. A staged decision avoids an invented threshold and keeps external-service setup, token handling, and policy approval explicit. |
 
 ## Open questions to validate later
 
