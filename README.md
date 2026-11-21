@@ -77,6 +77,8 @@ The CI workflow generates OpenCover coverage reports with the existing Coverlet 
 
 The first feature-branch CI result is the acceptance evidence for this configuration. Until it has been reviewed and recorded, no repository-specific coverage percentage, issue limit, or quality gate is claimed or enforced. Static analysis is an additional review signal; it does not replace specification review, tests, or manual verification.
 
+The current private SonarQube Cloud plan accepts the scanner upload but displays detailed results only for `main`, not for pull requests or other branches. GitHub Actions still fails visibly if scanning fails on a feature branch. The first viewable coverage baseline will therefore be recorded after the project owner's future `develop`-to-`main` release merge; this does not change the owner-only release rule.
+
 ## Branching strategy
 
 Development follows a simple integration flow:

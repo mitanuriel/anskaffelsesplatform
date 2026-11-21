@@ -6,6 +6,10 @@ This delivery-quality feature is being implemented on `feature/sonarcloud-ci`. I
 
 The purpose is to add an independent, repeatable quality signal for AI-assisted changes. Build and behaviour tests remain the evidence that the implemented workflow meets its specification. Static analysis is supplementary evidence that can make maintainability risks, potential bugs, security hotspots, duplicated code, and untested code visible for review.
 
+## Current delivery constraint
+
+The current private SonarQube Cloud plan processes the scanner upload but exposes detailed analysis only for `main`. It does not display a feature-branch or pull-request coverage result. Consequently, the CI scanner remains a visible failure gate on every branch, while the first viewable coverage baseline and detailed triage must wait for the project owner's next `develop`-to-`main` release merge. Pull-request analysis becomes fully deliverable only if the plan is changed to include private pull-request/branch analysis.
+
 ## Scope
 
 - Produce a deterministic coverage report from the existing .NET test run in a format supported by the selected scanner.

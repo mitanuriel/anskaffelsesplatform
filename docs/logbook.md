@@ -444,6 +444,24 @@ SA-T02: the project owner confirms the SonarQube Cloud project/organisation and 
 - **NOT RUN:** the feature-branch GitHub Actions/SonarQube Cloud analysis. SA-T04 through SA-T08 remain open until the pull request confirms scanner execution, report import, PR association, the initial baseline, findings triage, and final documentation consistency.
 - No repository-specific coverage percentage, issue threshold, or new quality-gate condition has been adopted.
 
+### 2026-11-21 - PR #6 CI result and SonarQube Cloud plan constraint
+
+**Verified CI result**
+
+- Pull request [#6](https://github.com/mitanuriel/anskaffelsesplatform/pull/6), `feature/sonarcloud-ci` to `develop`, ran the `Continuous integration` workflow successfully.
+- The PR workflow completed in **2 minutes 42 seconds**. Its ordered steps completed: checkout with full history, restore, SonarScanner installation, scanner begin, Release build, full tests with OpenCover coverage, scanner upload, and Docker-image build.
+- SonarQube Cloud recorded a successful **Pull request** background task for the submitted analysis at 18:56 on 21 November 2026. The upload therefore reached the external service without exposing the token.
+
+**Observed service constraint**
+
+- SonarQube Cloud's PR summary for #6 states that the current private plan covers analysis of the `main` branch only and displays **Not analyzed** for the PR/branch view. No PR coverage percentage or detailed issue set is therefore available to record.
+- This does not invalidate the successful CI scanner execution. It means SA-T05 and the first metric baseline (SA-T06) remain open until the project is analyzed on `main` after an owner-approved release merge, or until the plan supports private PR/branch analysis.
+
+**Task status**
+
+- **PASS:** SA-T04. CI now runs coverage and SonarScanner in the required order, and scanner failure would fail the job.
+- **OPEN WITH EXTERNAL CONSTRAINT:** SA-T05 and SA-T06. No threshold is selected, changed, or claimed.
+
 
 
 

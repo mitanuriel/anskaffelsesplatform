@@ -9,7 +9,9 @@ The delivery infrastructure already provides reproducible checks:
 - CI restores dependencies, builds the solution in Release mode, runs the complete xUnit suite, and builds the Docker runtime image.
 - The documented Git flow isolates changes in feature branches before integration into `develop`; only the project owner can merge a release pull request into `main`.
 
-On `feature/sonarcloud-ci`, the workflow configuration now installs SonarScanner for .NET, generates OpenCover reports with the existing Coverlet collector, and sends analysis to the configured SonarQube Cloud project. The project owner has configured the GitHub connection, selected CI-based analysis, and stored `SONAR_TOKEN` as a GitHub Actions secret. These configuration facts are not evidence of a successful analysis yet: the feature-branch CI run must still verify scanner execution, report import, PR association, and the first baseline.
+On `feature/sonarcloud-ci`, the workflow configuration now installs SonarScanner for .NET, generates OpenCover reports with the existing Coverlet collector, and sends analysis to the configured SonarQube Cloud project. The project owner has configured the GitHub connection, selected CI-based analysis, and stored `SONAR_TOKEN` as a GitHub Actions secret. The feature-branch CI run completed successfully, including scanner upload and Docker-image construction.
+
+The first SonarQube Cloud background task for pull request #6 completed successfully, but the current private plan displays detailed results only for `main`; its PR summary reports `Not analyzed` for branch analysis. This is a service-plan limitation, not a successful PR coverage baseline. The scanner remains a CI failure gate, but PR association, baseline metrics, and findings triage must be verified after a `main` analysis or after the plan is changed to include private PR/branch analysis.
 
 No repository-specific coverage threshold or additional quality-gate condition is configured or claimed.
 
