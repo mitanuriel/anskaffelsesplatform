@@ -475,6 +475,35 @@ SA-T02: the project owner confirms the SonarQube Cloud project/organisation and 
 - Recorded the rule in `AGENTS.md`, the constitution, and the README branching strategy so that repository process and agent instructions agree.
 - An accidentally opened feature-to-`main` pull request must not be merged; it is outside the approved branching flow.
 
+### 2026-11-21 - SonarQube Cloud Security and Reliability triage (CI verification pending)
+
+**Scope and evidence**
+
+- Created `feature/sonar-triage` from the current `origin/develop` head `b3cb0e6`; no `develop`-to-`main` action was created or changed.
+- Read the authenticated SonarQube Cloud main-branch issue dashboard. Its passed Quality Gate reported `70.9%` overall coverage, 30 open/confirmed issues, 2 low-severity Security issues, 3 medium-severity Reliability issues, 25 Maintainability issues, and no Security Hotspots.
+- Recorded all five in-scope findings and stable issue identifiers in `specs/002-static-analysis/sonar-triage.md`: non-root final image (`AaH_ICioZ0QmHVDJMQ8z`), clear-text development-container startup (`AaH_ICinZ0QmHVDJMQ8y`), and unawaited `Migrate`, `EnsureCreated`, and `Run` calls (`AaH_ICiWZ0QmHVDJMQ8q`, `AaH_ICiWZ0QmHVDJMQ8r`, and `AaH_ICiWZ0QmHVDJMQ8s`). No issue was dismissed, accepted, suppressed, or otherwise changed in SonarQube Cloud.
+
+**Specification-first implementation**
+
+- Updated `specs/002-static-analysis/spec.md`, `plan.md`, and `tasks.md` before executable changes. Added `sonar-triage.md` as the evidence ledger.
+- The final Docker image now assigns `/app` to the official runtime image's existing non-root account and uses that account for the web process. The development target now binds HTTPS and generates an ephemeral in-container development certificate without logging its generated password. Its `dotnet run` command disables the workstation launch profile, so the configured container HTTPS URL remains authoritative. `Program.cs` awaits `MigrateAsync`, `EnsureCreatedAsync`, and `RunAsync`.
+- Docker test invocations now use `-m:1`. The same full test suite is retained; serial project execution matches the established host verification command and avoids an emulated-container orchestration stall.
+
+**Verification evidence**
+
+- `dotnet build VejleProcurement.sln --no-restore --configuration Release -m:1 --disable-build-servers -p:UseSharedCompilation=false -v:minimal`: **PASS — 0 warnings, 0 errors**.
+- `dotnet test VejleProcurement.sln --no-build --no-restore --configuration Release -m:1 --disable-build-servers -v:minimal`: **PASS — 9 domain tests and 10 integration tests**. The integration suite starts the application with isolated SQLite databases, covering the awaited startup path.
+- `sh -n scripts/container-start.sh`: **PASS**.
+- `docker compose config --quiet`: **PASS**.
+- **PASS:** `docker build --platform linux/amd64 --target final --tag vejleprocurement-sonar-triage:local .` completed the container Release build with 0 warnings/errors and the complete suite with 9 domain and 10 integration tests. The local Docker Desktop arm64 execution path could run Alpine but not glibc-based arm64 images; its working amd64 emulation was used only for these local checks. No Dockerfile platform or base-image tag was changed.
+- **PASS:** a disposable final image container ran as UID `1654`, created its SQLite database owned by UID `1654`, and returned HTTP 200 on a loopback-only smoke request. The exact disposable container was stopped and removed afterwards.
+- **PASS:** `docker build --platform linux/amd64 --target development --tag vejleprocurement-sonar-triage-development:local .` completed its serial full test stage. A disposable development container generated its HTTPS development certificate and returned HTTPS 200 on a loopback-only `curl --insecure` smoke request. The exact disposable container was stopped and removed afterwards.
+- **NOT RUN:** feature-branch CI and the post-fix SonarQube Cloud analysis. SA-T10 is complete; SA-T11 and SA-T08 remain open pending those remote checks.
+
+**Next safe action**
+
+Review the final working-tree diff, commit the verified feature, push `feature/sonar-triage`, and open its pull request to `develop`. Record the actual CI and SonarQube Cloud result, complete SA-T11 and SA-T08 only when all five recorded issue identifiers are absent, then merge only after the required checks pass.
+
 
 
 

@@ -2,12 +2,20 @@
 set -eu
 
 echo "Running the full test suite before starting the development container..."
-dotnet test VejleProcurement.sln --no-build --no-restore --configuration Release --verbosity minimal
+dotnet test VejleProcurement.sln --no-build --no-restore --configuration Release --verbosity minimal -m:1
 
-echo "Tests passed. Starting VejleProcurement.Web on port 8080..."
+certificate_path="$(mktemp /tmp/vejle-procurement-https-XXXXXX.pfx)"
+certificate_password="$(head -c 32 /dev/urandom | base64)"
+rm -f "$certificate_path"
+
+dotnet dev-certs https --export-path "$certificate_path" --password "$certificate_password"
+export ASPNETCORE_Kestrel__Certificates__Default__Path="$certificate_path"
+export ASPNETCORE_Kestrel__Certificates__Default__Password="$certificate_password"
+
+echo "Tests passed. Starting VejleProcurement.Web with an ephemeral HTTPS certificate on port 8080..."
 exec dotnet run \
   --project src/VejleProcurement.Web/VejleProcurement.Web.csproj \
   --no-build \
   --no-restore \
-  --configuration Release \
-  --urls http://0.0.0.0:8080
+  --no-launch-profile \
+  --configuration Release
