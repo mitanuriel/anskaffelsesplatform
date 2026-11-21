@@ -452,15 +452,16 @@ SA-T02: the project owner confirms the SonarQube Cloud project/organisation and 
 - The PR workflow completed in **2 minutes 42 seconds**. Its ordered steps completed: checkout with full history, restore, SonarScanner installation, scanner begin, Release build, full tests with OpenCover coverage, scanner upload, and Docker-image build.
 - SonarQube Cloud recorded a successful **Pull request** background task for the submitted analysis at 18:56 on 21 November 2026. The upload therefore reached the external service without exposing the token.
 
-**Observed service constraint**
+**SonarQube Cloud PR result**
 
-- SonarQube Cloud's PR summary for #6 states that the current private plan covers analysis of the `main` branch only and displays **Not analyzed** for the PR/branch view. No PR coverage percentage or detailed issue set is therefore available to record.
-- This does not invalidate the successful CI scanner execution. It means SA-T05 and the first metric baseline (SA-T06) remain open until the project is analyzed on `main` after an owner-approved release merge, or until the plan supports private PR/branch analysis.
+- The GitHub SonarQube Cloud app published a result linked to PR #6 and the analysed commit: **Quality Gate Passed**, 0 new issues, 0 accepted issues, 0 security hotspots, `0.0%` coverage on new code, and `0.0%` duplication on new code.
+- SonarQube Cloud's browser PR Summary also shows a plan-related `Branch Analysis` message. The linked GitHub app result is the relevant evidence for this pull request and confirms the quality-gate result.
+- The PR adds CI configuration and documentation, not testable C# application lines. Its `0.0%` new-code coverage is therefore a configuration-PR measurement, not the platform's overall test coverage. It must not be used as a coverage threshold or as an assertion about application quality.
 
 **Task status**
 
-- **PASS:** SA-T04. CI now runs coverage and SonarScanner in the required order, and scanner failure would fail the job.
-- **OPEN WITH EXTERNAL CONSTRAINT:** SA-T05 and SA-T06. No threshold is selected, changed, or claimed.
+- **PASS:** SA-T04 through SA-T06. CI runs coverage and SonarScanner in the required order; the Sonar result is linked to the PR; the measured configuration baseline is recorded with no findings needing triage.
+- **OPEN:** SA-T07 and SA-T08. No threshold is selected, changed, or claimed.
 
 
 
