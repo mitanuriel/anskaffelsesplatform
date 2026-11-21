@@ -19,6 +19,8 @@ jobs:
     steps:
       - name: Check out source
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Set up .NET
         uses: actions/setup-dotnet@v4
@@ -28,11 +30,30 @@ jobs:
       - name: Restore
         run: dotnet restore VejleProcurement.sln
 
+      - name: Install SonarScanner for .NET
+        run: dotnet tool install --tool-path .sonar/scanner dotnet-sonarscanner
+
+      - name: Begin SonarQube Cloud analysis
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        run: >
+          .sonar/scanner/dotnet-sonarscanner begin
+          /k:"mitanuriel_anskaffelsesplatform" /o:"mitanuriel"
+          /d:sonar.token="$SONAR_TOKEN"
+          /d:sonar.cs.opencover.reportsPaths="${{ github.workspace }}/TestResults/**/coverage.opencover.xml"
+
       - name: Build
         run: dotnet build VejleProcurement.sln --no-restore --configuration Release --verbosity minimal
 
-      - name: Test
-        run: dotnet test VejleProcurement.sln --no-build --no-restore --configuration Release --verbosity minimal
+      - name: Test with coverage
+        run: >
+          dotnet test VejleProcurement.sln --no-build --no-restore --configuration Release --verbosity minimal
+          --collect:"XPlat Code Coverage" --settings tests/coverlet.runsettings --results-directory TestResults
+
+      - name: Upload SonarQube Cloud analysis
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        run: .sonar/scanner/dotnet-sonarscanner end /d:sonar.token="$SONAR_TOKEN"
 
       - name: Build verified production image
         run: docker build --target final --tag vejle-procurement:${{ github.sha }} .
