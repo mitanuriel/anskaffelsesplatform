@@ -26,11 +26,15 @@ Workflow decisions must be expressed in ordinary code and tested. A screening an
 
 AI-generated code requires a review against the spec, compiler/build feedback, and relevant automated tests. Prompts, generated changes, decisions, and test results must be summarised in the implementation log or commit messages.
 
-### 6. Safe prototype data
+### 6. Independent quality signals
+
+Builds and behaviour tests are necessary but do not reveal every maintainability, duplication, coverage, potential-bug, or security-hotspot risk in AI-assisted code. Where a quality-analysis feature is adopted, static analysis and coverage reporting provide an additional review signal. They never replace specification review, code review, tests, manual flow checks, or security design. A baseline and explicit approval are required before a repository-specific threshold becomes an enforced quality gate.
+
+### 7. Safe prototype data
 
 Use synthetic cases and personas only. Do not add secrets to Git. Do not add real municipal personal data. A demo role selector is not authentication and must be labelled accordingly.
 
-### 7. Small, reviewable changes
+### 8. Small, reviewable changes
 
 Each task should change one concern, include a check, and avoid unrelated refactoring. Do not start parallel implementation until contracts, domain vocabulary, test command, and file ownership are fixed.
 
@@ -43,4 +47,6 @@ Before a task is marked complete:
 3. The UI has clear validation/error text for the affected user action.
 4. Prototype assumptions remain visible to the viewer.
 5. The decision log is updated if scope or behaviour changed.
+6. For an adopted cross-cutting quality feature, its configured evidence is run and the result is recorded. A coverage percentage or quality threshold is not claimed before its baseline and policy have been approved.
+7. When a change affects specifications, delivery infrastructure, or governance rules, the affected constitution, specification, plan, tasks, README, and logbook are checked for consistency.
 

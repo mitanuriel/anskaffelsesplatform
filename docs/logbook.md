@@ -391,6 +391,36 @@ All listed implementation tasks T-001 through T-015 are complete. Future work ne
 
 - No schema, API, dependency, or task-workflow change. The local development server can now be restarted and `/tasks` refreshed to use the new return link.
 
+### 2026-11-21 - Static-analysis specification and documentation consistency review
+
+**Scope**
+
+- This work updates the specification and planning layer only. It does not add a scanner, coverage collector, SonarQube Cloud project, GitHub secret, CI step, dependency, or quality gate.
+- The planned feature is recorded in `specs/002-static-analysis/` with its own specification, technical plan, acceptance scenarios, and staged tasks.
+
+**Evaluation of delivered changes**
+
+- The delivered infrastructure is reproducible: Docker runs tests before starting the web application, and GitHub Actions runs restore, Release build, the full xUnit suite, and a Docker-image build on push, pull request, and manual dispatch.
+- The repository now documents a feature-to-`develop` integration flow with CI before merge, while the project owner retains the final `develop`-to-`main` release decision.
+- The quality gap is explicit: the existing workflow does not generate a coverage report, run a scanner, bind the repository to SonarQube Cloud, publish analysis results, or enforce a repository-specific quality gate.
+- Historic test counts in the README are dated evidence from 27 October 2026. Later log entries record additional navigation tests. A future static-analysis baseline must capture the actual current CI result rather than relabel historic evidence as a current metric.
+
+**Decisions and consistency outcome**
+
+- Added Constitution principle 6, `Independent quality signals`, and corresponding quality-gate rules. They require static-analysis evidence only when the feature is adopted and explicitly forbid claiming a threshold before baseline and approval.
+- Added decision D-09 and a README section that distinguish the current CI behaviour from the planned SonarQube Cloud/coverage work.
+- The plan requires secure human-controlled setup of the external service and `SONAR_TOKEN`, selection of a supported coverage-report format, scanner execution only after tests, an initial baseline, findings triage, and a final cross-document consistency review.
+- No coverage percentage was selected. A value observed in another repository is not evidence for this repository and must not be copied into a quality gate.
+
+**Verification status**
+
+- **PASS (documentation review):** constitution, product specification, infrastructure plan, README, decision log, logbook, and the new quality-analysis specification now distinguish delivered CI/Docker evidence from planned analysis work.
+- **NOT RUN:** build, xUnit tests, Docker, CI, coverage collection, and SonarQube Cloud analysis. This change edits documentation only; the existing latest recorded implementation evidence remains unchanged.
+
+**Next safe action**
+
+SA-T02: the project owner confirms the SonarQube Cloud project/organisation and configures the GitHub connection and `SONAR_TOKEN` secret. Before SA-T03 or SA-T04, inspect the existing test dependencies and obtain approval for any added coverage tool, package, external-service configuration, or CI workflow change.
+
 
 
 
