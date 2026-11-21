@@ -83,10 +83,11 @@ The first SonarQube Cloud pull-request result was published by the GitHub app fo
 
 Development follows a simple integration flow:
 
-1. `main` is the stable baseline and is only updated through an approved release pull request from `develop`.
+1. `main` is the stable baseline and is only updated through a release pull request from `develop` that the project owner creates and merges.
 2. `develop` is the shared integration branch.
 3. Each change starts from `develop` on a branch named `feature/<short-description>`.
-4. A feature branch is committed, pushed, and reviewed through a pull request into `develop`. It is merged only after the CI workflow passes.
+4. A feature branch is committed, pushed, and reviewed through a pull request into `develop`. The agent merges it only after the CI workflow passes.
+5. The agent never creates, updates, or merges a `develop`-to-`main` pull request; that release decision always remains with the project owner.
 
 For example, the Docker and CI work is developed on `feature/docker-ci` and reviewed into `develop`; it does not merge directly into `main`.
 
