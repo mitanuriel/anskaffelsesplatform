@@ -38,6 +38,10 @@ Use synthetic cases and personas only. Do not add secrets to Git. Do not add rea
 
 Each task should change one concern, include a check, and avoid unrelated refactoring. Do not start parallel implementation until contracts, domain vocabulary, test command, and file ownership are fixed.
 
+### 9. Owner-controlled release boundary
+
+The agent autonomously handles feature branches and their integration into `develop`: creating branches, pushing reviewed commits, opening pull requests, and merging only after the required CI checks pass. The project owner alone creates and merges release pull requests from `develop` to `main`. The agent must never create, update, or merge a `develop`-to-`main` pull request, and must not alter branch or auto-merge settings to bypass this boundary.
+
 ## Quality gates
 
 Before a task is marked complete:

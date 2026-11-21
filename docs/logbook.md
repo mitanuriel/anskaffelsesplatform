@@ -463,6 +463,18 @@ SA-T02: the project owner confirms the SonarQube Cloud project/organisation and 
 - **PASS:** SA-T04 through SA-T06. CI runs coverage and SonarScanner in the required order; the Sonar result is linked to the PR; the measured configuration baseline is recorded with no findings needing triage.
 - **OPEN:** SA-T07 and SA-T08. No threshold is selected, changed, or claimed.
 
+### 2026-11-21 - Release-branch ownership rule
+
+**Decision**
+
+- The agent autonomously manages the feature-to-`develop` workflow: feature branches, reviewed commits, pushes, pull requests, CI monitoring, and merges after required checks pass.
+- The project owner alone creates and merges release pull requests from `develop` to `main`. The agent must never create, update, merge, or change repository settings to cause a `develop`-to-`main` transition.
+
+**Documentation impact**
+
+- Recorded the rule in `AGENTS.md`, the constitution, and the README branching strategy so that repository process and agent instructions agree.
+- An accidentally opened feature-to-`main` pull request must not be merged; it is outside the approved branching flow.
+
 
 
 
