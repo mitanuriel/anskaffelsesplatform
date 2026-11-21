@@ -23,6 +23,7 @@ The verified `main` analysis is the first interpretable overall-code baseline: i
 - Record the analysis outcome and any accepted findings in the existing logbook.
 - Triage and resolve the five Security and Reliability findings in the main-branch baseline, with their evidence and intended remediation recorded in `sonar-triage.md`.
 - Verify that a later analysis of the changed code no longer reports the remediated findings.
+- Triage and resolve any new finding introduced by this remediation before the feature is merged; it is not acceptable to rely on a passing Quality Gate while leaving a newly introduced issue open.
 
 ## Out of scope
 
@@ -47,6 +48,7 @@ The verified `main` analysis is the first interpretable overall-code baseline: i
 | SA-10 | Each in-scope Security or Reliability finding shall have a stable issue identifier, file/line, analyser message, code-path assessment, and documented disposition in `sonar-triage.md`. |
 | SA-11 | A finding selected for remediation shall receive the smallest safe code or container-configuration change and focused automated evidence where changed behaviour is meaningfully testable. |
 | SA-12 | The next successful SonarQube Cloud analysis shall be reviewed to confirm that each remediated finding is absent; unrelated issue counts are reported rather than silently treated as resolved. |
+| SA-13 | A new SonarQube Cloud finding caused by this increment shall be added to the triage record and remediated or explicitly justified before the feature is merged. |
 
 ## Acceptance scenarios
 

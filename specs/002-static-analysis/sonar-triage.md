@@ -2,7 +2,7 @@
 
 ## Status
 
-SA-T09 and SA-T10 are complete on `feature/sonar-triage`; the source/configuration changes for the five findings have passed local build, test, final-image, non-root, SQLite-write, and development-HTTPS checks. SA-T11 remains pending feature-branch CI and post-analysis verification. This record does not change finding status, the quality profile, CI configuration, or any coverage threshold.
+SA-T09, SA-T10, and SA-T11 are complete on `feature/sonar-triage`; the source/configuration changes for the five baseline findings passed local build, test, final-image, non-root, SQLite-write, and development-HTTPS checks. PR #11 passed both CI runs and its SonarQube Cloud Quality Gate. Its new-code issue result contained none of the five baseline identifiers or any Security/Reliability finding, but it identified two new Medium Maintainability findings caused by the certificate configuration exports. The all-caps remediation for those exports has passed a new local development-image HTTPS smoke test; SA-T12 remains pending the second feature-branch analysis. This record does not change finding status, the quality profile, CI configuration, or any coverage threshold.
 
 ## Baseline
 
@@ -26,13 +26,22 @@ The Security and Reliability result list was read from the authenticated project
 | ST-04 | `AaH_ICiWZ0QmHVDJMQ8r` — await `EnsureCreatedAsync` | Reliability / Medium | `src/VejleProcurement.Web/Program.cs:48` | The non-relational test-provider setup is synchronous despite an asynchronous EF Core alternative. | Fix: await `EnsureCreatedAsync` in the alternate startup path; retain existing provider selection semantics. |
 | ST-05 | `AaH_ICiWZ0QmHVDJMQ8s` — await `RunAsync` | Reliability / Medium | `src/VejleProcurement.Web/Program.cs:70` | The host lifetime is started synchronously at the application's top level. | Fix: await `RunAsync`; this preserves the endpoint pipeline and enables asynchronous host lifetime management. |
 
+## Findings introduced by the first remediation analysis
+
+The first PR analysis for `feature/sonar-triage` (PR #11) passed its Quality Gate, reported no new Security or Reliability issues, and showed the five baseline identifiers above as absent from its new-code issue result. It also reported the following two new Maintainability findings, so the feature is not eligible for merge yet.
+
+| ID | Sonar issue | Category / severity | Location | Code-path assessment | Planned disposition |
+| --- | --- | --- | --- | --- | --- |
+| ST-06 | `AaH_uFfBMDFofecq3csU` — `ASPNETCORE_Kestrel__Certificates__Default__Path` should use ALL_CAPS naming | Maintainability / Medium | `scripts/container-start.sh:12` | The ASP.NET Core configuration environment-variable key uses the documented mixed-case spelling. On Linux, .NET configuration keys are case-insensitive, so an all-caps spelling preserves the mapped Kestrel configuration path. | Fix: change the exported key to `ASPNETCORE_KESTREL__CERTIFICATES__DEFAULT__PATH`; rerun the development-container HTTPS smoke test and Sonar analysis. |
+| ST-07 | `AaH_uFfBMDFofecq3csV` — `ASPNETCORE_Kestrel__Certificates__Default__Password` should use ALL_CAPS naming | Maintainability / Medium | `scripts/container-start.sh:13` | The same mixed-case convention issue affects the ephemeral certificate-password configuration key. The generated value is not logged. | Fix: change the exported key to `ASPNETCORE_KESTREL__CERTIFICATES__DEFAULT__PASSWORD`; preserve non-logging and rerun the development-container HTTPS smoke test and Sonar analysis. |
+
 ## Verification evidence required before completion
 
 1. Release build and the complete xUnit suite pass.
 2. The final Docker target starts as the configured non-root user, accepts a SQLite migration/write, and serves an HTTP response over its internal configured endpoint where applicable.
 3. The development Docker target starts with its generated HTTPS certificate; its documented local endpoint is reachable with a development-certificate trust exception during automated smoke verification.
-4. Feature-branch CI completes its normal restore, build, test, coverage, scanner, and Docker stages.
-5. The next SonarQube Cloud analysis no longer lists the five issue identifiers above. Quality-Gate status and unrelated issue totals are recorded exactly as observed.
+4. The first feature-branch CI completed its normal restore, build, test, coverage, scanner, and Docker stages in both the `push` and `pull_request` runs for PR #11. The next run repeats those checks after ST-06/ST-07.
+5. The next SonarQube Cloud analysis no longer lists the five baseline identifiers or the two introduced Maintainability identifiers above. Quality-Gate status and unrelated issue totals are recorded exactly as observed.
 
 ## Constraints
 

@@ -475,7 +475,7 @@ SA-T02: the project owner confirms the SonarQube Cloud project/organisation and 
 - Recorded the rule in `AGENTS.md`, the constitution, and the README branching strategy so that repository process and agent instructions agree.
 - An accidentally opened feature-to-`main` pull request must not be merged; it is outside the approved branching flow.
 
-### 2026-11-21 - SonarQube Cloud Security and Reliability triage (CI verification pending)
+### 2026-11-21 - SonarQube Cloud Security and Reliability triage (follow-up analysis pending)
 
 **Scope and evidence**
 
@@ -498,11 +498,14 @@ SA-T02: the project owner confirms the SonarQube Cloud project/organisation and 
 - **PASS:** `docker build --platform linux/amd64 --target final --tag vejleprocurement-sonar-triage:local .` completed the container Release build with 0 warnings/errors and the complete suite with 9 domain and 10 integration tests. The local Docker Desktop arm64 execution path could run Alpine but not glibc-based arm64 images; its working amd64 emulation was used only for these local checks. No Dockerfile platform or base-image tag was changed.
 - **PASS:** a disposable final image container ran as UID `1654`, created its SQLite database owned by UID `1654`, and returned HTTP 200 on a loopback-only smoke request. The exact disposable container was stopped and removed afterwards.
 - **PASS:** `docker build --platform linux/amd64 --target development --tag vejleprocurement-sonar-triage-development:local .` completed its serial full test stage. A disposable development container generated its HTTPS development certificate and returned HTTPS 200 on a loopback-only `curl --insecure` smoke request. The exact disposable container was stopped and removed afterwards.
-- **NOT RUN:** feature-branch CI and the post-fix SonarQube Cloud analysis. SA-T10 is complete; SA-T11 and SA-T08 remain open pending those remote checks.
+- **PASS:** PR #11 (`feature/sonar-triage` to `develop`) completed both expected CI runs (`push` and `pull_request`) successfully. The pull-request run completed restore, Release build, full coverage test suite, Sonar upload, and the verified production-image build in 3 minutes. GitHub reported all four PR checks passed.
+- **PASS / follow-up required:** the PR #11 SonarQube Cloud Quality Gate passed with `66.7%` coverage on new code, `0.0%` duplication on new code, no new Security or Reliability findings, and no occurrence of the five baseline issue identifiers in its new-code issue result. It reported two new Medium Maintainability findings for the mixed-case certificate configuration exports: `AaH_uFfBMDFofecq3csU` at `scripts/container-start.sh:12` and `AaH_uFfBMDFofecq3csV` at `scripts/container-start.sh:13`.
+- **PASS:** specification/plan/tasks and the triage ledger were updated for ST-06/ST-07 before changing their exported names to the equivalent all-caps .NET configuration keys. `sh -n scripts/container-start.sh` passed; `docker build --platform linux/amd64 --target development --tag vejleprocurement-sonar-triage-development:allcaps .` passed its Release build and complete 9-domain/10-integration suite; a disposable development container returned HTTPS 200 on its loopback-only smoke request and was stopped/removed afterwards.
+- SA-T11 is complete. SA-T12 and SA-T08 remain open pending the second CI/SonarQube Cloud analysis. An optional CodeRabbit Verify comment reported no scenarios completed, but it was not a required PR check; GitHub's required check summary remained green.
 
 **Next safe action**
 
-Review the final working-tree diff, commit the verified feature, push `feature/sonar-triage`, and open its pull request to `develop`. Record the actual CI and SonarQube Cloud result, complete SA-T11 and SA-T08 only when all five recorded issue identifiers are absent, then merge only after the required checks pass.
+Review the second-cycle diff, commit and push it to PR #11, then require a second successful CI/SonarQube Cloud analysis with no new issues before completing SA-T12 and SA-T08. Merge only after the required checks pass; do not create or change a `develop`-to-`main` action.
 
 
 

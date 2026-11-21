@@ -9,8 +9,8 @@ certificate_password="$(head -c 32 /dev/urandom | base64)"
 rm -f "$certificate_path"
 
 dotnet dev-certs https --export-path "$certificate_path" --password "$certificate_password"
-export ASPNETCORE_Kestrel__Certificates__Default__Path="$certificate_path"
-export ASPNETCORE_Kestrel__Certificates__Default__Password="$certificate_password"
+export ASPNETCORE_KESTREL__CERTIFICATES__DEFAULT__PATH="$certificate_path"
+export ASPNETCORE_KESTREL__CERTIFICATES__DEFAULT__PASSWORD="$certificate_password"
 
 echo "Tests passed. Starting VejleProcurement.Web with an ephemeral HTTPS certificate on port 8080..."
 exec dotnet run \
