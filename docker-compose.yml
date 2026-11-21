@@ -1,0 +1,16 @@
+services:
+  web:
+    build:
+      context: .
+      target: development
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: http://+:8080
+      ConnectionStrings__Procurement: Data Source=/data/vejle-procurement.db
+    ports:
+      - "5087:8080"
+    volumes:
+      - procurement-data:/data
+
+volumes:
+  procurement-data:
