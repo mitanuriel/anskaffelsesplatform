@@ -31,6 +31,7 @@ These rules apply even when the user asks the agent to "continue autonomously." 
 - Use established structured logging and, **if a monitoring/error-reporting service already exists**, send actionable application errors through the existing integration following project conventions. Do not create a new monitoring service or dependency without approval. Never log secrets, credentials, or unnecessary personal data.
 - Check the diff for unintended changes and security issues; update the existing task tracker/logbook with verified progress, failures, and next steps.
 - Consult the actual repository after context compaction or thread changes instead of trusting an incomplete conversation summary.
+- Autonomously create feature branches, push reviewed commits, open pull requests from `feature/*` to `develop`, and merge those pull requests after their required CI checks pass.
 
 ### ASK FIRST — obtain explicit approval before making these changes
 
@@ -52,6 +53,7 @@ When asking, briefly state **what would change, why, which requirements are affe
 - Modify **production configuration files** or live production settings in this autonomous workflow. Prepare a proposed patch and require a separate human-controlled change procedure instead.
 - Delete persistent data **without prior explicit approval and confirmation of an appropriate backup/recovery plan**. Never assume that a backup exists or that an action is reversible.
 - Bypass sandbox restrictions, silently elevate privileges, conceal failures, falsify test/build results, or assert unverified compliance or completion.
+- Create, update, or merge a pull request from `develop` to `main`, or change branch/auto-merge settings to cause that transition. The project owner alone creates and merges release pull requests from `develop` to `main`. If such a pull request already exists, leave it untouched unless the owner gives a new, explicit instruction that supersedes this rule.
 
 Prefer safe local alternatives. A tool/sandbox limitation is a **verification blocker**, not proof that code works. This file describes the agent's decision rules; real enforcement also depends on Git review, tool permissions, and the user's approval settings.
 

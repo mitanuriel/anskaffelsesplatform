@@ -421,6 +421,60 @@ All listed implementation tasks T-001 through T-015 are complete. Future work ne
 
 SA-T02: the project owner confirms the SonarQube Cloud project/organisation and configures the GitHub connection and `SONAR_TOKEN` secret. Before SA-T03 or SA-T04, inspect the existing test dependencies and obtain approval for any added coverage tool, package, external-service configuration, or CI workflow change.
 
+### 2026-11-21 - SonarQube Cloud CI implementation and local coverage verification
+
+**External-service setup (owner-confirmed)**
+
+- The project owner created the SonarQube Cloud project, selected the CI-based .NET analysis method, retained a 30-day New Code definition, and saved a `SONAR_TOKEN` GitHub Actions repository secret.
+- The secret value was not accessed, copied, logged, committed, or placed in documentation. The workflow references it only through GitHub Actions' secret mechanism.
+
+**Implementation**
+
+- Reused `coverlet.collector` 6.0.4, which was already referenced by both test projects; no coverage package was added.
+- Added `tests/coverlet.runsettings` to produce OpenCover XML, which is the format imported by SonarScanner for .NET.
+- Updated `.github/workflows/ci.yml` to use a full Git checkout, install SonarScanner for .NET, begin analysis, build Release, run the full suite with coverage, end analysis, and then build the Docker image.
+
+**Local verification**
+
+- `dotnet test VejleProcurement.sln --no-build --no-restore --configuration Release --verbosity minimal --collect:"XPlat Code Coverage" --settings tests/coverlet.runsettings --results-directory <temporary-directory>`: **PASS — 9 domain tests and 10 integration tests**.
+- The run produced two `coverage.opencover.xml` reports, one for each test project. They are importable reports for the configured SonarScanner path.
+
+**Pending CI evidence**
+
+- **NOT RUN:** the feature-branch GitHub Actions/SonarQube Cloud analysis. SA-T04 through SA-T08 remain open until the pull request confirms scanner execution, report import, PR association, the initial baseline, findings triage, and final documentation consistency.
+- No repository-specific coverage percentage, issue threshold, or new quality-gate condition has been adopted.
+
+### 2026-11-21 - PR #6 CI result and SonarQube Cloud plan constraint
+
+**Verified CI result**
+
+- Pull request [#6](https://github.com/mitanuriel/anskaffelsesplatform/pull/6), `feature/sonarcloud-ci` to `develop`, ran the `Continuous integration` workflow successfully.
+- The PR workflow completed in **2 minutes 42 seconds**. Its ordered steps completed: checkout with full history, restore, SonarScanner installation, scanner begin, Release build, full tests with OpenCover coverage, scanner upload, and Docker-image build.
+- SonarQube Cloud recorded a successful **Pull request** background task for the submitted analysis at 18:56 on 21 November 2026. The upload therefore reached the external service without exposing the token.
+
+**SonarQube Cloud PR result**
+
+- The GitHub SonarQube Cloud app published a result linked to PR #6 and the analysed commit: **Quality Gate Passed**, 0 new issues, 0 accepted issues, 0 security hotspots, `0.0%` coverage on new code, and `0.0%` duplication on new code.
+- SonarQube Cloud's browser PR Summary also shows a plan-related `Branch Analysis` message. The linked GitHub app result is the relevant evidence for this pull request and confirms the quality-gate result.
+- The PR adds CI configuration and documentation, not testable C# application lines. Its `0.0%` new-code coverage is therefore a configuration-PR measurement, not the platform's overall test coverage. It must not be used as a coverage threshold or as an assertion about application quality.
+
+**Task status**
+
+- **PASS:** SA-T04 through SA-T06. CI runs coverage and SonarScanner in the required order; the Sonar result is linked to the PR; the measured configuration baseline is recorded with no findings needing triage.
+- **OPEN:** SA-T07 and SA-T08. No threshold is selected, changed, or claimed.
+
+### 2026-11-21 - Release-branch ownership rule
+
+**Decision**
+
+- The agent autonomously manages the feature-to-`develop` workflow: feature branches, reviewed commits, pushes, pull requests, CI monitoring, and merges after required checks pass.
+- The project owner alone creates and merges release pull requests from `develop` to `main`. The agent must never create, update, merge, or change repository settings to cause a `develop`-to-`main` transition.
+
+**Documentation impact**
+
+- Recorded the rule in `AGENTS.md`, the constitution, and the README branching strategy so that repository process and agent instructions agree.
+- An accidentally opened feature-to-`main` pull request must not be merged; it is outside the approved branching flow.
+
 
 
 

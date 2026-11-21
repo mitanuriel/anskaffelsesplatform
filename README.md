@@ -71,18 +71,23 @@ The `Dockerfile` also produces a smaller production-style runtime image. Its bui
 
 GitHub Actions runs on every push and pull request. It restores dependencies, builds the solution in Release mode, runs the full xUnit suite, and builds the verified production image. The workflow is defined in `.github/workflows/ci.yml`.
 
-## Planned static analysis and coverage
+## Static analysis and coverage
 
-The delivered CI workflow does not yet generate a coverage report or run SonarQube Cloud analysis. The staged specification, implementation plan, and task list are in `specs/002-static-analysis/`. The first implementation step is to establish a verified baseline; no coverage percentage or SonarQube quality gate is currently claimed or enforced. Static analysis will be an additional review signal and will not replace specification review, tests, or manual verification.
+The CI workflow generates OpenCover coverage reports with the existing Coverlet collector and runs SonarQube Cloud analysis after the Release build and full xUnit suite. The analysis token is supplied only through the GitHub Actions `SONAR_TOKEN` secret. The staged specification, implementation plan, and task list are in `specs/002-static-analysis/`.
+
+The first feature-branch CI result is the acceptance evidence for this configuration. Until it has been reviewed and recorded, no repository-specific coverage percentage, issue limit, or quality gate is claimed or enforced. Static analysis is an additional review signal; it does not replace specification review, tests, or manual verification.
+
+The first SonarQube Cloud pull-request result was published by the GitHub app for PR #6: the quality gate passed with no new issues or hotspots. Its `0.0%` coverage-on-new-code value applies only to the 20 changed configuration/documentation lines in that PR; it is not the application's overall test coverage. A later change to testable C# code, or the project owner's future `develop`-to-`main` release merge, is needed to establish an interpretable application-coverage baseline. This does not change the owner-only release rule.
 
 ## Branching strategy
 
 Development follows a simple integration flow:
 
-1. `main` is the stable baseline and is only updated through an approved release pull request from `develop`.
+1. `main` is the stable baseline and is only updated through a release pull request from `develop` that the project owner creates and merges.
 2. `develop` is the shared integration branch.
 3. Each change starts from `develop` on a branch named `feature/<short-description>`.
-4. A feature branch is committed, pushed, and reviewed through a pull request into `develop`. It is merged only after the CI workflow passes.
+4. A feature branch is committed, pushed, and reviewed through a pull request into `develop`. The agent merges it only after the CI workflow passes.
+5. The agent never creates, updates, or merges a `develop`-to-`main` pull request; that release decision always remains with the project owner.
 
 For example, the Docker and CI work is developed on `feature/docker-ci` and reviewed into `develop`; it does not merge directly into `main`.
 
