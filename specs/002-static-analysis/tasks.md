@@ -3,8 +3,8 @@
 Tasks are intentionally staged. Completing documentation or a baseline does not mean a quality gate is enforced.
 
 - [x] SA-T01 Record the static-analysis specification, technical plan, staged implementation sequence, and current-state evaluation. Check: planned behaviour is explicitly separated from the delivered CI/Docker behaviour. (SA-01 to SA-09)
-- [ ] SA-T02 Confirm SonarQube Cloud project ownership, GitHub connection, and secure `SONAR_TOKEN` secret. Check: token is never committed or exposed. (SA-04)
-- [ ] SA-T03 Inspect existing test dependencies and select a supported coverage collector/report format. Obtain approval before adding any package or tool. Check: local full test run produces an importable report. (SA-01, SA-03)
+- [x] SA-T02 Confirm SonarQube Cloud project ownership, GitHub connection, CI-based analysis, and secure `SONAR_TOKEN` secret. Check: token is never committed or exposed. (SA-04)
+- [x] SA-T03 Inspect existing test dependencies and select a supported coverage collector/report format. The selected implementation is the existing `coverlet.collector` 6.0.4 with `tests/coverlet.runsettings` producing OpenCover XML; no package was added. Check: the local full test run produced importable reports; CI verification remains part of SA-T04. (SA-01, SA-03)
 - [ ] SA-T04 Add coverage collection and SonarScanner execution to the CI workflow on `feature/sonarcloud-ci`. Check: scanner runs after restore, Release build, and tests; failures are visible. (SA-02, SA-03, SA-04, SA-07)
 - [ ] SA-T05 Open a feature pull request to `develop` and verify the analysis result is linked to the commit and pull request. Check: existing build/test/container checks and analysis check all report their true state. (SA-05, SAC-01, SAC-02)
 - [ ] SA-T06 Record the first baseline and triage findings as fixed, accepted with rationale, or follow-up work. Check: no unapproved threshold is presented as achieved or enforced. (SA-06, SA-08, SAC-03)

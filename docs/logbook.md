@@ -421,6 +421,29 @@ All listed implementation tasks T-001 through T-015 are complete. Future work ne
 
 SA-T02: the project owner confirms the SonarQube Cloud project/organisation and configures the GitHub connection and `SONAR_TOKEN` secret. Before SA-T03 or SA-T04, inspect the existing test dependencies and obtain approval for any added coverage tool, package, external-service configuration, or CI workflow change.
 
+### 2026-11-21 - SonarQube Cloud CI implementation and local coverage verification
+
+**External-service setup (owner-confirmed)**
+
+- The project owner created the SonarQube Cloud project, selected the CI-based .NET analysis method, retained a 30-day New Code definition, and saved a `SONAR_TOKEN` GitHub Actions repository secret.
+- The secret value was not accessed, copied, logged, committed, or placed in documentation. The workflow references it only through GitHub Actions' secret mechanism.
+
+**Implementation**
+
+- Reused `coverlet.collector` 6.0.4, which was already referenced by both test projects; no coverage package was added.
+- Added `tests/coverlet.runsettings` to produce OpenCover XML, which is the format imported by SonarScanner for .NET.
+- Updated `.github/workflows/ci.yml` to use a full Git checkout, install SonarScanner for .NET, begin analysis, build Release, run the full suite with coverage, end analysis, and then build the Docker image.
+
+**Local verification**
+
+- `dotnet test VejleProcurement.sln --no-build --no-restore --configuration Release --verbosity minimal --collect:"XPlat Code Coverage" --settings tests/coverlet.runsettings --results-directory <temporary-directory>`: **PASS — 9 domain tests and 10 integration tests**.
+- The run produced two `coverage.opencover.xml` reports, one for each test project. They are importable reports for the configured SonarScanner path.
+
+**Pending CI evidence**
+
+- **NOT RUN:** the feature-branch GitHub Actions/SonarQube Cloud analysis. SA-T04 through SA-T08 remain open until the pull request confirms scanner execution, report import, PR association, the initial baseline, findings triage, and final documentation consistency.
+- No repository-specific coverage percentage, issue threshold, or new quality-gate condition has been adopted.
+
 
 
 

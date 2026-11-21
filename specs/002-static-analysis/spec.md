@@ -2,7 +2,7 @@
 
 ## Status and purpose
 
-This is a planned delivery-quality feature. It does not change the procurement workflow or claim that SonarQube Cloud, a scanner, coverage reporting, or a quality gate is already configured. The current CI workflow restores, builds, runs the xUnit suite, and builds a Docker image; it has no static-analysis or coverage-reporting step.
+This delivery-quality feature is being implemented on `feature/sonarcloud-ci`. It does not change the procurement workflow. The branch configures CI to generate coverage with Coverlet and execute SonarQube Cloud analysis, but it does not claim a successful analysis, a baseline, or an enforced quality gate before the feature pull request has completed its CI run.
 
 The purpose is to add an independent, repeatable quality signal for AI-assisted changes. Build and behaviour tests remain the evidence that the implemented workflow meets its specification. Static analysis is supplementary evidence that can make maintainability risks, potential bugs, security hotspots, duplicated code, and untested code visible for review.
 
@@ -59,7 +59,5 @@ Given a quality gate or coverage policy is later adopted, when the implementatio
 
 ## Open implementation decisions
 
-1. Which supported .NET coverage collector/report format can be introduced with the least additional dependency and configuration risk?
-2. Which SonarQube Cloud project and organisation will own this repository, and who configures the GitHub App connection and token?
-3. After baseline review, which metrics, if any, should block a feature merge rather than only report information?
-4. Should the first enforcement focus on new code only, overall code, or no threshold until more project history exists?
+1. After baseline review, which metrics, if any, should block a feature merge rather than only report information?
+2. Should the first enforcement focus on new code only, overall code, or no threshold until more project history exists?
