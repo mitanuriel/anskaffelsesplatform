@@ -57,13 +57,13 @@ Open `http://127.0.0.1:5087` in a browser. The application applies the committed
 
 ## Run with Docker
 
-Docker Compose starts a local development container on `http://127.0.0.1:5087`:
+Docker Compose starts a local development container on `https://127.0.0.1:5087`:
 
 ```bash
 docker compose up --build
 ```
 
-The development container runs the complete test suite before it starts the web application. If a test fails, the application does not start. The SQLite database is stored in the named `procurement-data` Docker volume, so it persists between normal restarts. To stop the container, run `docker compose down`.
+The development container runs the complete test suite before it starts the web application. If a test fails, the application does not start. It generates an ephemeral self-signed development certificate at startup, so the browser will require a local-development certificate exception. The SQLite database is stored in the named `procurement-data` Docker volume, so it persists between normal restarts. To stop the container, run `docker compose down`.
 
 The `Dockerfile` also produces a smaller production-style runtime image. Its build passes through a test stage before publishing the application; the runtime image itself does not contain the SDK or test source.
 
@@ -75,9 +75,9 @@ GitHub Actions runs on every push and pull request. It restores dependencies, bu
 
 The CI workflow generates OpenCover coverage reports with the existing Coverlet collector and runs SonarQube Cloud analysis after the Release build and full xUnit suite. The analysis token is supplied only through the GitHub Actions `SONAR_TOKEN` secret. The staged specification, implementation plan, and task list are in `specs/002-static-analysis/`.
 
-The first feature-branch CI result is the acceptance evidence for this configuration. Until it has been reviewed and recorded, no repository-specific coverage percentage, issue limit, or quality gate is claimed or enforced. Static analysis is an additional review signal; it does not replace specification review, tests, or manual verification.
+The initial feature-branch CI result proved the configuration in PR #6: its Quality Gate passed with no new issues or hotspots. Its `0.0%` coverage-on-new-code value applies only to the 20 changed configuration/documentation lines in that PR; it is not the application's overall test coverage.
 
-The first SonarQube Cloud pull-request result was published by the GitHub app for PR #6: the quality gate passed with no new issues or hotspots. Its `0.0%` coverage-on-new-code value applies only to the 20 changed configuration/documentation lines in that PR; it is not the application's overall test coverage. A later change to testable C# code, or the project owner's future `develop`-to-`main` release merge, is needed to establish an interpretable application-coverage baseline. This does not change the owner-only release rule.
+The verified main-branch baseline has a passed Quality Gate and `70.9%` overall coverage. It contains 30 open/confirmed issues: 2 low-severity Security issues, 3 medium-severity Reliability issues, and 25 Maintainability issues; it has no Security Hotspots and a Security Review rating of A. The Security/Reliability items and the two temporary new-code findings discovered during their remediation were fixed and verified with zero new issues in PR #11; the historic `main` baseline remains unchanged until the project owner performs a future release merge. The evidence ledger is `specs/002-static-analysis/sonar-triage.md`. No repository-specific coverage percentage, issue limit, or merge-blocking quality-gate rule is approved or enforced. Static analysis remains an additional review signal; it does not replace specification review, tests, or manual verification.
 
 ## Branching strategy
 
