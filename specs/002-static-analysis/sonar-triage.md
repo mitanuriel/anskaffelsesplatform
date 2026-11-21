@@ -2,7 +2,7 @@
 
 ## Status
 
-SA-T09, SA-T10, and SA-T11 are complete on `feature/sonar-triage`; the source/configuration changes for the five baseline findings passed local build, test, final-image, non-root, SQLite-write, and development-HTTPS checks. PR #11 passed both CI runs and its SonarQube Cloud Quality Gate. Its new-code issue result contained none of the five baseline identifiers or any Security/Reliability finding, but it identified two new Medium Maintainability findings caused by the certificate configuration exports. The all-caps remediation for those exports has passed a new local development-image HTTPS smoke test; SA-T12 remains pending the second feature-branch analysis. This record does not change finding status, the quality profile, CI configuration, or any coverage threshold.
+SA-T09 through SA-T12 are complete on `feature/sonar-triage`. The source/configuration changes for the five baseline findings passed local build, test, final-image, non-root, SQLite-write, and development-HTTPS checks. PR #11's first analysis verified the baseline findings were absent but exposed two Medium Maintainability findings caused by the certificate configuration exports. The all-caps remediation passed a local development-image HTTPS smoke test, then PR #11's second analysis passed its Quality Gate with 0 new issues, 0 accepted issues, 0 Security Hotspots, `66.7%` coverage on new code, and `0.0%` duplication on new code. This record does not change finding status, the quality profile, CI configuration, or any coverage threshold.
 
 ## Baseline
 
@@ -28,7 +28,7 @@ The Security and Reliability result list was read from the authenticated project
 
 ## Findings introduced by the first remediation analysis
 
-The first PR analysis for `feature/sonar-triage` (PR #11) passed its Quality Gate, reported no new Security or Reliability issues, and showed the five baseline identifiers above as absent from its new-code issue result. It also reported the following two new Maintainability findings, so the feature is not eligible for merge yet.
+The first PR analysis for `feature/sonar-triage` (PR #11) passed its Quality Gate, reported no new Security or Reliability issues, and showed the five baseline identifiers above as absent from its new-code issue result. It also reported the following two new Maintainability findings. They were remediated in commit `c687bfb`, and the second PR analysis reported 0 new issues.
 
 | ID | Sonar issue | Category / severity | Location | Code-path assessment | Planned disposition |
 | --- | --- | --- | --- | --- | --- |
@@ -40,8 +40,8 @@ The first PR analysis for `feature/sonar-triage` (PR #11) passed its Quality Gat
 1. Release build and the complete xUnit suite pass.
 2. The final Docker target starts as the configured non-root user, accepts a SQLite migration/write, and serves an HTTP response over its internal configured endpoint where applicable.
 3. The development Docker target starts with its generated HTTPS certificate; its documented local endpoint is reachable with a development-certificate trust exception during automated smoke verification.
-4. The first feature-branch CI completed its normal restore, build, test, coverage, scanner, and Docker stages in both the `push` and `pull_request` runs for PR #11. The next run repeats those checks after ST-06/ST-07.
-5. The next SonarQube Cloud analysis no longer lists the five baseline identifiers or the two introduced Maintainability identifiers above. Quality-Gate status and unrelated issue totals are recorded exactly as observed.
+4. Both feature-branch CI cycles completed their normal restore, build, test, coverage, scanner, and Docker stages in their `push` and `pull_request` runs for PR #11.
+5. The second SonarQube Cloud analysis no longer lists the five baseline identifiers or the two introduced Maintainability identifiers above: it passed with 0 new issues, 0 accepted issues, and 0 Security Hotspots. Its `66.7%` coverage-on-new-code and `0.0%` duplication-on-new-code results are recorded observations, not thresholds.
 
 ## Constraints
 

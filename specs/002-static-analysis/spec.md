@@ -4,7 +4,7 @@
 
 The delivery-quality infrastructure is implemented: CI generates coverage with Coverlet and executes SonarQube Cloud analysis after a successful Release build and full test run. It does not change the procurement workflow. The initial pull-request result in PR #6 proved the integration but measured configuration/documentation lines only.
 
-This active triage increment is implemented on `feature/sonar-triage`. It addresses the five open Security and Reliability findings reported on `main` while preserving the informational, owner-approved nature of any future quality threshold.
+This triage increment is implemented and remotely verified on `feature/sonar-triage`. PR #11 remediates the five open Security and Reliability findings reported on `main` and the two temporary Maintainability findings introduced during remediation, while preserving the informational, owner-approved nature of any future quality threshold.
 
 The purpose is to add an independent, repeatable quality signal for AI-assisted changes. Build and behaviour tests remain the evidence that the implemented workflow meets its specification. Static analysis is supplementary evidence that can make maintainability risks, potential bugs, security hotspots, duplicated code, and untested code visible for review.
 
