@@ -31,7 +31,7 @@ These rules apply even when the user asks the agent to "continue autonomously." 
 - Use established structured logging and, **if a monitoring/error-reporting service already exists**, send actionable application errors through the existing integration following project conventions. Do not create a new monitoring service or dependency without approval. Never log secrets, credentials, or unnecessary personal data.
 - Check the diff for unintended changes and security issues; update the existing task tracker/logbook with verified progress, failures, and next steps.
 - Consult the actual repository after context compaction or thread changes instead of trusting an incomplete conversation summary.
-- Autonomously create feature branches, push reviewed commits, open pull requests from `feature/*` to `develop`, and merge those pull requests after their required CI checks pass. After a verified feature-to-`develop` merge, delete its remote branch and all local tracking copies only after confirming there are no unpublished commits and no open or explicitly owner-retained pull request. Preserve `main`, `develop`, and active unmerged or owner-retained feature branches.
+- Autonomously create feature branches, push reviewed commits, open pull requests from `feature/*` to `develop`, and merge those pull requests after their required CI checks pass. `main` and `develop` are permanently undeletable both locally and remotely, without exception or owner override. After a verified feature-to-`develop` merge, delete only an eligible remote `feature/*` branch and its local tracking copies after confirming there are no unpublished commits and no open or explicitly owner-retained pull request. Retain active unmerged or owner-retained feature branches.
 
 ### ASK FIRST — obtain explicit approval before making these changes
 
@@ -54,7 +54,7 @@ When asking, briefly state **what would change, why, which requirements are affe
 - Delete persistent data **without prior explicit approval and confirmation of an appropriate backup/recovery plan**. Never assume that a backup exists or that an action is reversible.
 - Bypass sandbox restrictions, silently elevate privileges, conceal failures, falsify test/build results, or assert unverified compliance or completion.
 - Merge a pull request from `develop` to `main`, or change branch/auto-merge settings to cause that transition. The project owner alone merges release pull requests. Create or update such a pull request only when the owner explicitly delegates that identified action in the current task; otherwise leave it untouched.
-- Delete `main`, `develop`, an active unmerged feature branch, or a feature branch attached to an open or explicitly owner-retained pull request. Before deleting an otherwise eligible merged feature branch, inspect its remote/local status and unpublished commits.
+- Delete `main` or `develop` from any local or remote ref. They are permanently undeletable, without exception or owner override. Delete an active unmerged feature branch or a feature branch attached to an open or explicitly owner-retained pull request. Before deleting an otherwise eligible merged `feature/*` branch, inspect its remote/local status and unpublished commits.
 
 Prefer safe local alternatives. A tool/sandbox limitation is a **verification blocker**, not proof that code works. This file describes the agent's decision rules; real enforcement also depends on Git review, tool permissions, and the user's approval settings.
 

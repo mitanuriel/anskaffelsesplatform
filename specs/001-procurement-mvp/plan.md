@@ -79,7 +79,7 @@ feature/<short-description>
 
 `develop` is the shared integration branch. Every change begins from it on a focused `feature/<short-description>` branch. The coding agent commits and pushes the feature branch, reviews it through a pull request, and merges it into `develop` only after the GitHub Actions run succeeds. `main` remains the stable baseline and receives only approved release pull requests from `develop` under owner control. The owner alone merges a release pull request; the agent may create or update one only when the owner explicitly delegates that identified action in the current task.
 
-After a verified feature-to-`develop` merge, inspect the feature's local and remote refs, unpublished commits, and pull-request state. Delete the remote feature branch and every local tracking copy only when it has no unpublished commits and no open or explicitly retained pull request. Never delete `main` or `develop`; retain feature branches that are still active, unmerged, or explicitly retained by the owner.
+`main` and `develop` are permanently undeletable both locally and remotely. This has no exception, including an owner request. After a verified feature-to-`develop` merge, inspect the feature's local and remote refs, unpublished commits, and pull-request state. Delete the remote feature branch and every local tracking copy only when it has no unpublished commits and no open or explicitly retained pull request. Retain feature branches that are still active, unmerged, or explicitly retained by the owner.
 
 ### Autonomy boundary
 
