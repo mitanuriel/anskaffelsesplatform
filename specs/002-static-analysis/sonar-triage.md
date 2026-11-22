@@ -2,7 +2,13 @@
 
 ## Status
 
-SA-T09 through SA-T12 are complete on `feature/sonar-triage`. The source/configuration changes for the five baseline findings passed local build, test, final-image, non-root, SQLite-write, and development-HTTPS checks. PR #11's first analysis verified the baseline findings were absent but exposed two Medium Maintainability findings caused by the certificate configuration exports. The all-caps remediation passed a local development-image HTTPS smoke test, then PR #11's second analysis passed its Quality Gate with 0 new issues, 0 accepted issues, 0 Security Hotspots, `66.7%` coverage on new code, and `0.0%` duplication on new code. This record does not change finding status, the quality profile, CI configuration, or any coverage threshold.
+SA-T09 through SA-T12 are complete on `feature/sonar-triage`. The source/configuration changes for the five baseline findings passed local build, test, final-image, non-root, SQLite-write, and development-HTTPS checks. PR #11's first analysis verified the baseline findings were absent but exposed two Medium Maintainability findings caused by the certificate configuration exports. The all-caps remediation passed a local development-image HTTPS smoke test, then PR #11's second analysis passed its Quality Gate with 0 new issues, 0 accepted issues, 0 Security Hotspots, `66.7%` coverage on new code, and `0.0%` duplication on new code. SA-T13 has focused local test and coverage evidence; its feature-branch CI/SonarQube Cloud verification remains pending. This record does not change finding status, the quality profile, CI configuration, or any coverage threshold.
+
+## Post-release main result and coverage follow-up
+
+After release PR #13 reached `main`, SonarQube Cloud showed 0 open Security issues, 0 open Reliability issues, 25 open Maintainability issues, `70.9%` overall coverage, and no Security Hotspots. The Quality Gate failed only because Sonar way requires at least `80.0%` coverage on new code and the three new startup lines in `Program.cs` measured `66.7%`: `MigrateAsync` was covered, while the non-relational `EnsureCreatedAsync` path at `Program.cs:48` was not.
+
+SA-T13 adds a test-only EF Core InMemory provider and an application factory that uses it. Its focused test proves startup selects the non-relational provider and finds seeded `ScreeningQuestions` after startup, which requires the real `EnsureCreatedAsync` path to have run. The local OpenCover report records `vc="2"` for `Program.cs:48`. The change neither lowers the configured Sonar condition nor adds a repository-specific coverage threshold; only the next feature-branch analysis can verify the gate result.
 
 ## Baseline
 

@@ -13,9 +13,9 @@ The workflow configuration installs SonarScanner for .NET, generates OpenCover r
 
 The first SonarQube Cloud background task for pull request #6 completed successfully. The GitHub SonarQube Cloud app associated its quality-gate report with the PR and reported a passing gate, zero new issues, zero accepted issues, zero security hotspots, `0.0%` coverage on new code, and `0.0%` duplication on new code. This establishes PR association and a configuration baseline. Because the PR contains only configuration/documentation changes, the `0.0%` new-code value is not an application-coverage measurement.
 
-The verified main-branch analysis now supplies an interpretable baseline: a passed Quality Gate, `70.9%` overall coverage, 2 open low-severity Security issues, 3 open medium-severity Reliability issues, no Security Hotspots, and 30 open/confirmed issues in total. The active triage work resolves only those five Security/Reliability findings; the 25 Maintainability findings remain visible and out of scope for this increment.
+The first verified main-branch analysis supplied an interpretable baseline: a passed Quality Gate, `70.9%` overall coverage, 2 open low-severity Security issues, 3 open medium-severity Reliability issues, no Security Hotspots, and 30 open/confirmed issues in total. The active triage work resolves only those five Security/Reliability findings; the 25 Maintainability findings remain visible and out of scope for this increment.
 
-No repository-specific coverage threshold or additional quality-gate condition is configured or claimed.
+After release PR #13 reached `main`, SonarQube Cloud confirmed 0 open Security issues, 0 open Reliability issues, 25 open Maintainability issues, `70.9%` overall coverage, and no Security Hotspots. Its Quality Gate failed solely on the existing Sonar way condition requiring at least `80.0%` coverage on new code: `Program.cs` has 3 new lines to cover and 1 uncovered line (`EnsureCreatedAsync` in the non-relational startup path), producing `66.7%` new-code coverage. No owner-approved repository coverage policy has been adopted; the observed service condition is recorded for SA-T07, while SA-T13 adds a focused test for the actual uncovered path rather than lowering the condition.
 
 ## Technical approach
 
@@ -43,6 +43,7 @@ The Docker test stage and development-container startup run the same complete so
 4. **Verify locally.** Run the Release build and full test suite. Build the final Docker target and prove that the application can start, migrate its local SQLite database, and serve a request while running as a non-root user. Build the development target and confirm its HTTPS configuration is usable with its generated development certificate.
 5. **Verify remotely.** Push the feature branch and review the resulting CI/SonarQube Cloud analysis. Confirm the five recorded issue identifiers are absent. Do not infer resolution from a green Quality Gate alone. If the analysis introduces a new finding, record it and repeat the evidence/remediation/verification cycle before merge.
 6. **Run the consistency review.** Complete SA-T08 across the constitution, static-analysis specification/plan/tasks, README, CI, AGENTS.md, and logbook. Do not add a coverage threshold without the owner's separate approval.
+7. **Cover the released startup path.** Add the approved test-only EF Core InMemory provider and a second application factory that selects it. Verify that application startup executes the non-relational `EnsureCreatedAsync` branch, then rerun the complete suite and coverage collection. The test must validate the real fallback path; it must not introduce a configuration switch solely to affect coverage.
 
 ## Security and failure handling
 
