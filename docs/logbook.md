@@ -558,6 +558,19 @@ PR #11 has since been merged into `develop`. The owner has explicitly delegated 
 
 
 
+### 2026-11-22 - Release PR #16 main-branch Sonar confirmation
+
+**Observed release result**
+
+- The project owner merged release PR [#16](https://github.com/mitanuriel/anskaffelsesplatform/pull/16) from `develop` to `main` at 16:05 UTC. No release merge or auto-merge setting was changed by the agent.
+- The resulting `main` Continuous integration run completed successfully: restore, Release build, full test suite, coverage collection, SonarQube Cloud upload, and production-image build all remained in the established workflow.
+- The SonarQube Cloud check for the merge commit passed its Quality Gate and reported `100.0%` coverage on new code, `0.0%` duplication on new code, 0 Security Hotspots, 0 accepted issues, and 25 reported new issues. This is the authoritative release evidence that the focused SA-T13 test resolved the previous `Program.cs:48` coverage gap and its `66.7%` new-code coverage condition.
+
+**Policy status**
+
+- No SonarQube Cloud quality-gate condition, quality profile, CI workflow, or repository-specific coverage threshold was changed. SA-T07 remains open and requires explicit owner approval before any threshold proposal or configuration.
+- **NOT RUN locally:** this evidence-only documentation update did not change executable code, so no local build or test was rerun. The completed `main` CI and SonarQube Cloud checks are the verification for the release result recorded above.
+
 ## Log rules for future entries
 
 For every meaningful work batch, record:
