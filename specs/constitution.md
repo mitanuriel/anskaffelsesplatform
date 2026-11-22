@@ -44,7 +44,7 @@ The agent autonomously handles feature branches and their integration into `deve
 
 ### 10. Minimal, recoverable branch set
 
-After a verified feature-to-`develop` merge, the agent removes the remote feature branch and all local tracking copies only after confirming that no unpublished commits, open pull request, or owner-retention instruction remains. `main` and `develop` are never removed. Feature branches remain only while active and unmerged or when the owner explicitly retains them.
+`main` and `develop` are permanently undeletable both locally and remotely, without exception or owner override. After a verified feature-to-`develop` merge, the agent removes a remote `feature/*` branch and all local tracking copies only after confirming that no unpublished commits, open pull request, or owner-retention instruction remains. Feature branches remain while active and unmerged or when the owner explicitly retains them.
 
 ## Quality gates
 

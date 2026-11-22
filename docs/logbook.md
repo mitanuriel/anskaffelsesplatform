@@ -523,6 +523,38 @@ PR #11 has since been merged into `develop`. The owner has explicitly delegated 
 - A refreshed remote inventory found no active feature branch: `feature/docker-ci`, `feature/release-governance`, `feature/sonarcloud-ci`, `feature/sonar-baseline-correction`, `feature/main-release-ownership`, and `feature/sonar-triage` are already merged into `develop`; GitHub reports no open pull request for them. They are eligible for cleanup once the current governance-documentation feature has itself merged.
 - No `develop`-to-`main` pull request was created, updated, or merged during this work.
 
+### 2026-11-22 - Post-release Sonar coverage-path evidence
+
+**Observed release result**
+
+- After release PR #13 reached `main`, SonarQube Cloud showed the original Security and Reliability triage succeeded: 0 open Security issues, 0 open Reliability issues, 25 open Maintainability issues, `70.9%` overall coverage, and no Security Hotspots.
+- The Quality Gate nevertheless failed on the existing Sonar way condition of at least `80.0%` coverage on new code. The changed `Program.cs` startup code measured `66.7%` because `EnsureCreatedAsync` on its non-relational branch (`Program.cs:48`) was not exercised. No repository-specific overall-coverage threshold was proposed, changed, or claimed.
+
+**Specification-first follow-up and local verification**
+
+- SA-14 and SA-T13 were added before the test implementation. The owner approved the test-only `Microsoft.EntityFrameworkCore.InMemory` 10.0.13 package.
+- Added an InMemory `WebApplicationFactory` and focused integration test. It verifies a non-relational `ProcurementDbContext` and reads seeded `ScreeningQuestions` after application startup, proving the real `EnsureCreatedAsync` fallback path initialized the database.
+- `dotnet test tests/VejleProcurement.IntegrationTests/VejleProcurement.IntegrationTests.csproj --no-restore --configuration Release --filter 'FullyQualifiedName~NonRelationalStartupTests' -m:1 --disable-build-servers -v:minimal`: **PASS — 1 integration test**.
+- `dotnet build VejleProcurement.sln --no-restore --configuration Release -m:1 --disable-build-servers -p:UseSharedCompilation=false -v:minimal`: **PASS — 0 warnings, 0 errors**.
+- `dotnet test VejleProcurement.sln --no-build --no-restore --configuration Release -m:1 --disable-build-servers -v:minimal --collect:"XPlat Code Coverage" --settings tests/coverlet.runsettings --results-directory <temporary-directory>`: **PASS — 9 domain tests and 11 integration tests**. The generated OpenCover report records two visits (`vc="2"`) for `Program.cs:48`.
+
+**Remote verification**
+
+- **PASS:** PR #14's normal `push` and `pull_request` Continuous integration runs both completed restore, Release build, full coverage suite, Sonar upload, and verified production-image build successfully. The complete suite remained 9 domain tests and 11 integration tests.
+- **PASS:** the PR #14 SonarQube Cloud Quality Gate reported 0 new issues, 0 accepted issues, 0 Security Hotspots, and no annotations. Its `0.0%` coverage-on-new-code result is expected: the pull request changes only test/documentation code, whereas the original three `Program.cs` lines were introduced by the earlier release. The locally generated OpenCover report is the direct evidence that the previously uncovered line is now executed.
+- SA-T13 is complete. No Sonar condition or quality-gate setting has been changed. The next project-owner release to `main` will provide the authoritative analysis of the original new-code condition.
+
+### 2026-11-22 - Permanent main/develop branch protection
+
+**Decision and scope**
+
+- The project owner clarified that `main` and `develop` are permanently undeletable, both locally and remotely. This is a non-negotiable rule with no exception or owner override.
+- Branch cleanup therefore applies only to a verified merged `feature/*` branch after its local/remote refs, unpublished commits, and pull-request retention state have been inspected. It never applies to `main` or `develop`.
+
+**Specification-first alignment**
+
+- T-020 updated the MVP specification and plan before the governing repository guidance. The completed consistency review confirmed that `AGENTS.md`, the constitution, README, and logbook use the same absolute wording.
+
 
 
 
