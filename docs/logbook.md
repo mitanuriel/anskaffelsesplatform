@@ -538,9 +538,11 @@ PR #11 has since been merged into `develop`. The owner has explicitly delegated 
 - `dotnet build VejleProcurement.sln --no-restore --configuration Release -m:1 --disable-build-servers -p:UseSharedCompilation=false -v:minimal`: **PASS — 0 warnings, 0 errors**.
 - `dotnet test VejleProcurement.sln --no-build --no-restore --configuration Release -m:1 --disable-build-servers -v:minimal --collect:"XPlat Code Coverage" --settings tests/coverlet.runsettings --results-directory <temporary-directory>`: **PASS — 9 domain tests and 11 integration tests**. The generated OpenCover report records two visits (`vc="2"`) for `Program.cs:48`.
 
-**Pending remote verification**
+**Remote verification**
 
-- The focused test is ready for its normal feature-branch CI and SonarQube Cloud analysis. SA-T13 remains open until that result is reviewed; no Sonar condition or quality-gate setting has been changed.
+- **PASS:** PR #14's normal `push` and `pull_request` Continuous integration runs both completed restore, Release build, full coverage suite, Sonar upload, and verified production-image build successfully. The complete suite remained 9 domain tests and 11 integration tests.
+- **PASS:** the PR #14 SonarQube Cloud Quality Gate reported 0 new issues, 0 accepted issues, 0 Security Hotspots, and no annotations. Its `0.0%` coverage-on-new-code result is expected: the pull request changes only test/documentation code, whereas the original three `Program.cs` lines were introduced by the earlier release. The locally generated OpenCover report is the direct evidence that the previously uncovered line is now executed.
+- SA-T13 is complete. No Sonar condition or quality-gate setting has been changed. The next project-owner release to `main` will provide the authoritative analysis of the original new-code condition.
 
 
 
