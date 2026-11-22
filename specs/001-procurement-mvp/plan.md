@@ -77,9 +77,11 @@ feature/<short-description>
         main
 ```
 
-`develop` is the shared integration branch. Every change begins from it on a focused `feature/<short-description>` branch. I commit and push the feature branch, review it through a pull request, and merge it into `develop` only after the GitHub Actions run succeeds. `main` remains the stable baseline and receives only approved release pull requests from `develop`. For this infrastructure change, the concrete branch is `feature/docker-ci`, which demonstrates the flow rather than merging container and CI work directly into `main`.
+`develop` is the shared integration branch. Every change begins from it on a focused `feature/<short-description>` branch. The coding agent commits and pushes the feature branch, reviews it through a pull request, and merges it into `develop` only after the GitHub Actions run succeeds. `main` remains the stable baseline and receives only approved release pull requests from `develop` under owner control. The owner alone merges a release pull request; the agent may create or update one only when the owner explicitly delegates that identified action in the current task.
+
+After a verified feature-to-`develop` merge, inspect the feature's local and remote refs, unpublished commits, and pull-request state. Delete the remote feature branch and every local tracking copy only when it has no unpublished commits and no open or explicitly retained pull request. Never delete `main` or `develop`; retain feature branches that are still active, unmerged, or explicitly retained by the owner.
 
 ### Autonomy boundary
 
-After a feature pull request has passing CI, the coding agent owns the integration step and merges it into `develop`. The final release step is deliberately different: the agent may open a `develop` to `main` pull request and report its checks, but it must leave that pull request open. The project owner alone decides whether and when to merge to `main`.
+After a feature pull request has passing CI, the coding agent owns the integration step and merges it into `develop`. It then performs the documented branch-retention check and removes the merged feature refs when eligible. The final release step is deliberately different: the project owner alone merges a `develop`-to-`main` pull request. The agent may create or update a specifically identified release PR only on the owner's explicit current-task instruction, and must never merge it.
 

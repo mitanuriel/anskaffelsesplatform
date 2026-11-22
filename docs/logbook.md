@@ -507,7 +507,21 @@ SA-T02: the project owner confirms the SonarQube Cloud project/organisation and 
 
 **Next safe action**
 
-Commit the final evidence update, wait for PR #11's checks to pass once more, then merge only `feature/sonar-triage` into `develop`. Do not create or change a `develop`-to-`main` action.
+PR #11 has since been merged into `develop`. The owner has explicitly delegated creation of the identified `develop`-to-`main` release pull request for main-branch analysis. The agent may open that PR after the governance-documentation feature is merged, but must never merge it.
+
+### 2026-11-22 - Feature-branch lifecycle governance
+
+**Decision**
+
+- After a feature pull request is verified and merged into `develop`, remove its remote branch and every local tracking copy only after confirming it has no unpublished commits and no open or explicitly owner-retained pull request.
+- Preserve `main`, `develop`, active unmerged feature branches, and any branch explicitly retained by the project owner.
+- The owner-controlled `develop`-to-`main` release boundary remains: the owner alone merges it. The agent may create or update an identified release pull request only on an explicit owner delegation in the current task.
+
+**Specification-first documentation and branch evidence**
+
+- Updated the MVP specification and technical plan before the repository guidance, then aligned the constitution, `AGENTS.md`, and README. T-019 records the completed policy definition.
+- A refreshed remote inventory found no active feature branch: `feature/docker-ci`, `feature/release-governance`, `feature/sonarcloud-ci`, `feature/sonar-baseline-correction`, `feature/main-release-ownership`, and `feature/sonar-triage` are already merged into `develop`; GitHub reports no open pull request for them. They are eligible for cleanup once the current governance-documentation feature has itself merged.
+- No `develop`-to-`main` pull request was created, updated, or merged during this work.
 
 
 
