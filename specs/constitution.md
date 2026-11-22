@@ -28,7 +28,7 @@ AI-generated code requires a review against the spec, compiler/build feedback, a
 
 ### 6. Independent quality signals
 
-Builds and behaviour tests are necessary but do not reveal every maintainability, duplication, coverage, potential-bug, or security-hotspot risk in AI-assisted code. Where a quality-analysis feature is adopted, static analysis and coverage reporting provide an additional review signal. They never replace specification review, code review, tests, manual flow checks, or security design. A baseline and explicit approval are required before a repository-specific threshold becomes an enforced quality gate.
+Builds and behaviour tests are necessary but do not reveal every maintainability, duplication, coverage, potential-bug, security-hotspot, configuration, or runtime-exposure risk in AI-assisted code. Where a quality-analysis feature is adopted, static analysis, coverage reporting, and safe non-production dynamic analysis provide additional review signals. They never replace specification review, code review, tests, manual flow checks, or security design. A baseline and explicit approval are required before a repository-specific threshold or DAST finding becomes an enforced quality gate.
 
 ### 7. Safe prototype data
 

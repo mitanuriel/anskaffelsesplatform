@@ -79,6 +79,8 @@ The initial feature-branch CI result proved the configuration in PR #6: its Qual
 
 The post-release `main` analysis after PR #13 had `70.9%` overall coverage, 0 open Security issues, 0 open Reliability issues, 25 Maintainability issues, no Security Hotspots, and a Security rating of A. Its Quality Gate failed only because the existing Sonar way condition required `80.0%` coverage on new code while one of three changed `Program.cs` startup lines was uncovered (`66.7%`). PR #14 verified a focused InMemory integration test for that real non-relational startup path, without lowering the condition or creating a repository-specific threshold. After the owner merged release PR #16, the `main` SonarQube Cloud check passed its Quality Gate with `100.0%` coverage on new code, resolving that coverage condition. No Sonar condition or repository-specific threshold was changed; SA-T07 remains open. The evidence ledger is `specs/002-static-analysis/sonar-triage.md`. Static analysis remains an additional review signal; it does not replace specification review, tests, or manual verification.
 
+`specs/003-dynamic-analysis/` records a proposed, separate DAST feature for a passive OWASP ZAP baseline scan of an ephemeral non-production application target. It is specification-only: no DAST workflow, scanner action, secret, permission, externally reachable environment, or merge-blocking policy is configured yet.
+
 ## Branching strategy
 
 Development follows a simple integration flow:
