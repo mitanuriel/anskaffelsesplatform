@@ -31,3 +31,4 @@ Tasks are ordered by dependency. Do not start a later task until its stated chec
 - [x] T-016 Implement a case overview route and a case-detail "Back to overview" navigation link. Check: AC-05 navigation target is available. (FR-013, AC-05)
 - [x] T-017 Add rendered-route integration coverage for the overview and return navigation. Check: AC-05 tests pass. (FR-013, AC-05)
 - [x] T-018 Add a specialist-task-queue return link to the case overview. Check: `/tasks` navigation route test passes. (Navigation follow-up)
+- [x] T-019 Define the feature-branch lifecycle: after verified merge into `develop`, remove eligible remote and local feature refs; preserve `main`, `develop`, unmerged feature branches, and any owner-retained branch. Check: the specification, plan, constitution, AGENTS.md, and README agree. (Constitution 8, 9, 10)
