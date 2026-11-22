@@ -18,7 +18,7 @@ RUN dotnet build VejleProcurement.sln --no-restore --configuration Release
 
 # Publish depends on this stage. Consequently every image build runs the full test suite.
 FROM build AS tested
-RUN dotnet test VejleProcurement.sln --no-build --no-restore --configuration Release --verbosity minimal
+RUN dotnet test VejleProcurement.sln --no-build --no-restore --configuration Release --verbosity minimal -m:1
 
 FROM tested AS publish
 RUN dotnet publish src/VejleProcurement.Web/VejleProcurement.Web.csproj \
@@ -33,7 +33,7 @@ FROM tested AS development
 COPY scripts/container-start.sh /usr/local/bin/container-start
 RUN chmod +x /usr/local/bin/container-start
 ENV ASPNETCORE_ENVIRONMENT=Development
-ENV ASPNETCORE_URLS=http://+:8080
+ENV ASPNETCORE_URLS=https://+:8080
 EXPOSE 8080
 ENTRYPOINT ["/usr/local/bin/container-start"]
 
@@ -44,4 +44,6 @@ WORKDIR /app
 ENV ASPNETCORE_URLS=http://+:8080
 EXPOSE 8080
 COPY --from=publish /app/publish .
+RUN chown -R $APP_UID:$APP_UID /app
+USER $APP_UID
 ENTRYPOINT ["dotnet", "VejleProcurement.Web.dll"]

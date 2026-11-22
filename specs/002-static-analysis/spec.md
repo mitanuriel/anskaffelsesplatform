@@ -2,13 +2,17 @@
 
 ## Status and purpose
 
-This delivery-quality feature is being implemented on `feature/sonarcloud-ci`. It does not change the procurement workflow. The branch configures CI to generate coverage with Coverlet and execute SonarQube Cloud analysis, but it does not claim a successful analysis, a baseline, or an enforced quality gate before the feature pull request has completed its CI run.
+The delivery-quality infrastructure is implemented: CI generates coverage with Coverlet and executes SonarQube Cloud analysis after a successful Release build and full test run. It does not change the procurement workflow. The initial pull-request result in PR #6 proved the integration but measured configuration/documentation lines only.
+
+This triage increment is implemented and remotely verified on `feature/sonar-triage`. PR #11 remediates the five open Security and Reliability findings reported on `main` and the two temporary Maintainability findings introduced during remediation, while preserving the informational, owner-approved nature of any future quality threshold.
 
 The purpose is to add an independent, repeatable quality signal for AI-assisted changes. Build and behaviour tests remain the evidence that the implemented workflow meets its specification. Static analysis is supplementary evidence that can make maintainability risks, potential bugs, security hotspots, duplicated code, and untested code visible for review.
 
-## Initial baseline limitation
+## Baseline evidence and limitation
 
-The GitHub app records a quality-gate result for each analysed pull request. PR #6 passed with no new issues or hotspots, but it changed only CI configuration and documentation: its `0.0%` coverage-on-new-code measure applies to those 20 non-testable lines and must not be presented as the application's overall coverage. The first interpretable application-coverage baseline requires a later change to testable C# code or the project owner's next `develop`-to-`main` release merge.
+The GitHub app records a quality-gate result for each analysed pull request. PR #6 passed with no new issues or hotspots, but it changed only CI configuration and documentation: its `0.0%` coverage-on-new-code measure applies to those 20 non-testable lines and must not be presented as the application's overall coverage.
+
+The verified `main` analysis is the first interpretable overall-code baseline: its quality gate passed, overall coverage was `70.9%`, and it reported 2 low-severity Security issues, 3 medium-severity Reliability issues, and 25 Maintainability issues (30 open/confirmed issues in total). It has no Security Hotspots and a Security Review rating of A. This baseline records observed results; it does not create an overall-coverage threshold or merge-blocking policy.
 
 ## Scope
 
@@ -17,6 +21,9 @@ The GitHub app records a quality-gate result for each analysed pull request. PR 
 - Publish the analysis outcome as a visible GitHub pull-request/commit check.
 - Establish a baseline before proposing an enforced coverage percentage or other quality-gate threshold.
 - Record the analysis outcome and any accepted findings in the existing logbook.
+- Triage and resolve the five Security and Reliability findings in the main-branch baseline, with their evidence and intended remediation recorded in `sonar-triage.md`.
+- Verify that a later analysis of the changed code no longer reports the remediated findings.
+- Triage and resolve any new finding introduced by this remediation before the feature is merged; it is not acceptable to rely on a passing Quality Gate while leaving a newly introduced issue open.
 
 ## Out of scope
 
@@ -38,6 +45,10 @@ The GitHub app records a quality-gate result for each analysed pull request. PR 
 | SA-07 | A scanner execution or report-import failure shall be visible as a failed CI step; it must not be silently ignored. |
 | SA-08 | Findings shall be triaged: fixed, accepted with a written reason, or converted into a follow-up task. |
 | SA-09 | After the feature is introduced, a consistency review shall confirm that the constitution, this specification, plan, tasks, README, CI workflow, and logbook describe the same active behaviour. |
+| SA-10 | Each in-scope Security or Reliability finding shall have a stable issue identifier, file/line, analyser message, code-path assessment, and documented disposition in `sonar-triage.md`. |
+| SA-11 | A finding selected for remediation shall receive the smallest safe code or container-configuration change and focused automated evidence where changed behaviour is meaningfully testable. |
+| SA-12 | The next successful SonarQube Cloud analysis shall be reviewed to confirm that each remediated finding is absent; unrelated issue counts are reported rather than silently treated as resolved. |
+| SA-13 | A new SonarQube Cloud finding caused by this increment shall be added to the triage record and remediated or explicitly justified before the feature is merged. |
 
 ## Acceptance scenarios
 
@@ -60,6 +71,10 @@ Given coverage-report import or scanner execution fails, when CI runs, then the 
 ### SAC-05 Documentation remains aligned
 
 Given a quality gate or coverage policy is later adopted, when the implementation is reviewed, then the policy, baseline, CI behaviour, task status, and logbook evidence agree.
+
+### SAC-06 Main-branch finding remediation is verifiable
+
+Given the five Security and Reliability findings in the main-branch baseline, when the documented remediation and its local checks complete, then a later CI/SonarQube Cloud analysis is reviewed to confirm that the corresponding findings are absent without changing the quality profile, issue filters, or token handling.
 
 ## Open implementation decisions
 

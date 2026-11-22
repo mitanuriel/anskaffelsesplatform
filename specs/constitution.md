@@ -40,7 +40,11 @@ Each task should change one concern, include a check, and avoid unrelated refact
 
 ### 9. Owner-controlled release boundary
 
-The agent autonomously handles feature branches and their integration into `develop`: creating branches, pushing reviewed commits, opening pull requests, and merging only after the required CI checks pass. The project owner alone creates and merges release pull requests from `develop` to `main`. The agent must never create, update, or merge a `develop`-to-`main` pull request, and must not alter branch or auto-merge settings to bypass this boundary.
+The agent autonomously handles feature branches and their integration into `develop`: creating branches, pushing reviewed commits, opening pull requests, and merging only after the required CI checks pass. The project owner controls release pull requests from `develop` to `main` and alone merges them. The agent may create or update one only when the owner explicitly delegates that identified action in the current task; it must never merge it or alter branch/auto-merge settings to bypass this boundary.
+
+### 10. Minimal, recoverable branch set
+
+After a verified feature-to-`develop` merge, the agent removes the remote feature branch and all local tracking copies only after confirming that no unpublished commits, open pull request, or owner-retention instruction remains. `main` and `develop` are never removed. Feature branches remain only while active and unmerged or when the owner explicitly retains them.
 
 ## Quality gates
 

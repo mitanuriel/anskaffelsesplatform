@@ -475,6 +475,54 @@ SA-T02: the project owner confirms the SonarQube Cloud project/organisation and 
 - Recorded the rule in `AGENTS.md`, the constitution, and the README branching strategy so that repository process and agent instructions agree.
 - An accidentally opened feature-to-`main` pull request must not be merged; it is outside the approved branching flow.
 
+### 2026-11-21 - SonarQube Cloud Security and Reliability triage (follow-up analysis pending)
+
+**Scope and evidence**
+
+- Created `feature/sonar-triage` from the current `origin/develop` head `b3cb0e6`; no `develop`-to-`main` action was created or changed.
+- Read the authenticated SonarQube Cloud main-branch issue dashboard. Its passed Quality Gate reported `70.9%` overall coverage, 30 open/confirmed issues, 2 low-severity Security issues, 3 medium-severity Reliability issues, 25 Maintainability issues, and no Security Hotspots.
+- Recorded all five in-scope findings and stable issue identifiers in `specs/002-static-analysis/sonar-triage.md`: non-root final image (`AaH_ICioZ0QmHVDJMQ8z`), clear-text development-container startup (`AaH_ICinZ0QmHVDJMQ8y`), and unawaited `Migrate`, `EnsureCreated`, and `Run` calls (`AaH_ICiWZ0QmHVDJMQ8q`, `AaH_ICiWZ0QmHVDJMQ8r`, and `AaH_ICiWZ0QmHVDJMQ8s`). No issue was dismissed, accepted, suppressed, or otherwise changed in SonarQube Cloud.
+
+**Specification-first implementation**
+
+- Updated `specs/002-static-analysis/spec.md`, `plan.md`, and `tasks.md` before executable changes. Added `sonar-triage.md` as the evidence ledger.
+- The final Docker image now assigns `/app` to the official runtime image's existing non-root account and uses that account for the web process. The development target now binds HTTPS and generates an ephemeral in-container development certificate without logging its generated password. Its `dotnet run` command disables the workstation launch profile, so the configured container HTTPS URL remains authoritative. `Program.cs` awaits `MigrateAsync`, `EnsureCreatedAsync`, and `RunAsync`.
+- Docker test invocations now use `-m:1`. The same full test suite is retained; serial project execution matches the established host verification command and avoids an emulated-container orchestration stall.
+
+**Verification evidence**
+
+- `dotnet build VejleProcurement.sln --no-restore --configuration Release -m:1 --disable-build-servers -p:UseSharedCompilation=false -v:minimal`: **PASS — 0 warnings, 0 errors**.
+- `dotnet test VejleProcurement.sln --no-build --no-restore --configuration Release -m:1 --disable-build-servers -v:minimal`: **PASS — 9 domain tests and 10 integration tests**. The integration suite starts the application with isolated SQLite databases, covering the awaited startup path.
+- `sh -n scripts/container-start.sh`: **PASS**.
+- `docker compose config --quiet`: **PASS**.
+- **PASS:** `docker build --platform linux/amd64 --target final --tag vejleprocurement-sonar-triage:local .` completed the container Release build with 0 warnings/errors and the complete suite with 9 domain and 10 integration tests. The local Docker Desktop arm64 execution path could run Alpine but not glibc-based arm64 images; its working amd64 emulation was used only for these local checks. No Dockerfile platform or base-image tag was changed.
+- **PASS:** a disposable final image container ran as UID `1654`, created its SQLite database owned by UID `1654`, and returned HTTP 200 on a loopback-only smoke request. The exact disposable container was stopped and removed afterwards.
+- **PASS:** `docker build --platform linux/amd64 --target development --tag vejleprocurement-sonar-triage-development:local .` completed its serial full test stage. A disposable development container generated its HTTPS development certificate and returned HTTPS 200 on a loopback-only `curl --insecure` smoke request. The exact disposable container was stopped and removed afterwards.
+- **PASS:** PR #11 (`feature/sonar-triage` to `develop`) completed both expected CI runs (`push` and `pull_request`) successfully. The pull-request run completed restore, Release build, full coverage test suite, Sonar upload, and the verified production-image build in 3 minutes. GitHub reported all four PR checks passed.
+- **PASS / follow-up required:** the PR #11 SonarQube Cloud Quality Gate passed with `66.7%` coverage on new code, `0.0%` duplication on new code, no new Security or Reliability findings, and no occurrence of the five baseline issue identifiers in its new-code issue result. It reported two new Medium Maintainability findings for the mixed-case certificate configuration exports: `AaH_uFfBMDFofecq3csU` at `scripts/container-start.sh:12` and `AaH_uFfBMDFofecq3csV` at `scripts/container-start.sh:13`.
+- **PASS:** specification/plan/tasks and the triage ledger were updated for ST-06/ST-07 before changing their exported names to the equivalent all-caps .NET configuration keys. `sh -n scripts/container-start.sh` passed; `docker build --platform linux/amd64 --target development --tag vejleprocurement-sonar-triage-development:allcaps .` passed its Release build and complete 9-domain/10-integration suite; a disposable development container returned HTTPS 200 on its loopback-only smoke request and was stopped/removed afterwards.
+- SA-T11 is complete. SA-T12 and SA-T08 remain open pending the second CI/SonarQube Cloud analysis. An optional CodeRabbit Verify comment reported no scenarios completed, but it was not a required PR check; GitHub's required check summary remained green.
+- **PASS:** after commit `c687bfb`, PR #11's second `push` and `pull_request` CI runs passed; GitHub again reported four successful checks and no conflicts. Its second SonarQube Cloud report passed the Quality Gate with 0 new issues, 0 accepted issues, 0 Security Hotspots, `66.7%` coverage on new code, and `0.0%` duplication on new code. That report is the evidence that the five baseline identifiers and ST-06/ST-07 are absent from the PR's new-code result; it does not change the historical issue state on `main` before a project-owner release merge.
+- SA-T12 is complete. SA-T08's final consistency review compared `AGENTS.md`, the constitution, static-analysis specification/plan/tasks/triage ledger, README, CI workflow, and this logbook. All agree that CI runs on `push`/`pull_request`, Sonar credentials remain GitHub secrets, no unapproved threshold is enforced, feature work merges only into `develop`, and `develop`-to-`main` releases remain owner-only. The README wording was corrected to distinguish the historic `main` baseline from the verified PR remediation.
+
+**Next safe action**
+
+PR #11 has since been merged into `develop`. The owner has explicitly delegated creation of the identified `develop`-to-`main` release pull request for main-branch analysis. The agent may open that PR after the governance-documentation feature is merged, but must never merge it.
+
+### 2026-11-22 - Feature-branch lifecycle governance
+
+**Decision**
+
+- After a feature pull request is verified and merged into `develop`, remove its remote branch and every local tracking copy only after confirming it has no unpublished commits and no open or explicitly owner-retained pull request.
+- Preserve `main`, `develop`, active unmerged feature branches, and any branch explicitly retained by the project owner.
+- The owner-controlled `develop`-to-`main` release boundary remains: the owner alone merges it. The agent may create or update an identified release pull request only on an explicit owner delegation in the current task.
+
+**Specification-first documentation and branch evidence**
+
+- Updated the MVP specification and technical plan before the repository guidance, then aligned the constitution, `AGENTS.md`, and README. T-019 records the completed policy definition.
+- A refreshed remote inventory found no active feature branch: `feature/docker-ci`, `feature/release-governance`, `feature/sonarcloud-ci`, `feature/sonar-baseline-correction`, `feature/main-release-ownership`, and `feature/sonar-triage` are already merged into `develop`; GitHub reports no open pull request for them. They are eligible for cleanup once the current governance-documentation feature has itself merged.
+- No `develop`-to-`main` pull request was created, updated, or merged during this work.
+
 
 
 

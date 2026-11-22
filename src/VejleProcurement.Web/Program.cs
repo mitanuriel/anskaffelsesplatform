@@ -41,11 +41,11 @@ using (var scope = app.Services.CreateScope())
     var dbContext = scope.ServiceProvider.GetRequiredService<ProcurementDbContext>();
     if (dbContext.Database.IsRelational())
     {
-        dbContext.Database.Migrate();
+        await dbContext.Database.MigrateAsync();
     }
     else
     {
-        dbContext.Database.EnsureCreated();
+        await dbContext.Database.EnsureCreatedAsync();
     }
 }
 
@@ -67,6 +67,6 @@ app.MapRazorComponents<App>()
 app.MapCaseEndpoints();
 app.MapTaskEndpoints();
 
-app.Run();
+await app.RunAsync();
 
 public partial class Program;
