@@ -544,6 +544,17 @@ PR #11 has since been merged into `develop`. The owner has explicitly delegated 
 - **PASS:** the PR #14 SonarQube Cloud Quality Gate reported 0 new issues, 0 accepted issues, 0 Security Hotspots, and no annotations. Its `0.0%` coverage-on-new-code result is expected: the pull request changes only test/documentation code, whereas the original three `Program.cs` lines were introduced by the earlier release. The locally generated OpenCover report is the direct evidence that the previously uncovered line is now executed.
 - SA-T13 is complete. No Sonar condition or quality-gate setting has been changed. The next project-owner release to `main` will provide the authoritative analysis of the original new-code condition.
 
+### 2026-11-22 - Permanent main/develop branch protection
+
+**Decision and scope**
+
+- The project owner clarified that `main` and `develop` are permanently undeletable, both locally and remotely. This is a non-negotiable rule with no exception or owner override.
+- Branch cleanup therefore applies only to a verified merged `feature/*` branch after its local/remote refs, unpublished commits, and pull-request retention state have been inspected. It never applies to `main` or `develop`.
+
+**Specification-first alignment**
+
+- T-020 updated the MVP specification and plan before the governing repository guidance. The completed consistency review confirmed that `AGENTS.md`, the constitution, README, and logbook use the same absolute wording.
+
 
 
 

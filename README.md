@@ -88,7 +88,7 @@ Development follows a simple integration flow:
 3. Each change starts from `develop` on a branch named `feature/<short-description>`.
 4. A feature branch is committed, pushed, and reviewed through a pull request into `develop`. The agent merges it only after the CI workflow passes.
 5. The agent never merges a `develop`-to-`main` pull request. It creates or updates one only when the owner explicitly delegates that identified action in the current task.
-6. After a verified feature-to-`develop` merge, the agent deletes the remote feature branch and its local tracking copies after confirming there are no unpublished commits or open/owner-retained pull requests. `main`, `develop`, and active unmerged or owner-retained feature branches are preserved.
+6. `main` and `develop` are permanently undeletable both locally and remotely, without exception or owner override. After a verified feature-to-`develop` merge, the agent may delete only the remote `feature/*` branch and its local tracking copies, after confirming there are no unpublished commits or open/owner-retained pull requests.
 
 For example, the Docker and CI work is developed on `feature/docker-ci` and reviewed into `develop`; it does not merge directly into `main`.
 
