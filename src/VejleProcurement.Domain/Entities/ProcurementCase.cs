@@ -69,6 +69,9 @@ public sealed class ProcurementCase
     public void MarkWaitingForInformation(string actorRole, DateTimeOffset occurredAtUtc)
         => TransitionTo(CaseStatus.WaitingForInformation, "InformationRequested", actorRole, occurredAtUtc);
 
+    public void ResumeScreening(DateTimeOffset occurredAtUtc)
+        => TransitionTo(CaseStatus.Screening, "InformationReceived", "Applicant", occurredAtUtc);
+
     public void ResumeGovernanceReview(DateTimeOffset occurredAtUtc)
         => TransitionTo(CaseStatus.GovernanceReview, "InformationReceived", "Applicant", occurredAtUtc);
 

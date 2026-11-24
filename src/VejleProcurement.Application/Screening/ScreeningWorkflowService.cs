@@ -31,7 +31,7 @@ public sealed class ScreeningWorkflowService(
 
         var now = clock.UtcNow;
         procurementCase.StartScreening(now);
-        await store.AddCaseHistoryEventAsync(procurementCase.History.Last(), cancellationToken);
+        await store.AddCaseHistoryEventAsync(procurementCase.History[^1], cancellationToken);
         session = new ScreeningSession(Guid.NewGuid(), caseId, now);
         await store.AddSessionAsync(session, cancellationToken);
         await store.SaveChangesAsync(cancellationToken);
@@ -143,11 +143,37 @@ public sealed class ScreeningWorkflowService(
             procurementCase.CompleteScreening(
                 hasOpenGovernanceTasks: existingTasks.Any(task => task.Status != GovernanceTaskStatus.Completed) || plannedTasks.Count > 0,
                 now);
-            await store.AddCaseHistoryEventAsync(procurementCase.History.Last(), cancellationToken);
+            await store.AddCaseHistoryEventAsync(procurementCase.History[^1], cancellationToken);
         }
 
         await store.SaveChangesAsync(cancellationToken);
         return ScreeningWorkflowResult.Success(ToDto(session, questions));
+    }
+
+    public async Task<ScreeningWorkflowResult> RequestInformationAsync(Guid caseId, CancellationToken cancellationToken)
+    {
+        var procurementCase = await store.GetCaseForUpdateAsync(caseId, cancellationToken);
+        if (procurementCase is null)
+        {
+            return ScreeningWorkflowResult.ValidationFailed("caseId", "The procurement case was not found.");
+        }
+
+        var session = await store.GetSessionForUpdateAsync(caseId, cancellationToken);
+        if (session is null)
+        {
+            return ScreeningWorkflowResult.ValidationFailed("screening", "Start screening before requesting information.");
+        }
+
+        if (procurementCase.Status != CaseStatus.Screening)
+        {
+            return ScreeningWorkflowResult.ValidationFailed("status", "Only a case in screening can request information from the Applicant.");
+        }
+
+        procurementCase.MarkWaitingForInformation(nameof(GovernanceRole.Architect), clock.UtcNow);
+        await store.AddCaseHistoryEventAsync(procurementCase.History[^1], cancellationToken);
+        await store.SaveChangesAsync(cancellationToken);
+
+        return ScreeningWorkflowResult.Success(await ToDtoAsync(session, cancellationToken));
     }
 
     public async Task<ScreeningWorkflowResult> GetAsync(Guid caseId, CancellationToken cancellationToken)

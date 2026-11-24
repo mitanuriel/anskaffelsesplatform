@@ -86,6 +86,9 @@
                     <button class="primary-button" type="button" disabled="@(_busyTaskId == task.Id)" @onclick="() => CompleteTaskAsync(task.Id)">
                         @(_busyTaskId == task.Id ? "Updating task…" : "Complete task")
                     </button>
+                    <button class="secondary-button" type="button" disabled="@(_busyTaskId == task.Id)" @onclick="() => RequestInformationAsync(task.Id)">
+                        Request missing information
+                    </button>
                 </article>
             }
         </section>
@@ -170,6 +173,32 @@
         catch
         {
             _error = "The task could not be completed. Please try again.";
+        }
+        finally
+        {
+            _busyTaskId = null;
+        }
+    }
+
+    private async Task RequestInformationAsync(Guid taskId)
+    {
+        _busyTaskId = taskId;
+        _error = null;
+
+        try
+        {
+            var result = await TaskWorkflowService.RequestInformationAsync(taskId, CancellationToken.None);
+            if (!result.IsSuccess)
+            {
+                SetError(result.Errors);
+                return;
+            }
+
+            await LoadQueueAsync();
+        }
+        catch
+        {
+            _error = "The information request could not be saved. Please try again.";
         }
         finally
         {

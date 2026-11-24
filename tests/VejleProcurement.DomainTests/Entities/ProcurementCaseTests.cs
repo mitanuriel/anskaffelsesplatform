@@ -16,8 +16,8 @@ public class ProcurementCaseTests
         procurementCase.CompleteScreening(hasOpenGovernanceTasks: true, createdAt.AddMinutes(3));
 
         Assert.Equal(CaseStatus.GovernanceReview, procurementCase.Status);
-        Assert.Equal("ScreeningCompleted", procurementCase.History.Last().EventType);
-        Assert.Equal(CaseStatus.GovernanceReview, procurementCase.History.Last().NewStatus);
+        Assert.Equal("ScreeningCompleted", procurementCase.History[^1].EventType);
+        Assert.Equal(CaseStatus.GovernanceReview, procurementCase.History[^1].NewStatus);
     }
 
     [Fact]
@@ -31,8 +31,8 @@ public class ProcurementCaseTests
         procurementCase.CompleteScreening(hasOpenGovernanceTasks: false, createdAt.AddMinutes(3));
 
         Assert.Equal(CaseStatus.ReadyToClose, procurementCase.Status);
-        Assert.Equal("ScreeningCompleted", procurementCase.History.Last().EventType);
-        Assert.Equal(CaseStatus.ReadyToClose, procurementCase.History.Last().NewStatus);
+        Assert.Equal("ScreeningCompleted", procurementCase.History[^1].EventType);
+        Assert.Equal(CaseStatus.ReadyToClose, procurementCase.History[^1].NewStatus);
     }
 
     [Fact]
@@ -41,5 +41,20 @@ public class ProcurementCaseTests
         var procurementCase = new ProcurementCase(Guid.NewGuid(), "VK-2026-0001", "EK", "Demo system", "Improve case processing", DateTimeOffset.UtcNow);
 
         Assert.Throws<InvalidOperationException>(() => procurementCase.Close(DateTimeOffset.UtcNow));
+    }
+
+    [Fact]
+    public void Information_requested_during_screening_returns_to_screening_when_supplied()
+    {
+        var createdAt = DateTimeOffset.Parse("2026-10-26T09:00:00Z");
+        var procurementCase = new ProcurementCase(Guid.NewGuid(), "VK-2026-0001", "EK", "Demo system", "Improve case processing", createdAt);
+        procurementCase.Submit(createdAt.AddMinutes(1));
+        procurementCase.StartScreening(createdAt.AddMinutes(2));
+
+        procurementCase.MarkWaitingForInformation("Architect", createdAt.AddMinutes(3));
+        procurementCase.ResumeScreening(createdAt.AddMinutes(4));
+
+        Assert.Equal(CaseStatus.Screening, procurementCase.Status);
+        Assert.Equal("InformationReceived", procurementCase.History[^1].EventType);
     }
 }

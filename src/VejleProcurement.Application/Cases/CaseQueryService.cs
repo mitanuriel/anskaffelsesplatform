@@ -17,6 +17,32 @@ public sealed class CaseQueryService(IProcurementCaseStore caseStore)
                 procurementCase.CreatedAtUtc))
             .ToArray();
 
+    public async Task<IReadOnlyList<CaseSummaryDto>> GetSummariesAsync(CancellationToken cancellationToken)
+    {
+        var procurementCases = await caseStore.GetAllAsync(cancellationToken);
+        var summaries = new List<CaseSummaryDto>();
+
+        foreach (var procurementCase in procurementCases.OrderByDescending(item => item.CreatedAtUtc))
+        {
+            var tasks = await caseStore.GetTasksForCaseAsync(procurementCase.Id, cancellationToken);
+            var openTasks = tasks
+                .Where(task => task.Status == GovernanceTaskStatus.Open)
+                .OrderBy(task => task.DueDateUtc)
+                .ThenBy(task => task.Role)
+                .ToArray();
+
+            summaries.Add(new CaseSummaryDto(
+                procurementCase.Id,
+                procurementCase.CaseNumber,
+                procurementCase.Status,
+                procurementCase.SystemName,
+                GetNextResponsibleRole(procurementCase.Status, openTasks),
+                openTasks.Length));
+        }
+
+        return summaries;
+    }
+
     public async Task<CaseDetailDto?> GetByIdAsync(Guid caseId, CancellationToken cancellationToken)
     {
         var procurementCase = await caseStore.GetByIdAsync(caseId, cancellationToken);
@@ -27,7 +53,7 @@ public sealed class CaseQueryService(IProcurementCaseStore caseStore)
 
         var tasks = await caseStore.GetTasksForCaseAsync(caseId, cancellationToken);
         var openTasks = tasks
-            .Where(task => task.Status != GovernanceTaskStatus.Completed)
+            .Where(task => task.Status == GovernanceTaskStatus.Open)
             .OrderBy(task => task.DueDateUtc)
             .ThenBy(task => task.Role)
             .ToArray();
@@ -65,8 +91,21 @@ public sealed class CaseQueryService(IProcurementCaseStore caseStore)
     private static string? GetNextResponsibleRole(
         CaseStatus status,
         IReadOnlyList<GovernanceTask> openTasks)
-        => openTasks.FirstOrDefault()?.Role.ToString() ??
-           (status is CaseStatus.Submitted or CaseStatus.Screening ? GovernanceRole.Architect.ToString() : null);
+    {
+        if (status == CaseStatus.WaitingForInformation)
+        {
+            return "Applicant";
+        }
+
+        if (openTasks.Count > 0)
+        {
+            return openTasks[0].Role.ToString();
+        }
+
+        return status is CaseStatus.Submitted or CaseStatus.Screening
+            ? GovernanceRole.Architect.ToString()
+            : null;
+    }
 
     private static GovernanceTaskDto ToDto(GovernanceTask task)
         => new(

@@ -2,6 +2,7 @@
 @inject CaseQueryService CaseQueryService
 @inject ScreeningWorkflowService ScreeningWorkflowService
 @inject ScreeningTaskSummaryService ScreeningTaskSummaryService
+@inject NavigationManager Navigation
 
 <PageTitle>Architect screening</PageTitle>
 
@@ -73,6 +74,7 @@
                 <div class="form-actions">
                     <button class="secondary-button" type="submit" disabled="@_isSaving">@(_isSaving ? "Saving answers…" : "Save answers")</button>
                     <button class="primary-button" type="button" @onclick="CompleteAsync" disabled="@(_isSaving || _isCompleting)">@(_isCompleting ? "Completing screening…" : "Complete screening")</button>
+                    <button class="secondary-button" type="button" @onclick="RequestInformationAsync" disabled="@(_isSaving || _isCompleting)">Request missing information</button>
                     <p>Completion creates the matching governance tasks exactly once.</p>
                 </div>
             </EditForm>
@@ -211,6 +213,33 @@
         catch
         {
             _formError = "The screening could not be completed. Please try again.";
+        }
+        finally
+        {
+            _isCompleting = false;
+        }
+    }
+
+    private async Task RequestInformationAsync()
+    {
+        _isCompleting = true;
+        _formError = null;
+        _successMessage = null;
+
+        try
+        {
+            var result = await ScreeningWorkflowService.RequestInformationAsync(CaseId, CancellationToken.None);
+            if (!result.IsSuccess)
+            {
+                SetFormError(result.Errors);
+                return;
+            }
+
+            Navigation.NavigateTo($"/cases/{CaseId}");
+        }
+        catch
+        {
+            _formError = "The information request could not be saved. Please try again.";
         }
         finally
         {

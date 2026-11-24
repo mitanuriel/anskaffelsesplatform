@@ -1,5 +1,6 @@
 @page "/cases/{CaseId:guid}"
 @inject CaseQueryService CaseQueryService
+@inject CaseWorkflowService CaseWorkflowService
 @inject DocumentReferenceService DocumentReferenceService
 @inject ScreeningWorkflowService ScreeningWorkflowService
 
@@ -40,7 +41,26 @@
             }
             <a class="secondary-link" href="@($"/cases/{CaseId}/screening")">Open Architect screening</a>
             <a class="secondary-link secondary-link-inline" href="/tasks">Open specialist task queue</a>
+            @if (_case.Status == CaseStatus.WaitingForInformation)
+            {
+                <button class="primary-button" type="button" disabled="@_isUpdatingWorkflow" @onclick="MarkInformationSuppliedAsync">
+                    @(_isUpdatingWorkflow ? "Updating case…" : "Mark requested information supplied")
+                </button>
+                <p class="section-intro">Demo Applicant action: this resumes the documented workflow after the requested information has been supplied.</p>
+            }
+            else if (_case.Status == CaseStatus.ReadyToClose)
+            {
+                <button class="primary-button" type="button" disabled="@_isUpdatingWorkflow" @onclick="CloseCaseAsync">
+                    @(_isUpdatingWorkflow ? "Closing case…" : "Close case")
+                </button>
+                <p class="section-intro">Demo Administrator action: closing is available only when no required governance task remains open.</p>
+            }
         </section>
+
+        @if (_workflowError is not null)
+        {
+            <div class="alert alert-error" role="alert">@_workflowError</div>
+        }
 
         <section class="detail-grid" aria-label="Case details">
             <div class="detail-card">
@@ -225,10 +245,17 @@
     private DocumentReferenceFormModel _documentForm = new();
     private IReadOnlyDictionary<string, string[]> _documentErrors = new Dictionary<string, string[]>();
     private string? _documentSubmissionError;
+    private string? _workflowError;
     private bool _isLoading = true;
     private bool _isSavingDocument;
+    private bool _isUpdatingWorkflow;
 
     protected override async Task OnParametersSetAsync()
+    {
+        await LoadCaseAsync();
+    }
+
+    private async Task LoadCaseAsync()
     {
         _isLoading = true;
         _case = await CaseQueryService.GetByIdAsync(CaseId, CancellationToken.None);
@@ -237,6 +264,7 @@
         _documentForm = new DocumentReferenceFormModel();
         _documentErrors = new Dictionary<string, string[]>();
         _documentSubmissionError = null;
+        _workflowError = null;
 
         if (_case is not null)
         {
@@ -246,6 +274,58 @@
         }
 
         _isLoading = false;
+    }
+
+    private async Task MarkInformationSuppliedAsync()
+    {
+        _isUpdatingWorkflow = true;
+        _workflowError = null;
+
+        try
+        {
+            var result = await CaseWorkflowService.MarkInformationSuppliedAsync(CaseId, CancellationToken.None);
+            if (!result.IsSuccess)
+            {
+                _workflowError = string.Join(" ", result.Errors.Values.SelectMany(messages => messages));
+                return;
+            }
+
+            await LoadCaseAsync();
+        }
+        catch
+        {
+            _workflowError = "The case workflow could not be updated. Please try again.";
+        }
+        finally
+        {
+            _isUpdatingWorkflow = false;
+        }
+    }
+
+    private async Task CloseCaseAsync()
+    {
+        _isUpdatingWorkflow = true;
+        _workflowError = null;
+
+        try
+        {
+            var result = await CaseWorkflowService.CloseAsync(CaseId, CancellationToken.None);
+            if (!result.IsSuccess)
+            {
+                _workflowError = string.Join(" ", result.Errors.Values.SelectMany(messages => messages));
+                return;
+            }
+
+            await LoadCaseAsync();
+        }
+        catch
+        {
+            _workflowError = "The case could not be closed. Please try again.";
+        }
+        finally
+        {
+            _isUpdatingWorkflow = false;
+        }
     }
 
     private async Task AddDocumentReferenceAsync(EditContext _)
