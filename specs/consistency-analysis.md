@@ -8,9 +8,9 @@
 
 The core MVP is coherent and substantially implemented: an applicant submits a case; an architect completes a seeded screening; deterministic routing creates role-owned tasks; a specialist completes the required checklist; and the case view displays progress. The source, tests, migrations, Dockerfile, and CI workflow support that vertical slice.
 
-The repository is not fully consistent. The active P1 gaps are confirmed comments and administrator/departmental-super-user capabilities; neither is implemented or explicitly deferred. The shared application-shell prototype notice is also still missing. The former API and lifecycle inconsistencies have been resolved and are recorded below.
+The repository is not fully consistent. The active P1 gaps are confirmed comments, administrator/departmental-super-user capabilities, and a currently enforced SonarCloud coverage threshold that has no matching approved policy. The shared application-shell prototype notice is also still missing. The former API and lifecycle inconsistencies have been resolved and are recorded below.
 
-The static-analysis feature is implemented in CI and documentation, but its external SonarQube results cannot be independently re-run by this review. The dynamic-analysis feature is intentionally specification-only; its implementation tasks remain open.
+The static-analysis feature is implemented in CI and documentation. PR #20's two GitHub Actions build/test/container jobs passed, but its SonarCloud check failed at **63.0% new-code coverage** against an enforced **80%** condition. The follow-up tests are locally verified, but their remote analysis is pending; the feature must remain unmerged until that check passes. The dynamic-analysis feature is intentionally specification-only; its implementation tasks remain open.
 
 ## Evidence and interpretation
 
@@ -60,10 +60,11 @@ Priority: **P1** requires a requirement/behaviour decision before the MVP can be
 | C-06 | P2 | The application-shell boundary requirement is not met globally. | MVP NFR requires prototype/demo limitations “in the application shell.” `MainLayout.razor` contains only `@Body`; notices are page-specific and `CaseOverview.razor` has none. | Add a shared, accessible prototype-boundary notice to the layout, or narrow the NFR to named pages and test it. |
 | C-08 | P2 | The confirmed configurable municipal dialogue tree is narrowed to seeded data without a clear customer-accepted MVP variance. | Decision-log R-03 says configurable dialogue tree; D-03, MVP plan decision 3, and code use EF seed configuration without an admin workflow. The real dialogue tree is intentionally unavailable. | Treat the seeded configuration as a documented demo variance; obtain acceptance of the MVP boundary and state who/version-controls the real configuration later. |
 | C-09 | P2 | SQL Server remains the stated target while the implementation is SQLite-specific. | Project decision evidence names SQL Server as target with SQLite in development; Infrastructure registers `UseSqlite`, only Sqlite is referenced, and no target-database migration/compatibility plan is active. | Explicitly state “SQLite-only course prototype” or add a planned SQL Server compatibility increment. Do not imply target-database coverage. |
+| C-11 | P1 | The delivered SonarCloud gate enforces an 80% new-code threshold while the approved static-analysis documents say no repository quality threshold is owner-approved and SA-T07 remains open. | PR #20's `SonarCloud Code Analysis` failed at 63.0% new-code coverage, whereas `specs/002-static-analysis/tasks.md` marks threshold policy SA-T07 unchecked and the prior analysis describes no enforced threshold. | The project owner must either approve and document the 80% threshold (including scope/exceptions/merge effect) or change the external gate through the separate approved configuration process. Do not bypass the failed check. |
 
 ## Requirement and implementation coverage — procurement MVP
 
-The matrix covers the behavioural requirements in `specs/001-procurement-mvp/spec.md`. The complete suite was re-executed successfully after these changes: **11 domain tests and 16 integration tests passed**.
+The matrix covers the behavioural requirements in `specs/001-procurement-mvp/spec.md`. The complete suite was re-executed successfully after these changes: **11 domain tests and 20 integration tests passed**.
 
 | Requirement | Implementation coverage | Source evidence | Test/evidence mapping | Status |
 |---|---|---|---|---|
@@ -80,8 +81,8 @@ The matrix covers the behavioural requirements in `specs/001-procurement-mvp/spe
 | FR-11 — history events | Events are written on submission, screening start/completion, and all implemented state changes. | `ProcurementCase.cs`, workflow services, DbContext | Submission/screening/task integration tests assert selected events. No focused test covers every required event/transition. | **Partial** |
 | FR-12 — document-reference metadata only | Case-detail UI and `DocumentReferenceService` validate and persist display name, type, and external reference; no file content is uploaded. | `CaseDetail.razor`, `DocumentReferenceService.cs`, `DocumentReference.cs`, EF mapping | `DocumentReferenceServiceTests` covers persist/retrieve and validation | **Covered** |
 | FR-013 / AC-05 — return to overview | Case detail and task queue link back to `/cases`; overview links to case detail. | `CaseDetail.razor`, `CaseOverview.razor`, `SpecialistQueue.razor` | Three `CaseNavigationPageTests` | **Covered** |
-| FR-014 / AC-06 — information request lifecycle | Architect and Specialist request routes enter Waiting for information; the Applicant action resumes Screening or Governance review and reopens the requesting specialist task. | `ScreeningWorkflowService`, `TaskWorkflowService`, `CaseWorkflowService`, API endpoints, Architect/Specialist/Case-detail pages | `CaseLifecycleEndpointTests` plus `ProcurementCaseTests` and `GovernanceTaskTests` | **Covered** as a demo workflow |
-| FR-015 / AC-07 — closure | Case-workflow service closes only ReadyToClose cases and records `CaseClosed`; the case detail exposes the demo Administrator action. | `CaseWorkflowService`, `CaseEndpoints`, `CaseDetail.razor`, `ProcurementCase` | Positive and premature-close `CaseLifecycleEndpointTests` | **Covered** as a demo workflow |
+| FR-014 / AC-06 — information request lifecycle | Architect and Specialist request routes enter Waiting for information; the Applicant action resumes Screening or Governance review and reopens the requesting specialist task. | `ScreeningWorkflowService`, `TaskWorkflowService`, `CaseWorkflowService`, API endpoints, Architect/Specialist/Case-detail pages | `CaseLifecycleEndpointTests`, `CaseLifecyclePageWorkflowTests`, `ProcurementCaseTests`, and `GovernanceTaskTests` | **Covered** as a demo workflow |
+| FR-015 / AC-07 — closure | Case-workflow service closes only ReadyToClose cases and records `CaseClosed`; the case detail exposes the demo Administrator action. | `CaseWorkflowService`, `CaseEndpoints`, `CaseDetail.razor`, `ProcurementCase` | Positive and premature-close `CaseLifecycleEndpointTests`; `CaseLifecyclePageWorkflowTests` exercises the page handlers. | **Covered** as a demo workflow |
 
 ### MVP non-functional coverage
 
@@ -93,7 +94,7 @@ The matrix covers the behavioural requirements in `specs/001-procurement-mvp/spe
 | Application-shell prototype notice | Notices are not rendered in `MainLayout`/`App`; see C-06. | **Partial** |
 | Accessibility labels/text status equivalent | The reviewed forms have labels and text status. No repository-wide accessibility audit or automated test exists. | **Partial** |
 | Docker reproducibility/persisted development SQLite | Docker build runs tests before publish; development startup runs tests and Compose uses a named volume. Docker runtime verification was not rerun for this application/workflow change. | **Covered in configuration; Docker not rerun** |
-| CI on push/PR with build/test/image | CI configuration restores, builds Release, tests with coverage, uploads scanner results, then builds final image. Current remote execution is not verifiable locally. | **Covered in configuration; external evidence historical** |
+| CI on push/PR with build/test/image | CI configuration restores, builds Release, tests with coverage, uploads scanner results, then builds final image. PR #20's push and pull-request jobs passed; its separate SonarCloud check failed at the enforced coverage condition. | **CI workflow passed; quality gate blocked — C-11** |
 
 ## Confirmed business needs outside or only partly inside the MVP
 
@@ -115,12 +116,12 @@ The matrix covers the behavioural requirements in `specs/001-procurement-mvp/spe
 
 | Requirement group | Observed implementation/evidence | Status |
 |---|---|---|
-| SA-01 to SA-03 — coverage and scanner ordering/configuration | `coverlet.runsettings` creates OpenCover reports; CI installs SonarScanner, begins analysis before Release build, runs full tests with coverage, and uploads after tests. | **Covered in configuration** |
+| SA-01 to SA-03 — coverage and scanner ordering/configuration | `coverlet.runsettings` creates OpenCover reports; CI installs SonarScanner, begins analysis before Release build, runs full tests with coverage, and uploads after tests. PR #20 supplied a current external measurement. | **Covered in configuration; current gate failure** |
 | SA-04 and SA-07 — secret and visible failure handling | CI supplies `SONAR_TOKEN` through a GitHub secret environment variable; normal workflow step failure stops the job. No token value is in the reviewed repository. | **Covered in configuration** |
-| SA-05, SA-06, SA-08, SA-10 to SA-13 — external result, baseline, and triage | Baseline/triage records and checked tasks exist; their SonarQube/PR assertions are historical external evidence that this review cannot independently reproduce. | **Covered by recorded evidence; externally unverified now** |
-| SA-09 — cross-document consistency | Static-analysis documents, CI, README, and logbook consistently describe Sonar/coverage as enabled and no owner-approved repository threshold. | **Covered for the static-analysis feature** |
+| SA-05, SA-06, SA-08, SA-10 to SA-13 — external result, baseline, and triage | Baseline/triage records and checked tasks exist. PR #20 adds current external evidence: GitHub Actions passed while SonarCloud reported 63.0% new-code coverage and failed the quality gate. | **Current failure requires follow-up** |
+| SA-09 — cross-document consistency | Static-analysis documents say no owner-approved threshold is enforced, but the observed SonarCloud gate enforces 80% new-code coverage. | **Contradiction — C-11** |
 | SA-14 — cover a changed application path rather than lower a threshold | `NonRelationalStartupTests` exercises the non-relational `EnsureCreatedAsync` startup path. | **Covered in source and full-suite run** |
-| SA-T07 — repository-specific quality threshold | Task remains unchecked, and documentation correctly says no project policy is enforced. | **Intentionally open** |
+| SA-T07 — repository-specific quality threshold | Task remains unchecked, but the observed SonarCloud gate enforces 80% new-code coverage. | **Open task contradicted by delivered gate — C-11** |
 
 ### Dynamic analysis (`specs/003-dynamic-analysis`)
 
@@ -143,9 +144,9 @@ No contradiction was found between the dynamic-analysis specification and the im
 
 ## Recommended resolution order
 
-1. Record a stakeholder-approved MVP variance for comments, admin/super-user management, seeded configuration, and SQL Server portability—or implement the minimum required capability.
-2. Move the prototype-boundary notice into `MainLayout` and add a rendered route test.
-3. Add this document's requirement/test mapping to the ongoing SDD evidence process and update it after every change.
+1. Resolve C-11 through an owner decision: document/approve the 80% gate with its scope and exceptions, or change the external gate through the approved configuration process. Keep the PR unmerged until the quality gate passes.
+2. Record a stakeholder-approved MVP variance for comments, admin/super-user management, seeded configuration, and SQL Server portability—or implement the minimum required capability.
+3. Move the prototype-boundary notice into `MainLayout` and add a rendered route test.
 4. Define AFA meaning/trigger before adding any rule or checklist that represents it.
 
 ## Verification record for this review
@@ -154,6 +155,8 @@ No contradiction was found between the dynamic-analysis specification and the im
 |---|---|
 | Specification/decision/code/test/CI review | **PASS** — performed against the actual VejleProcurement repository. |
 | Project reports | **NOT USED** — excluded from scope. |
-| Current `dotnet build VejleProcurement.sln --no-restore -m:1 --disable-build-servers -p:UseSharedCompilation=false -v:minimal` | **PASS** — 0 warnings, 0 errors. |
-| Current `dotnet test VejleProcurement.sln --no-build --no-restore -m:1 --disable-build-servers -v:minimal` | **PASS** — 11 domain tests and 16 integration tests. |
-| Docker/CI/Sonar/DAST runtime verification | **NOT RUN** — Docker/remote CI were not rerun; no DAST exists by design. |
+| Current `dotnet build VejleProcurement.sln --no-restore --configuration Release -m:1 --disable-build-servers -p:UseSharedCompilation=false -v:minimal` | **PASS** — 0 warnings, 0 errors. |
+| Current `dotnet test VejleProcurement.sln --no-build --no-restore --configuration Release -m:1 --disable-build-servers -v:minimal --collect:"XPlat Code Coverage" --settings tests/coverlet.runsettings --results-directory TestResults` | **PASS** — 11 domain tests and 20 integration tests; OpenCover reports generated. |
+| PR #20 remote build/test/container jobs | **PASS** — both push and pull-request `Continuous integration` jobs completed successfully. |
+| PR #20 SonarCloud Code Analysis | **FAIL** — 63.0% new-code coverage against an enforced 80% condition; follow-up remote analysis pending. |
+| Docker/DAST runtime verification | **NOT RUN locally** — CI image build passed on PR #20; no DAST exists by design. |

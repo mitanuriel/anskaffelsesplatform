@@ -601,7 +601,7 @@ PR #11 has since been merged into `develop`. The owner has explicitly delegated 
 
 - Added `CaseWorkflowService` with a focused EF store; extended existing screening/task services, state transitions, endpoints, and Blazor pages without changing the seeded routing rules.
 - A waiting specialist task is intentionally absent from an open role queue and returns to Open only after the Applicant supplies information. Other governance tasks are unchanged; this is the minimum prototype interpretation recorded in D-11, not municipal policy.
-- Renewed `specs/consistency-analysis.md`: C-01, C-02, C-03, and the former unused-task-status C-10 are now recorded as resolved. Comments, administrator/super-user scope, global prototype notice, traceability, seeded configuration acceptance, SQL Server portability, and AFA remain open.
+- Renewed `specs/consistency-analysis.md`: C-01, C-02, C-03, and the former unused-task-status C-10 are now recorded as resolved. Comments, administrator/super-user scope, global prototype notice, seeded configuration acceptance, SQL Server portability, and AFA remain open.
 
 **Verification**
 
@@ -609,6 +609,21 @@ PR #11 has since been merged into `develop`. The owner has explicitly delegated 
 - `dotnet build VejleProcurement.sln --no-restore -m:1 --disable-build-servers -p:UseSharedCompilation=false -v:minimal`: **PASS — 0 warnings, 0 errors**.
 - `dotnet test VejleProcurement.sln --no-build --no-restore -m:1 --disable-build-servers -v:minimal`: **PASS — 11 domain tests and 15 integration tests**.
 - **NOT RUN:** Docker runtime smoke tests, remote CI/SonarQube Cloud analysis, and DAST. No CI/container/DAST configuration changed in this increment.
+
+### 2026-11-24 - PR #20 quality-gate follow-up
+
+**Remote evidence and scope correction**
+
+- PR [#20](https://github.com/mitanuriel/anskaffelsesplatform/pull/20) is a `feature/case-lifecycle-remediation` to `develop` pull request. Its push and pull-request Continuous integration jobs both passed their Release build, full test, and container-image stages.
+- SonarCloud Code Analysis failed the PR at **63.0% new-code coverage** against an enforced **80%** condition. The PR was not merged. This contradicts the static-analysis documents' claim that no owner-approved repository quality threshold is enforced while SA-T07 remains open; the renewed consistency analysis records this as C-11.
+- No CI workflow, SonarCloud setting, secret, dependency, or quality-gate policy was changed locally. The remediation is limited to tests and equivalent maintainability clean-up.
+
+**Local remediation and verification**
+
+- Replaced avoidable `Enumerable.Last()` calls on indexable history collections and simplified the next-responsible-role branch without changing workflow behaviour.
+- Added `CaseLifecyclePageWorkflowTests`, which invoke the real scoped services through the Architect, Applicant case-detail, and Specialist page handlers for both success and validation-rejection paths. These are component-handler integration tests, not browser end-to-end tests.
+- `dotnet test VejleProcurement.sln --no-build --no-restore --configuration Release -m:1 --disable-build-servers -v:minimal --collect:"XPlat Code Coverage" --settings tests/coverlet.runsettings --results-directory TestResults`: **PASS — 11 domain tests and 20 integration tests**; OpenCover reports were generated.
+- **Next safe action:** review the staged follow-up diff, run the full Release build/test checks, push the follow-up feature commit, and wait for both GitHub Actions and SonarCloud before considering the PR merge.
 
 ## Log rules for future entries
 

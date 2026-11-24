@@ -16,8 +16,8 @@ public class ProcurementCaseTests
         procurementCase.CompleteScreening(hasOpenGovernanceTasks: true, createdAt.AddMinutes(3));
 
         Assert.Equal(CaseStatus.GovernanceReview, procurementCase.Status);
-        Assert.Equal("ScreeningCompleted", procurementCase.History.Last().EventType);
-        Assert.Equal(CaseStatus.GovernanceReview, procurementCase.History.Last().NewStatus);
+        Assert.Equal("ScreeningCompleted", procurementCase.History[^1].EventType);
+        Assert.Equal(CaseStatus.GovernanceReview, procurementCase.History[^1].NewStatus);
     }
 
     [Fact]
@@ -31,8 +31,8 @@ public class ProcurementCaseTests
         procurementCase.CompleteScreening(hasOpenGovernanceTasks: false, createdAt.AddMinutes(3));
 
         Assert.Equal(CaseStatus.ReadyToClose, procurementCase.Status);
-        Assert.Equal("ScreeningCompleted", procurementCase.History.Last().EventType);
-        Assert.Equal(CaseStatus.ReadyToClose, procurementCase.History.Last().NewStatus);
+        Assert.Equal("ScreeningCompleted", procurementCase.History[^1].EventType);
+        Assert.Equal(CaseStatus.ReadyToClose, procurementCase.History[^1].NewStatus);
     }
 
     [Fact]
@@ -55,6 +55,6 @@ public class ProcurementCaseTests
         procurementCase.ResumeScreening(createdAt.AddMinutes(4));
 
         Assert.Equal(CaseStatus.Screening, procurementCase.Status);
-        Assert.Equal("InformationReceived", procurementCase.History.Last().EventType);
+        Assert.Equal("InformationReceived", procurementCase.History[^1].EventType);
     }
 }

@@ -45,7 +45,7 @@ public sealed class CaseWorkflowService(ICaseWorkflowStore store, IClock clock)
             procurementCase.ResumeGovernanceReview(now);
         }
 
-        await store.AddCaseHistoryEventAsync(procurementCase.History.Last(), cancellationToken);
+        await store.AddCaseHistoryEventAsync(procurementCase.History[^1], cancellationToken);
         await store.SaveChangesAsync(cancellationToken);
         return CaseWorkflowResult.Success(procurementCase.Status);
     }
@@ -64,7 +64,7 @@ public sealed class CaseWorkflowService(ICaseWorkflowStore store, IClock clock)
         }
 
         procurementCase.Close(clock.UtcNow);
-        await store.AddCaseHistoryEventAsync(procurementCase.History.Last(), cancellationToken);
+        await store.AddCaseHistoryEventAsync(procurementCase.History[^1], cancellationToken);
         await store.SaveChangesAsync(cancellationToken);
         return CaseWorkflowResult.Success(procurementCase.Status);
     }

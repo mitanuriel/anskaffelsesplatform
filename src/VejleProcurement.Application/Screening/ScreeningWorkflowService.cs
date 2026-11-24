@@ -31,7 +31,7 @@ public sealed class ScreeningWorkflowService(
 
         var now = clock.UtcNow;
         procurementCase.StartScreening(now);
-        await store.AddCaseHistoryEventAsync(procurementCase.History.Last(), cancellationToken);
+        await store.AddCaseHistoryEventAsync(procurementCase.History[^1], cancellationToken);
         session = new ScreeningSession(Guid.NewGuid(), caseId, now);
         await store.AddSessionAsync(session, cancellationToken);
         await store.SaveChangesAsync(cancellationToken);
@@ -143,7 +143,7 @@ public sealed class ScreeningWorkflowService(
             procurementCase.CompleteScreening(
                 hasOpenGovernanceTasks: existingTasks.Any(task => task.Status != GovernanceTaskStatus.Completed) || plannedTasks.Count > 0,
                 now);
-            await store.AddCaseHistoryEventAsync(procurementCase.History.Last(), cancellationToken);
+            await store.AddCaseHistoryEventAsync(procurementCase.History[^1], cancellationToken);
         }
 
         await store.SaveChangesAsync(cancellationToken);
@@ -170,7 +170,7 @@ public sealed class ScreeningWorkflowService(
         }
 
         procurementCase.MarkWaitingForInformation(nameof(GovernanceRole.Architect), clock.UtcNow);
-        await store.AddCaseHistoryEventAsync(procurementCase.History.Last(), cancellationToken);
+        await store.AddCaseHistoryEventAsync(procurementCase.History[^1], cancellationToken);
         await store.SaveChangesAsync(cancellationToken);
 
         return ScreeningWorkflowResult.Success(await ToDtoAsync(session, cancellationToken));

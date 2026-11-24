@@ -71,7 +71,7 @@ public sealed class TaskWorkflowService(ITaskWorkflowStore store, IClock clock)
             return TaskWorkflowResult.ValidationFailed("status", exception.Message);
         }
 
-        await store.AddCaseHistoryEventAsync(procurementCase.History.Last(), cancellationToken);
+        await store.AddCaseHistoryEventAsync(procurementCase.History[^1], cancellationToken);
         await store.SaveChangesAsync(cancellationToken);
         return TaskWorkflowResult.Success(ToDto(task));
     }
@@ -104,7 +104,7 @@ public sealed class TaskWorkflowService(ITaskWorkflowStore store, IClock clock)
             caseTasks.All(caseTask => caseTask.Status == GovernanceTaskStatus.Completed))
         {
             procurementCase.MarkReadyToClose(clock.UtcNow);
-            await store.AddCaseHistoryEventAsync(procurementCase.History.Last(), cancellationToken);
+            await store.AddCaseHistoryEventAsync(procurementCase.History[^1], cancellationToken);
         }
 
         await store.SaveChangesAsync(cancellationToken);

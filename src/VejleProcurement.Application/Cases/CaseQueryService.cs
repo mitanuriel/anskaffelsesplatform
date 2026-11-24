@@ -91,10 +91,21 @@ public sealed class CaseQueryService(IProcurementCaseStore caseStore)
     private static string? GetNextResponsibleRole(
         CaseStatus status,
         IReadOnlyList<GovernanceTask> openTasks)
-        => status == CaseStatus.WaitingForInformation
-            ? "Applicant"
-            : openTasks.FirstOrDefault()?.Role.ToString() ??
-           (status is CaseStatus.Submitted or CaseStatus.Screening ? GovernanceRole.Architect.ToString() : null);
+    {
+        if (status == CaseStatus.WaitingForInformation)
+        {
+            return "Applicant";
+        }
+
+        if (openTasks.Count > 0)
+        {
+            return openTasks[0].Role.ToString();
+        }
+
+        return status is CaseStatus.Submitted or CaseStatus.Screening
+            ? GovernanceRole.Architect.ToString()
+            : null;
+    }
 
     private static GovernanceTaskDto ToDto(GovernanceTask task)
         => new(
