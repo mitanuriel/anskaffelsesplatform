@@ -14,6 +14,8 @@ This is **not** a production municipal case-management system. It uses synthetic
 
 The demo will use a small, visible set of seeded screening questions and routing rules. They are prototype assumptions because the real dialog tree, Guide to IT-indkøb, final status model, and final routing rules were not supplied.
 
+The demo also makes the provisional information-request and closure paths visible: an Architect or Specialist can request missing information, the Applicant can mark it supplied, and the demo Administrator can close a Ready to close case. These are prototype workflow assumptions, not role-authorized municipal operations.
+
 ## Chosen architecture
 
 To make a credible working product in 10-14 hours, use a single ASP.NET Core host with:

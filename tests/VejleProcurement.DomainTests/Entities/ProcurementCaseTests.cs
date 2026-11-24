@@ -42,4 +42,19 @@ public class ProcurementCaseTests
 
         Assert.Throws<InvalidOperationException>(() => procurementCase.Close(DateTimeOffset.UtcNow));
     }
+
+    [Fact]
+    public void Information_requested_during_screening_returns_to_screening_when_supplied()
+    {
+        var createdAt = DateTimeOffset.Parse("2026-10-26T09:00:00Z");
+        var procurementCase = new ProcurementCase(Guid.NewGuid(), "VK-2026-0001", "EK", "Demo system", "Improve case processing", createdAt);
+        procurementCase.Submit(createdAt.AddMinutes(1));
+        procurementCase.StartScreening(createdAt.AddMinutes(2));
+
+        procurementCase.MarkWaitingForInformation("Architect", createdAt.AddMinutes(3));
+        procurementCase.ResumeScreening(createdAt.AddMinutes(4));
+
+        Assert.Equal(CaseStatus.Screening, procurementCase.Status);
+        Assert.Equal("InformationReceived", procurementCase.History.Last().EventType);
+    }
 }

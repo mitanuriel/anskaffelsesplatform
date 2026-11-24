@@ -588,6 +588,28 @@ PR #11 has since been merged into `develop`. The owner has explicitly delegated 
 
 - DA-T02: obtain explicit owner approval for the reviewed scanner/action, separate workflow, minimal permissions, artifact policy, and anonymous passive-scan scope before any implementation work begins.
 
+### 2026-11-24 - C-01 to C-03 consistency remediation
+
+**Specification-first scope**
+
+- Resolved C-01 by adding the documented `GET /api/v1/cases` endpoint and a contract-facing integration test.
+- Resolved C-02 by implementing the existing provisional state-model paths: Architect requests return to Screening when an Applicant supplies information; Specialist requests pause the requesting task and return to Governance review when information is supplied.
+- Resolved C-03 by exposing the existing `Ready to close -> Closed` transition as a labelled demo Administrator action.
+- Added FR-014/FR-015, AC-06/AC-07, T-021/T-022, API documentation, and decision D-11 before or alongside the executable work. The workflow remains a demo assumption; no municipal role policy, real authentication, authorization, new dependency, or schema migration was introduced.
+
+**Implementation and review**
+
+- Added `CaseWorkflowService` with a focused EF store; extended existing screening/task services, state transitions, endpoints, and Blazor pages without changing the seeded routing rules.
+- A waiting specialist task is intentionally absent from an open role queue and returns to Open only after the Applicant supplies information. Other governance tasks are unchanged; this is the minimum prototype interpretation recorded in D-11, not municipal policy.
+- Renewed `specs/consistency-analysis.md`: C-01, C-02, C-03, and the former unused-task-status C-10 are now recorded as resolved. Comments, administrator/super-user scope, global prototype notice, traceability, seeded configuration acceptance, SQL Server portability, and AFA remain open.
+
+**Verification**
+
+- The initial non-interactive build/test attempts did not provide a terminal result, so their processes were stopped. A serial interactive restart then completed successfully.
+- `dotnet build VejleProcurement.sln --no-restore -m:1 --disable-build-servers -p:UseSharedCompilation=false -v:minimal`: **PASS — 0 warnings, 0 errors**.
+- `dotnet test VejleProcurement.sln --no-build --no-restore -m:1 --disable-build-servers -v:minimal`: **PASS — 11 domain tests and 15 integration tests**.
+- **NOT RUN:** Docker runtime smoke tests, remote CI/SonarQube Cloud analysis, and DAST. No CI/container/DAST configuration changed in this increment.
+
 ## Log rules for future entries
 
 For every meaningful work batch, record:

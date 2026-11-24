@@ -30,6 +30,12 @@ public static class TaskEndpoints
             CancellationToken cancellationToken) =>
             ToResult(await taskWorkflowService.CompleteAsync(taskId, cancellationToken)));
 
+        group.MapPost("/{taskId:guid}/request-information", async (
+            Guid taskId,
+            TaskWorkflowService taskWorkflowService,
+            CancellationToken cancellationToken) =>
+            ToResult(await taskWorkflowService.RequestInformationAsync(taskId, cancellationToken)));
+
         return endpoints;
     }
 
