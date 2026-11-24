@@ -643,6 +643,19 @@ PR #11 has since been merged into `develop`. The owner has explicitly delegated 
 
 - **NOT RUN:** build and xUnit tests. This increment changes documentation and specification location only; it does not alter executable code, migrations, dependencies, CI, or container configuration.
 
+### 2026-11-24 - 004 MVP shell alignment
+
+**Scope and implementation**
+
+- Created the concise active increment in `specs/004-mvp-alignment/`, using the archived MVP as its behavioural baseline rather than repeating it.
+- Resolved C-06 by moving the prototype boundary into `MainLayout` and removing redundant page-level notices. The shared notice states that data is synthetic, demo personas are not authentication, and seeded rules are not municipal policy.
+
+**Verification**
+
+- `dotnet test tests/VejleProcurement.IntegrationTests/VejleProcurement.IntegrationTests.csproj --configuration Release --no-restore --filter 'FullyQualifiedName~CaseNavigationPageTests' -m:1 --disable-build-servers -v:minimal`: **PASS — 7 integration tests**.
+- `dotnet build VejleProcurement.sln --no-restore --configuration Release -m:1 --disable-build-servers -p:UseSharedCompilation=false -v:minimal`: **PASS — 0 warnings, 0 errors**.
+- `dotnet test VejleProcurement.sln --no-build --no-restore --configuration Release -m:1 --disable-build-servers -v:minimal --collect:"XPlat Code Coverage" --settings tests/coverlet.runsettings --results-directory TestResults`: **PASS — 11 domain tests and 24 integration tests**; OpenCover reports generated.
+
 ## Log rules for future entries
 
 For every meaningful work batch, record:
