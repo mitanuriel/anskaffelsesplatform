@@ -40,7 +40,7 @@ The build order is intentionally visible:
 
 The MVP shell-alignment increment is `specs/004-mvp-alignment/`; it adds the shared prototype boundary without restating the archived MVP.
 
-The continuous specification-consistency increment is `specs/005-continuous-spec-consistency/`. Its CI gate validates declared structural relationships; human review remains responsible for semantic or policy disagreements.
+The continuous specification-consistency increment is `specs/005-continuous-spec-consistency/`. Its CI gate validates declared structural relationships and supplies standard-library checker coverage to the existing analysis; human review remains responsible for semantic or policy disagreements.
 
 ## Run locally
 

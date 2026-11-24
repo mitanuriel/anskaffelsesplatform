@@ -24,8 +24,31 @@ jobs:
 
       - name: Check specification consistency
         run: |
-          python3 tools/verify_spec_consistency.py
-          python3 -m unittest tools/tests/test_verify_spec_consistency.py
+          coverage_directory="TestResults/spec-consistency-coverage"
+          mkdir -p "$coverage_directory"
+          python3 -m trace --count --missing --file "$coverage_directory/counts" --coverdir "$coverage_directory" --module unittest tools/tests/test_verify_spec_consistency.py
+          python3 -m trace --count --missing --file "$coverage_directory/counts" --coverdir "$coverage_directory" --module tools.verify_spec_consistency
+          COVERAGE_DIRECTORY="$coverage_directory" python3 - <<'PY'
+          import os
+          import re
+          from pathlib import Path
+          from xml.etree.ElementTree import Element, ElementTree, SubElement
+
+          coverage_directory = Path(os.environ["COVERAGE_DIRECTORY"])
+          trace_report = coverage_directory / "tools.verify_spec_consistency.cover"
+          source_file = Element("file", {"path": "tools/verify_spec_consistency.py"})
+          for line_number, line in enumerate(trace_report.read_text(encoding="utf-8").splitlines(), 1):
+              if re.match(r"^\s*\d+:", line):
+                  SubElement(source_file, "lineToCover", {"lineNumber": str(line_number), "covered": "true"})
+              elif line.startswith(">>>>>>"):
+                  SubElement(source_file, "lineToCover", {"lineNumber": str(line_number), "covered": "false"})
+
+          report = Element("coverage", {"version": "1"})
+          report.append(source_file)
+          ElementTree(report).write(
+              coverage_directory / "generic-coverage.xml", encoding="utf-8", xml_declaration=True
+          )
+          PY
 
       - name: Set up .NET
         uses: actions/setup-dotnet@v4
@@ -46,6 +69,7 @@ jobs:
           /k:"mitanuriel_anskaffelsesplatform" /o:"mitanuriel"
           /d:sonar.token="$SONAR_TOKEN"
           /d:sonar.cs.opencover.reportsPaths="${{ github.workspace }}/TestResults/**/coverage.opencover.xml"
+          /d:sonar.coverageReportPaths="${{ github.workspace }}/TestResults/spec-consistency-coverage/generic-coverage.xml"
 
       - name: Build
         run: dotnet build VejleProcurement.sln --no-restore --configuration Release --verbosity minimal

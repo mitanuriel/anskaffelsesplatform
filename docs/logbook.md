@@ -668,11 +668,14 @@ PR #11 has since been merged into `develop`. The owner has explicitly delegated 
 - Added concise User story and Non-functional requirements sections to each tracked non-archived increment, without changing their product behaviour.
 - Added `specs/consistency-contract.json`, `tools/verify_spec_consistency.py`, and standard-library fixtures. They validate declared files, headings, requirement/task identifiers, and safe references.
 - Added the visible `Check specification consistency` CI step before .NET setup and dependency restore.
+- The first PR run exposed an unchanged SonarCloud 80% new-code gate with no Python coverage report. The workflow now generates generic checker coverage from standard-library trace data and supplies it to the existing analysis; no quality-gate condition, profile, token, dependency, or external service was changed.
 
 **Verification**
 
 - `python3 tools/verify_spec_consistency.py`: **PASS**.
-- `python3 -m unittest tools/tests/test_verify_spec_consistency.py`: **PASS — 5 tests**.
+- `python3 -m unittest tools/tests/test_verify_spec_consistency.py`: **PASS — 13 tests**.
+- The CI-equivalent standard-library trace collection produced valid generic coverage XML with **128/132 executable checker lines covered (97.0%)**.
+- **PENDING:** PR #25 must complete its revised remote build and SonarCloud checks before SC-T06 can be marked complete.
 
 ## Log rules for future entries
 

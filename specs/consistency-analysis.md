@@ -1,7 +1,7 @@
 # Consistency Analysis and Implementation Coverage Matrix
 
 **Project:** VejleProcurement / Anskaffelsesplatform
-**Analysis date:** 24 November 2026
+**Analysis date:** 25 November 2026
 **Scope:** the actual repository's specifications, decision records, code, tests, Docker/CI configuration, README, and logbook. The project report and report-generation files were deliberately excluded.
 
 ## Executive conclusion
@@ -147,7 +147,7 @@ No contradiction was found between the dynamic-analysis specification and the im
 
 | Requirement group | Observed implementation/evidence | Status |
 |---|---|---|
-| SC-01 to SC-04 — structural consistency gate | `specs/consistency-contract.json` declares each non-archived increment; the standard-library checker validates required files, headings, identifiers, safe declared references, and task requirement IDs. Its fixture suite proves valid, missing-file, stale-reference, undeclared-requirement, and unsafe-path outcomes. CI runs both before restore. | **Covered — deterministic structural gate** |
+| SC-01 to SC-04 — structural consistency gate | `specs/consistency-contract.json` declares each non-archived increment; the standard-library checker validates required files, headings, identifiers, safe declared references, and task requirement IDs. Its 13-test suite covers normal and malformed-contract paths; CI runs it before restore and supplies a standard-library generic coverage report to the existing analysis. | **Covered locally; PR verification pending** |
 
 The gate does not infer semantic contradictions, municipal policy, or requirement sufficiency. Those remain human-reviewed in this document and the decision log.
 
@@ -172,7 +172,7 @@ The gate does not infer semantic contradictions, municipal policy, or requiremen
 | Project reports | **NOT USED** — excluded from scope. |
 | C-04/C-09 decision and archive alignment | **PASS** — D-12/D-13, T-023, the archived MVP record, README, logbook, and this analysis use the same explicit MVP boundaries. |
 | MA-01 shared application-shell notice | **PASS** — focused `CaseNavigationPageTests` ran 7 tests with 0 failures; the four-route notice scenario passed. |
-| SC-01 to SC-04 local gate | **PASS** — `python3 tools/verify_spec_consistency.py` passed; five standard-library fixtures passed. |
+| SC-01 to SC-04 local gate | **PASS** — 13 standard-library tests and the real checker passed; the generated generic report contains 128 covered of 132 executable lines (97.0%). |
 | Current `dotnet build VejleProcurement.sln --no-restore --configuration Release -m:1 --disable-build-servers -p:UseSharedCompilation=false -v:minimal` | **PASS** — 0 warnings, 0 errors. |
 | Current `dotnet test VejleProcurement.sln --no-build --no-restore --configuration Release -m:1 --disable-build-servers -v:minimal --collect:"XPlat Code Coverage" --settings tests/coverlet.runsettings --results-directory TestResults` | **PASS** — 11 domain tests and 24 integration tests; OpenCover reports generated. |
 | PR #20 remote build/test/container jobs | **PASS** — follow-up commit `48d495e` completed both push and pull-request `Continuous integration` jobs successfully. |
