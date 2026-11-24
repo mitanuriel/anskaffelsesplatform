@@ -8,6 +8,16 @@ The feature will add an independent runtime security signal for the ASP.NET Core
 
 The initial delivery is intentionally limited to an OWASP ZAP passive baseline scan against a disposable, non-production instance of the application's final runtime image. An active attack scan, production/staging scanning, authenticated scanning, and merge-blocking security policy are separate, owner-approved decisions.
 
+## User story
+
+As a security reviewer, I want a safe runtime signal without exposing a real environment.
+
+## Non-functional requirements
+
+- Targets are disposable and non-public.
+- Scan failures remain visible.
+- No secret or real data is used.
+
 ## Terminology
 
 - **DAST**: automated analysis that interacts with a running application from its HTTP interface.

@@ -656,6 +656,24 @@ PR #11 has since been merged into `develop`. The owner has explicitly delegated 
 - `dotnet build VejleProcurement.sln --no-restore --configuration Release -m:1 --disable-build-servers -p:UseSharedCompilation=false -v:minimal`: **PASS — 0 warnings, 0 errors**.
 - `dotnet test VejleProcurement.sln --no-build --no-restore --configuration Release -m:1 --disable-build-servers -v:minimal --collect:"XPlat Code Coverage" --settings tests/coverlet.runsettings --results-directory TestResults`: **PASS — 11 domain tests and 24 integration tests**; OpenCover reports generated.
 
+### 2026-11-25 - 005 continuous specification consistency
+
+**Owner-approved scope**
+
+- The owner approved a deterministic, offline CI gate that fails on declared structural specification violations. It runs on the existing push, pull-request, and manual workflow triggers before restore.
+- The gate does not use AI, a secret, token, external service, or a Sonar-policy change. It does not claim to replace the human semantic review recorded in `specs/consistency-analysis.md`.
+
+**Implementation**
+
+- Added concise User story and Non-functional requirements sections to each tracked non-archived increment, without changing their product behaviour.
+- Added `specs/consistency-contract.json`, `tools/verify_spec_consistency.py`, and standard-library fixtures. They validate declared files, headings, requirement/task identifiers, and safe references.
+- Added the visible `Check specification consistency` CI step before .NET setup and dependency restore.
+
+**Verification**
+
+- `python3 tools/verify_spec_consistency.py`: **PASS**.
+- `python3 -m unittest tools/tests/test_verify_spec_consistency.py`: **PASS — 5 tests**.
+
 ## Log rules for future entries
 
 For every meaningful work batch, record:
