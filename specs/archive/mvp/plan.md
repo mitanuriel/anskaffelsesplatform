@@ -11,7 +11,7 @@ Application services / command handlers
         |
 Domain workflow rules <---- xUnit unit tests
         |
-EF Core DbContext -> SQLite
+EF Core DbContext -> SQLite (sole supported prototype provider)
         |
 Minimal API /api/v1 endpoints
 ```
@@ -37,6 +37,7 @@ tests/VejleProcurement.IntegrationTests API/persistence happy-path test
 4. Keep task ownership at role level; the UI persona controls which queue is visible.
 5. Return problem-details validation responses from the API.
 6. Use EF migrations; do not hand-edit the database.
+7. Support SQLite only for the course prototype. Do not claim SQL Server portability or compatibility without a separate approved increment and verification.
 
 ## API contract
 

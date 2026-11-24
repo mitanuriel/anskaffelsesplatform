@@ -10,7 +10,7 @@ Prototype for the AI Spec Driven Development course. It demonstrates one complet
 
 ## Deliberate MVP boundary
 
-This is **not** a production municipal case-management system. It uses synthetic data and a demonstrable role switch instead of real identity integration. It will not implement ESDH, mail, calendar, finance, production login, notifications, file storage, or final legal validation.
+This is **not** a production municipal case-management system. It uses synthetic data and a demonstrable role switch instead of real identity integration. It will not implement ESDH, mail, calendar, finance, production login, notifications, general case/task comments, file storage, or final legal validation.
 
 The demo will use a small, visible set of seeded screening questions and routing rules. They are prototype assumptions because the real dialog tree, Guide to IT-indkøb, final status model, and final routing rules were not supplied.
 
@@ -22,7 +22,7 @@ To make a credible working product in 10-14 hours, use a single ASP.NET Core hos
 
 - Blazor Web App, Interactive Server rendering for the user interface.
 - ASP.NET Core minimal Web API endpoints under `/api/v1` for the same application workflows.
-- Entity Framework Core with SQLite for development.
+- Entity Framework Core with SQLite as the prototype's sole supported persistence provider.
 - A domain/application layer that contains the workflow rules independently of UI and database code.
 - xUnit tests for the rule engine and status transitions.
 
@@ -33,8 +33,8 @@ This preserves the mandated Blazor + ASP.NET Core API + EF Core + SQLite + xUnit
 The build order is intentionally visible:
 
 1. Read `docs/requirements-decision-log.md` before changing scope.
-2. Treat `specs/001-procurement-mvp/spec.md` as the behavioural agreement.
-3. Implement only a task listed in `specs/001-procurement-mvp/tasks.md`.
+2. Use `specs/archive/mvp/spec.md` as the completed MVP's behavioural record; create an active specification increment before changing its behaviour.
+3. Trace completed MVP work through `specs/archive/mvp/tasks.md`; new work must be recorded in an active task list.
 4. Update the relevant acceptance-test status in the task list when the implementation changes.
 5. Record changed assumptions in the decision log rather than silently changing behaviour.
 
@@ -126,7 +126,9 @@ Verified locally on 27 October 2026:
 
 - The selected persona is a visible course-demo switch, not real authentication or authorization. This prototype must not be used to process municipal cases.
 - Screening questions, routing rules, deadlines, and checklists are seeded demo assumptions, not confirmed municipal policy.
+- General case and task comments are deferred. The optional text stored with a screening answer is answer-specific context, not a case-comment facility.
+- SQLite is the prototype's sole supported persistence provider; no SQL Server portability claim is made.
 - Document references keep only metadata; there is no file upload, binary document storage, ESDH connector, or external-document availability check.
 - There is no email, calendar, finance, notification, configurable workflow, reporting, retention-policy, legal-assessment, deployment, or production-support implementation.
 
-For requirements-to-code traceability, start with `specs/001-procurement-mvp/spec.md`, `specs/001-procurement-mvp/tasks.md`, and `docs/logbook.md`.
+For requirements-to-code traceability, start with `specs/archive/mvp/spec.md`, `specs/archive/mvp/tasks.md`, and `docs/logbook.md`.
