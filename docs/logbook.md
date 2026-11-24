@@ -615,7 +615,7 @@ PR #11 has since been merged into `develop`. The owner has explicitly delegated 
 **Remote evidence and scope correction**
 
 - PR [#20](https://github.com/mitanuriel/anskaffelsesplatform/pull/20) is a `feature/case-lifecycle-remediation` to `develop` pull request. Its push and pull-request Continuous integration jobs both passed their Release build, full test, and container-image stages.
-- SonarCloud Code Analysis failed the PR at **63.0% new-code coverage** against an enforced **80%** condition. The PR was not merged. This contradicts the static-analysis documents' claim that no owner-approved repository quality threshold is enforced while SA-T07 remains open; the renewed consistency analysis records this as C-11.
+- SonarCloud Code Analysis initially failed the PR at **63.0% new-code coverage** against an enforced **80%** condition. This contradicts the static-analysis documents' claim that no owner-approved repository quality threshold is enforced while SA-T07 remains open; the renewed consistency analysis records this as C-11.
 - No CI workflow, SonarCloud setting, secret, dependency, or quality-gate policy was changed locally. The remediation is limited to tests and equivalent maintainability clean-up.
 
 **Local remediation and verification**
@@ -623,7 +623,8 @@ PR #11 has since been merged into `develop`. The owner has explicitly delegated 
 - Replaced avoidable `Enumerable.Last()` calls on indexable history collections and simplified the next-responsible-role branch without changing workflow behaviour.
 - Added `CaseLifecyclePageWorkflowTests`, which invoke the real scoped services through the Architect, Applicant case-detail, and Specialist page handlers for both success and validation-rejection paths. These are component-handler integration tests, not browser end-to-end tests.
 - `dotnet test VejleProcurement.sln --no-build --no-restore --configuration Release -m:1 --disable-build-servers -v:minimal --collect:"XPlat Code Coverage" --settings tests/coverlet.runsettings --results-directory TestResults`: **PASS — 11 domain tests and 20 integration tests**; OpenCover reports were generated.
-- **Next safe action:** review the staged follow-up diff, run the full Release build/test checks, push the follow-up feature commit, and wait for both GitHub Actions and SonarCloud before considering the PR merge.
+- Follow-up commit `48d495e` passed all four PR checks: both Continuous integration runs, CodeRabbit, and SonarCloud. SonarCloud reports **83.5%** new-code coverage, `0.0%` duplication, and 0 security hotspots. Its passing summary also reports two new issues without item-level check annotations; the unauthenticated non-main-branch issue API denies access, so their required owner triage is recorded as C-12 rather than silently ignored.
+- **Next safe action:** push this evidence-only documentation update and re-verify its PR checks before merging to `develop`. Separately, the owner must resolve C-11 (quality-gate policy) and triage C-12 (two reported SonarCloud issues).
 
 ## Log rules for future entries
 
