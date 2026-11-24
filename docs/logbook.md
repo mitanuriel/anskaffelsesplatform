@@ -656,6 +656,27 @@ PR #11 has since been merged into `develop`. The owner has explicitly delegated 
 - `dotnet build VejleProcurement.sln --no-restore --configuration Release -m:1 --disable-build-servers -p:UseSharedCompilation=false -v:minimal`: **PASS — 0 warnings, 0 errors**.
 - `dotnet test VejleProcurement.sln --no-build --no-restore --configuration Release -m:1 --disable-build-servers -v:minimal --collect:"XPlat Code Coverage" --settings tests/coverlet.runsettings --results-directory TestResults`: **PASS — 11 domain tests and 24 integration tests**; OpenCover reports generated.
 
+### 2026-11-25 - 005 continuous specification consistency
+
+**Owner-approved scope**
+
+- The owner approved a deterministic, offline CI gate that fails on declared structural specification violations. It runs on the existing push, pull-request, and manual workflow triggers before restore.
+- The gate does not use AI, a secret, token, external service, or a Sonar-policy change. It does not claim to replace the human semantic review recorded in `specs/consistency-analysis.md`.
+
+**Implementation**
+
+- Added concise User story and Non-functional requirements sections to each tracked non-archived increment, without changing their product behaviour.
+- Added `specs/consistency-contract.json`, `tools/verify_spec_consistency.py`, and standard-library fixtures. They validate declared files, headings, requirement/task identifiers, and safe references.
+- Added the visible `Check specification consistency` CI step before .NET setup and dependency restore.
+- The first PR run exposed an unchanged SonarCloud 80% new-code gate with no Python coverage report. The workflow now generates generic checker-and-fixture coverage from standard-library trace data and supplies it to the existing analysis; no quality-gate condition, profile, token, dependency, or external service was changed.
+
+**Verification**
+
+- `python3 tools/verify_spec_consistency.py`: **PASS**.
+- `python3 -m unittest tools/tests/test_verify_spec_consistency.py`: **PASS — 13 tests**.
+- The CI-equivalent standard-library trace collection produced valid generic coverage XML with **304/309 executable checker-and-fixture lines covered (98.4%)**.
+- **PASS:** PR #25 commit `235f0f9` passed both build/test/container jobs and SonarCloud at **98.4% new-code coverage**. The passing Sonar summary still reports two new issues, which remain the separate C-12 triage item; it does not change a quality-gate policy.
+
 ## Log rules for future entries
 
 For every meaningful work batch, record:

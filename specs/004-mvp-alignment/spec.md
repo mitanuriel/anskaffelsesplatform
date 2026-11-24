@@ -4,6 +4,15 @@
 
 Add one app-wide prototype notice. The archived MVP remains the behavioural baseline.
 
+## User story
+
+As a prototype viewer, I want its limits visible on every route.
+
+## Non-functional requirements
+
+- The notice is accessible text.
+- No workflow or data behaviour changes.
+
 ## Baseline
 
 `specs/archive/mvp/`

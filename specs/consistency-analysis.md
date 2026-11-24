@@ -1,7 +1,7 @@
 # Consistency Analysis and Implementation Coverage Matrix
 
 **Project:** VejleProcurement / Anskaffelsesplatform
-**Analysis date:** 24 November 2026
+**Analysis date:** 25 November 2026
 **Scope:** the actual repository's specifications, decision records, code, tests, Docker/CI configuration, README, and logbook. The project report and report-generation files were deliberately excluded.
 
 ## Executive conclusion
@@ -10,7 +10,7 @@ The core MVP is coherent and substantially implemented: an applicant submits a c
 
 The repository is not fully consistent. The active P1 gaps are administrator/departmental-super-user capabilities and a currently enforced SonarCloud coverage threshold that has no matching approved policy. General comments are explicitly deferred from the MVP, and SQLite is the declared sole prototype provider; the former API, lifecycle, and application-shell inconsistencies are resolved and recorded below.
 
-The static-analysis feature is implemented in CI and documentation. PR #20 initially failed its SonarCloud check at **63.0% new-code coverage** against an enforced **80%** condition. Follow-up commit `48d495e` passed all PR checks, including SonarCloud at **83.5% new-code coverage**, but the check also reports two new issues that require triage. The dynamic-analysis feature is intentionally specification-only; its implementation tasks remain open.
+The static-analysis feature is implemented in CI and documentation. PR #20 initially failed its SonarCloud check at **63.0% new-code coverage** against an enforced **80%** condition. Follow-up commit `48d495e` passed all PR checks, including SonarCloud at **83.5% new-code coverage**, but the check also reports two new issues that require triage. CI now also runs an offline, deterministic consistency gate for declared specification relationships; it is intentionally narrower than human semantic review. The dynamic-analysis feature is intentionally specification-only; its implementation tasks remain open.
 
 ## Evidence and interpretation
 
@@ -21,7 +21,7 @@ The static-analysis feature is implemented in CI and documentation. PR #20 initi
 | Product/governance | `specs/constitution.md`, `docs/requirements-decision-log.md`, `docs/logbook.md`, `README.md` |
 | Archived MVP record | `specs/archive/mvp/spec.md`, `plan.md`, `tasks.md`, `data-model.md`, `contracts/openapi.yaml` |
 | Active MVP alignment | `specs/004-mvp-alignment/spec.md`, `plan.md`, `tasks.md` |
-| Quality features | `specs/002-static-analysis/*`, `specs/003-dynamic-analysis/*`, `.github/workflows/ci.yml`, Docker assets |
+| Quality features | `specs/002-static-analysis/*`, `specs/003-dynamic-analysis/*`, `specs/005-continuous-spec-consistency/*`, `specs/consistency-contract.json`, `tools/verify_spec_consistency.py`, `.github/workflows/ci.yml`, Docker assets |
 | Implementation/evidence | `src/`, `tests/`, migrations, Dockerfile, docker compose configuration, and startup script |
 
 No report or report-generation artifact was consulted or used as evidence for this document.
@@ -59,7 +59,7 @@ The icons are a visual status key: **✅ Resolved** means the stated remediation
 | ✅ | C-03 | The case lifecycle had no specified closure path. | Added the demo Administrator closure workflow, API route, UI control, history event, FR-015, and AC-07. | `CaseLifecycleEndpointTests.Ready_to_close_case_can_be_closed_through_the_demo_workflow` passed. |
 | ✅ | C-04 | General comments were a confirmed retained-data need but had no MVP implementation or explicit exclusion. | The owner deferred general case/task comments from the MVP in D-12. The existing optional `ScreeningAnswer.Comment` remains answer-specific context, not a comment facility. | D-12, archived MVP out-of-scope boundary, data-model clarification, T-023, README, and logbook agree. |
 | ✅ | C-06 | The application-shell boundary requirement was not met globally. | Moved the prototype boundary to `MainLayout` as the single app-wide notice and removed redundant page-level copies. | MA-01 and `CaseNavigationPageTests.Shared_layout_renders_the_prototype_notice_on_every_tested_route` passed for `/`, `/cases`, `/tasks`, and `/not-found`. |
-| ✅ | C-07 | Requirement-to-implementation-to-test traceability was not centralised. | Created this canonical requirement-to-component-to-test matrix, including current verification results. | The matrices below map each requirement to source components, named test/evidence, and a coverage status. |
+| ✅ | C-07 | Requirement-to-implementation-to-test traceability was not centralised. | Created this canonical matrix and added the deterministic `005` gate for declared structural relationships. | The matrices map requirements to evidence; `tools/verify_spec_consistency.py` checks declared files, headings, identifiers, and references. |
 | ✅ | C-09 | SQL Server was stated as a target while the implementation was SQLite-specific. | The owner declared SQLite the course prototype's sole supported persistence provider in D-13. No SQL Server portability claim remains. | D-13, archived MVP NFR/plan, T-023, README, and logbook agree. |
 | ✅ | C-10 | `WaitingForInformation` existed as an unused enum/API state. | Made the status a reachable workflow state through the Specialist information-request flow. | Specialist information-request integration test passed. |
 
@@ -143,6 +143,14 @@ The matrix covers the behavioural requirements in the archived MVP record at `sp
 
 No contradiction was found between the dynamic-analysis specification and the implementation: it accurately says the feature is not delivered. It must not be described as a security scan that currently runs.
 
+### Continuous specification consistency (`specs/005-continuous-spec-consistency`)
+
+| Requirement group | Observed implementation/evidence | Status |
+|---|---|---|
+| SC-01 to SC-04 — structural consistency gate | `specs/consistency-contract.json` declares each non-archived increment; the standard-library checker validates required files, headings, identifiers, safe declared references, and task requirement IDs. Its 13-test suite covers normal and malformed-contract paths; CI runs it before restore and supplies a standard-library generic coverage report for the checker and fixtures to the existing analysis. PR #25 commit `235f0f9` passed both build/test/container jobs and SonarCloud at 98.4% new-code coverage. | **Covered — remote gate verified** |
+
+The gate does not infer semantic contradictions, municipal policy, or requirement sufficiency. Those remain human-reviewed in this document and the decision log.
+
 ## Orphans and missing evidence
 
 | Orphan | Effect |
@@ -164,6 +172,8 @@ No contradiction was found between the dynamic-analysis specification and the im
 | Project reports | **NOT USED** — excluded from scope. |
 | C-04/C-09 decision and archive alignment | **PASS** — D-12/D-13, T-023, the archived MVP record, README, logbook, and this analysis use the same explicit MVP boundaries. |
 | MA-01 shared application-shell notice | **PASS** — focused `CaseNavigationPageTests` ran 7 tests with 0 failures; the four-route notice scenario passed. |
+| SC-01 to SC-04 local gate | **PASS** — 13 standard-library tests and the real checker passed; the generated generic report contains 304 covered of 309 executable lines (98.4%). |
+| PR #25 remote structural gate | **PASS** — commit `235f0f9` passed both `Build test and containerize` jobs and SonarCloud at 98.4% new-code coverage. SonarCloud still reports two new issues, tracked separately as C-12. |
 | Current `dotnet build VejleProcurement.sln --no-restore --configuration Release -m:1 --disable-build-servers -p:UseSharedCompilation=false -v:minimal` | **PASS** — 0 warnings, 0 errors. |
 | Current `dotnet test VejleProcurement.sln --no-build --no-restore --configuration Release -m:1 --disable-build-servers -v:minimal --collect:"XPlat Code Coverage" --settings tests/coverlet.runsettings --results-directory TestResults` | **PASS** — 11 domain tests and 24 integration tests; OpenCover reports generated. |
 | PR #20 remote build/test/container jobs | **PASS** — follow-up commit `48d495e` completed both push and pull-request `Continuous integration` jobs successfully. |
