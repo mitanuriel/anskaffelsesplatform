@@ -33,11 +33,11 @@ This is the chronological evidence log for the AI Spec Driven Development course
 **Specification evidence created**
 
 - `specs/constitution.md`
-- `specs/001-procurement-mvp/spec.md`
-- `specs/001-procurement-mvp/data-model.md`
-- `specs/001-procurement-mvp/plan.md`
-- `specs/001-procurement-mvp/tasks.md`
-- `specs/001-procurement-mvp/contracts/openapi.yaml`
+- `specs/archive/mvp/spec.md`
+- `specs/archive/mvp/data-model.md`
+- `specs/archive/mvp/plan.md`
+- `specs/archive/mvp/tasks.md`
+- `specs/archive/mvp/contracts/openapi.yaml`
 - `docs/requirements-decision-log.md`
 - `docs/draft-review.md`
 - `docs/two-day-build-plan.md`
@@ -187,7 +187,7 @@ T-007: implement the Architect screen-start, answer-save, and screen-complete ap
 
 - `AGENTS.md` was added during this work. It permits local-development EF Core schema and migration work after isolated-test verification, but still requires explicit approval for public API-contract changes, remote pushes, destructive migrations, and any shared/production database operation.
 - The user subsequently authorized local-development database work and coherent commits/pushes to the approved project remote, provided relevant verification passes. `AGENTS.md` now reflects those permissions. Public API-contract changes, destructive migrations, and shared/production database operations remain approval boundaries.
-- The user approved commits and pushes after passing checks. The screening API contract is recorded in `specs/001-procurement-mvp/contracts/openapi.yaml` and follows the established T-007 scope.
+- The user approved commits and pushes after passing checks. The screening API contract is recorded in `specs/archive/mvp/contracts/openapi.yaml` and follows the established T-007 scope.
 
 **Next safe action**
 
@@ -601,7 +601,7 @@ PR #11 has since been merged into `develop`. The owner has explicitly delegated 
 
 - Added `CaseWorkflowService` with a focused EF store; extended existing screening/task services, state transitions, endpoints, and Blazor pages without changing the seeded routing rules.
 - A waiting specialist task is intentionally absent from an open role queue and returns to Open only after the Applicant supplies information. Other governance tasks are unchanged; this is the minimum prototype interpretation recorded in D-11, not municipal policy.
-- Renewed `specs/consistency-analysis.md`: C-01, C-02, C-03, and the former unused-task-status C-10 are now recorded as resolved. Comments, administrator/super-user scope, global prototype notice, seeded configuration acceptance, SQL Server portability, and AFA remain open.
+- Renewed `specs/consistency-analysis.md`: C-01, C-02, C-03, and the former unused-task-status C-10 are now recorded as resolved. At that time, comments, administrator/super-user scope, global prototype notice, seeded configuration acceptance, SQL Server portability, and AFA remained open. The later C-04/C-09 owner decisions are recorded below.
 
 **Verification**
 
@@ -625,6 +625,23 @@ PR #11 has since been merged into `develop`. The owner has explicitly delegated 
 - `dotnet test VejleProcurement.sln --no-build --no-restore --configuration Release -m:1 --disable-build-servers -v:minimal --collect:"XPlat Code Coverage" --settings tests/coverlet.runsettings --results-directory TestResults`: **PASS — 11 domain tests and 20 integration tests**; OpenCover reports were generated.
 - Follow-up commit `48d495e` passed all four PR checks: both Continuous integration runs, CodeRabbit, and SonarCloud. SonarCloud reports **83.5%** new-code coverage, `0.0%` duplication, and 0 security hotspots. Its passing summary also reports two new issues without item-level check annotations; the unauthenticated non-main-branch issue API denies access, so their required owner triage is recorded as C-12 rather than silently ignored.
 - **Next safe action:** push this evidence-only documentation update and re-verify its PR checks before merging to `develop`. Separately, the owner must resolve C-11 (quality-gate policy) and triage C-12 (two reported SonarCloud issues).
+
+### 2026-11-24 - C-04/C-09 owner decisions and MVP archive
+
+**Owner decisions**
+
+- The owner chose to defer general case and task comments from the MVP (C-04). The implemented optional `ScreeningAnswer.Comment` remains answer-specific context; it is not a general discussion, task-note, or comment-thread capability.
+- The owner chose SQLite as the course prototype's sole supported persistence provider (C-09). No SQL Server portability, migration compatibility, or target-database support is claimed.
+
+**Specification and archive outcome**
+
+- Recorded the decisions as D-12 and D-13, added T-023, and aligned the MVP specification, plan, data model, README, and consistency analysis.
+- Moved the completed MVP increment to `specs/archive/mvp/`. The archive is the historical behavioural record for the delivered prototype; a new active specification and task list are required before changing MVP behaviour.
+- C-04 and C-09 are resolved by explicit owner-approved MVP boundaries. They are not evidence that a general comments capability or SQL Server support exists.
+
+**Verification**
+
+- **NOT RUN:** build and xUnit tests. This increment changes documentation and specification location only; it does not alter executable code, migrations, dependencies, CI, or container configuration.
 
 ## Log rules for future entries
 
