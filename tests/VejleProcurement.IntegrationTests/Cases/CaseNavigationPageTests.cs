@@ -7,6 +7,25 @@ namespace VejleProcurement.IntegrationTests.Cases;
 public sealed class CaseNavigationPageTests(ProcurementWebApplicationFactory factory)
     : IClassFixture<ProcurementWebApplicationFactory>
 {
+    [Theory]
+    [InlineData("/")]
+    [InlineData("/cases")]
+    [InlineData("/tasks")]
+    [InlineData("/not-found")]
+    public async Task Shared_layout_renders_the_prototype_notice_on_every_tested_route(string route)
+    {
+        using var client = factory.CreateClient();
+
+        var response = await client.GetAsync(route);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var page = await response.Content.ReadAsStringAsync();
+        Assert.Contains("Prototype boundary:", page, StringComparison.Ordinal);
+        Assert.Contains("Synthetic data only.", page, StringComparison.Ordinal);
+        Assert.Contains("Demo personas are not authentication.", page, StringComparison.Ordinal);
+        Assert.Contains("Seeded rules are course examples, not municipal policy.", page, StringComparison.Ordinal);
+    }
+
     [Fact]
     public async Task Case_detail_renders_a_back_to_overview_link()
     {

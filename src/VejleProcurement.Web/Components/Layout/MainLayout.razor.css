@@ -18,3 +18,8 @@
         right: 0.75rem;
         top: 0.5rem;
     }
+
+.app-shell-prototype-notice {
+    width: min(100% - 2rem, 920px);
+    margin: 1.5rem auto 0;
+}

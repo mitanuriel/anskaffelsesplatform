@@ -38,6 +38,8 @@ The build order is intentionally visible:
 4. Update the relevant acceptance-test status in the task list when the implementation changes.
 5. Record changed assumptions in the decision log rather than silently changing behaviour.
 
+The MVP shell-alignment increment is `specs/004-mvp-alignment/`; it adds the shared prototype boundary without restating the archived MVP.
+
 ## Run locally
 
 Prerequisite: .NET SDK 10.0 or later.
