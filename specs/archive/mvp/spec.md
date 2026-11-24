@@ -10,6 +10,7 @@ Deliver a synthetic-data prototype for the lifecycle of one IT acquisition. The 
 - **Screening**: architect answers to a configured set of technical questions.
 - **Routing rule**: a deterministic mapping from a screening answer to one governance role and checklist.
 - **Governance task**: role-owned work with a status, due date, checklist, and optional evidence reference.
+- **Screening-answer context**: optional explanatory text attached to one screening answer. It is not a general case or task comment.
 - **Next responsible role**: the role with the earliest open required task; Architect while a submitted case is awaiting screening.
 
 ## Functional requirements
@@ -98,7 +99,7 @@ Given a case is Ready to close, when the demo Administrator closes it, then its 
 
 ## Non-functional requirements
 
-- Use Blazor, ASP.NET Core Web API, EF Core, SQLite in development, and xUnit.
+- Use Blazor, ASP.NET Core Web API, EF Core, SQLite, and xUnit. SQLite is the sole supported persistence provider for this course prototype; SQL Server compatibility is not claimed.
 - Validate commands on the server as well as in the form.
 - Use synthetic seed data and no secrets in source control.
 - Display prototype/demo limitations in the application shell.
@@ -109,7 +110,7 @@ Given a case is Ready to close, when the demo Administrator closes it, then its 
 
 ## Out of scope
 
-Real authentication, authorization enforcement, file upload, email/calendar/ESDH/economy integration, notifications, configurable workflow designer, production retention policy, legal assessment, reporting, and deployment are outside this two-day MVP.
+Real authentication, authorization enforcement, general case/task comments or comment threads, file upload, email/calendar/ESDH/economy integration, notifications, configurable workflow designer, production retention policy, legal assessment, reporting, and deployment are outside this two-day MVP.
 
 - Redesigning the entire navigation system.
 - Changing unrelated UI components.

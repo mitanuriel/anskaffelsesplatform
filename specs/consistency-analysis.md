@@ -8,7 +8,7 @@
 
 The core MVP is coherent and substantially implemented: an applicant submits a case; an architect completes a seeded screening; deterministic routing creates role-owned tasks; a specialist completes the required checklist; and the case view displays progress. The source, tests, migrations, Dockerfile, and CI workflow support that vertical slice.
 
-The repository is not fully consistent. The active P1 gaps are confirmed comments, administrator/departmental-super-user capabilities, and a currently enforced SonarCloud coverage threshold that has no matching approved policy. The shared application-shell prototype notice is also still missing. The former API and lifecycle inconsistencies have been resolved and are recorded below.
+The repository is not fully consistent. The active P1 gaps are administrator/departmental-super-user capabilities and a currently enforced SonarCloud coverage threshold that has no matching approved policy. The shared application-shell prototype notice is also still missing. General comments are explicitly deferred from the MVP, and SQLite is now the declared sole prototype provider; the former API and lifecycle inconsistencies are also resolved and recorded below.
 
 The static-analysis feature is implemented in CI and documentation. PR #20 initially failed its SonarCloud check at **63.0% new-code coverage** against an enforced **80%** condition. Follow-up commit `48d495e` passed all PR checks, including SonarCloud at **83.5% new-code coverage**, but the check also reports two new issues that require triage. The dynamic-analysis feature is intentionally specification-only; its implementation tasks remain open.
 
@@ -19,7 +19,7 @@ The static-analysis feature is implemented in CI and documentation. PR #20 initi
 | Area | Sources reviewed |
 |---|---|
 | Product/governance | `specs/constitution.md`, `docs/requirements-decision-log.md`, `docs/logbook.md`, `README.md` |
-| MVP specification | `specs/001-procurement-mvp/spec.md`, `plan.md`, `tasks.md`, `data-model.md`, `contracts/openapi.yaml` |
+| Archived MVP record | `specs/archive/mvp/spec.md`, `plan.md`, `tasks.md`, `data-model.md`, `contracts/openapi.yaml` |
 | Quality features | `specs/002-static-analysis/*`, `specs/003-dynamic-analysis/*`, `.github/workflows/ci.yml`, Docker assets |
 | Implementation/evidence | `src/`, `tests/`, migrations, Dockerfile, docker compose configuration, and startup script |
 
@@ -41,31 +41,39 @@ Coverage is based on source inspection and the current verification run. After a
 
 Priority: **P1** requires a requirement/behaviour decision before the MVP can be treated as internally consistent; **P2** is material traceability or scope debt; **P3** is a quality/documentation discrepancy.
 
-### Resolved in this increment
+### Task-status overview
 
-| ID | Resolution | Verification evidence |
-|---|---|---|
-| C-01 | Implemented `GET /api/v1/cases` using `CaseQueryService.GetSummariesAsync`, returning the documented `CaseSummary` shape. | `CaseOverviewEndpointTests.Get_returns_case_summaries_matching_the_documented_contract` passed. |
-| C-02 | Added the Architect and Specialist information-request workflows, Applicant resumption, history events, queue handling, API routes, and demo UI controls. A specialist-requested task becomes `WaitingForInformation` and is reopened when information is supplied. | AC-06 is specified and `CaseLifecycleEndpointTests` covers both paths; domain tests cover the transition and task guard. |
-| C-03 | Added the demo Administrator closure workflow, API route, UI control, history event, FR-015, and AC-07. | `CaseLifecycleEndpointTests.Ready_to_close_case_can_be_closed_through_the_demo_workflow` passed. |
-| C-07 | Created this canonical requirement-to-component-to-test matrix, including current verification results, to make the evidence trail inspectable. | Requirement, source component, named test/evidence, and coverage status are mapped below. |
-| C-10 | Task status `WaitingForInformation` is now a reachable workflow state rather than an unused enum/API value. | Specialist information-request integration test passed. |
+| ✅ Resolved implementation tasks | 🔴 Owner decisions required (P1) | 🟠 Follow-up / scope work (P2) | Total tracked items |
+|---:|---:|---:|---:|
+| 7 | 2 | 3 | 12 |
 
-### Open findings
+The icons are a visual status key: **✅ Resolved** means the stated remediation is implemented and verified; **🔴 Owner decision required** means implementation would set policy or product scope; **🟠 Follow-up / scope work** means the evidence gap or prototype variance still needs a documented resolution.
 
-| ID | Priority | Finding | Evidence | Required resolution |
+### Resolved tasks ✅
+
+| Status | Task | Resolved requirement or inconsistency | Delivered resolution | Verification evidence |
 |---|---|---|---|---|
-| C-04 | P1 | Comments are a confirmed retained-data need but have no MVP implementation or explicit exclusion. | Decision-log R-02 says cases retain comments; no Comment entity, migration, service, UI, endpoint, FR, AC, or task exists. | Add a comment capability with case/task scope and access rules, or record an explicit MVP deferral that amends the retained-data claim. |
-| C-05 | P1 | Administrative/super-user need is only partly represented by a demo persona. | Decision-log R-07 requires IT administration and departmental super-user task management. The demo Administrator can close a case, but there is no configuration, assignment, or task-management capability and no departmental super-user flow. | Decide the minimum admin/super-user actions for this MVP, implement them with a non-demo security model when appropriate, or explicitly defer R-07 with stakeholder acceptance. |
-| C-06 | P2 | The application-shell boundary requirement is not met globally. | MVP NFR requires prototype/demo limitations “in the application shell.” `MainLayout.razor` contains only `@Body`; notices are page-specific and `CaseOverview.razor` has none. | Add a shared, accessible prototype-boundary notice to the layout, or narrow the NFR to named pages and test it. |
-| C-08 | P2 | The confirmed configurable municipal dialogue tree is narrowed to seeded data without a clear customer-accepted MVP variance. | Decision-log R-03 says configurable dialogue tree; D-03, MVP plan decision 3, and code use EF seed configuration without an admin workflow. The real dialogue tree is intentionally unavailable. | Treat the seeded configuration as a documented demo variance; obtain acceptance of the MVP boundary and state who/version-controls the real configuration later. |
-| C-09 | P2 | SQL Server remains the stated target while the implementation is SQLite-specific. | Project decision evidence names SQL Server as target with SQLite in development; Infrastructure registers `UseSqlite`, only Sqlite is referenced, and no target-database migration/compatibility plan is active. | Explicitly state “SQLite-only course prototype” or add a planned SQL Server compatibility increment. Do not imply target-database coverage. |
-| C-11 | P1 | The delivered SonarCloud gate enforces an 80% new-code threshold while the approved static-analysis documents say no repository quality threshold is owner-approved and SA-T07 remains open. | PR #20 initially failed at 63.0%; follow-up commit `48d495e` passed at 83.5%. The actual external gate remains 80%, while `specs/002-static-analysis/tasks.md` leaves threshold policy SA-T07 unchecked. | The project owner must either approve and document the 80% threshold (including scope/exceptions/merge effect) or change the external gate through the separate approved configuration process. |
-| C-12 | P2 | The passing follow-up SonarCloud result reports two new issues, but their item-level details were not available through the unauthenticated non-main-branch API and the check emitted no annotations. | SonarCloud's passing result for `48d495e` reports “2 New issues”, 0 security hotspots, 83.5% coverage, and 0.0% duplication. The public issue API rejects non-main branch access without organization authorization. | A project owner with SonarCloud access must triage each issue as fixed, accepted with rationale, or follow-up work and record the result. Do not represent this run as zero-new-issue evidence. |
+| ✅ | C-01 | The documented case-overview API was missing. | Implemented `GET /api/v1/cases` through `CaseQueryService.GetSummariesAsync`, returning the documented `CaseSummary` shape. | `CaseOverviewEndpointTests.Get_returns_case_summaries_matching_the_documented_contract` passed. |
+| ✅ | C-02 | The initial lifecycle specification required an information-request path. | Added Architect and Specialist information requests, Applicant resumption, history events, queue handling, API routes, and demo UI controls. A specialist-requested task becomes `WaitingForInformation` and is reopened when information is supplied. | AC-06 is specified; `CaseLifecycleEndpointTests` covers both paths; domain tests cover the transition and task guard. |
+| ✅ | C-03 | The case lifecycle had no specified closure path. | Added the demo Administrator closure workflow, API route, UI control, history event, FR-015, and AC-07. | `CaseLifecycleEndpointTests.Ready_to_close_case_can_be_closed_through_the_demo_workflow` passed. |
+| ✅ | C-04 | General comments were a confirmed retained-data need but had no MVP implementation or explicit exclusion. | The owner deferred general case/task comments from the MVP in D-12. The existing optional `ScreeningAnswer.Comment` remains answer-specific context, not a comment facility. | D-12, archived MVP out-of-scope boundary, data-model clarification, T-023, README, and logbook agree. |
+| ✅ | C-07 | Requirement-to-implementation-to-test traceability was not centralised. | Created this canonical requirement-to-component-to-test matrix, including current verification results. | The matrices below map each requirement to source components, named test/evidence, and a coverage status. |
+| ✅ | C-09 | SQL Server was stated as a target while the implementation was SQLite-specific. | The owner declared SQLite the course prototype's sole supported persistence provider in D-13. No SQL Server portability claim remains. | D-13, archived MVP NFR/plan, T-023, README, and logbook agree. |
+| ✅ | C-10 | `WaitingForInformation` existed as an unused enum/API state. | Made the status a reachable workflow state through the Specialist information-request flow. | Specialist information-request integration test passed. |
+
+### Unresolved tasks 🔴 / 🟠
+
+| Status | Task | Priority | Gap, orphan, or contradiction | Evidence | Required next action |
+|---|---|---|---|---|---|
+| 🔴 Owner decision | C-05 | P1 | **Gap:** the administrative/super-user need is only partly represented by a demo persona. | Decision-log R-07 requires IT administration and departmental super-user task management. The demo Administrator can close a case, but there is no configuration, assignment, or task-management capability and no departmental super-user flow. | Decide the minimum admin/super-user actions for this MVP, implement them with a non-demo security model when appropriate, or explicitly defer R-07 with stakeholder acceptance. |
+| 🟠 Follow-up | C-06 | P2 | **Gap:** the application-shell boundary requirement is not met globally. | MVP NFR requires prototype/demo limitations “in the application shell.” `MainLayout.razor` contains only `@Body`; notices are page-specific and `CaseOverview.razor` has none. | Add a shared, accessible prototype-boundary notice to the layout, or narrow the NFR to named pages and test it. |
+| 🟠 Scope decision | C-08 | P2 | **Contradiction:** the confirmed configurable municipal dialogue tree is narrowed to seeded data without a clear customer-accepted MVP variance. | Decision-log R-03 says configurable dialogue tree; D-03, MVP plan decision 3, and code use EF seed configuration without an admin workflow. The real dialogue tree is intentionally unavailable. | Treat the seeded configuration as a documented demo variance; obtain acceptance of the MVP boundary and state who/version-controls the real configuration later. |
+| 🔴 Owner decision | C-11 | P1 | **Contradiction:** the delivered SonarCloud gate enforces an 80% new-code threshold while the approved static-analysis documents say no repository quality threshold is owner-approved and SA-T07 remains open. | PR #20 initially failed at 63.0%; follow-up commit `48d495e` passed at 83.5%. The actual external gate remains 80%, while `specs/002-static-analysis/tasks.md` leaves threshold policy SA-T07 unchecked. | The project owner must either approve and document the 80% threshold (including scope/exceptions/merge effect) or change the external gate through the separate approved configuration process. |
+| 🟠 External triage | C-12 | P2 | **Missing evidence:** the passing follow-up SonarCloud result reports two new issues, but their item-level details were unavailable through the unauthenticated non-main-branch API and the check emitted no annotations. | SonarCloud's passing result for `48d495e` reports “2 New issues”, 0 security hotspots, 83.5% coverage, and 0.0% duplication. The public issue API rejects non-main branch access without organization authorization. | A project owner with SonarCloud access must triage each issue as fixed, accepted with rationale, or follow-up work and record the result. Do not represent this run as zero-new-issue evidence. |
 
 ## Requirement and implementation coverage — procurement MVP
 
-The matrix covers the behavioural requirements in `specs/001-procurement-mvp/spec.md`. The complete suite was re-executed successfully after these changes: **11 domain tests and 20 integration tests passed**.
+The matrix covers the behavioural requirements in the archived MVP record at `specs/archive/mvp/spec.md`. The complete suite was re-executed successfully after the C-01 to C-03 implementation changes: **11 domain tests and 20 integration tests passed**.
 
 | Requirement | Implementation coverage | Source evidence | Test/evidence mapping | Status |
 |---|---|---|---|---|
@@ -89,7 +97,7 @@ The matrix covers the behavioural requirements in `specs/001-procurement-mvp/spe
 
 | Requirement area | Coverage | Status |
 |---|---|---|
-| Required stack | Blazor, ASP.NET Core, EF Core, SQLite, and xUnit are present. SQL Server target compatibility is not implemented. | **Partial** |
+| Required stack | Blazor, ASP.NET Core, EF Core, SQLite, and xUnit are present. SQLite is the explicitly sole supported prototype provider; no SQL Server compatibility is claimed. | **Covered for the declared prototype boundary** |
 | Server plus form validation | Server validation exists for case submission, screening, task completion, and document-reference input; forms show errors. | **Covered** for implemented flows |
 | Synthetic data/no secrets | Demo seed data and demo notices are present; no secret value was found in reviewed sources. | **Covered by source review** |
 | Application-shell prototype notice | Notices are not rendered in `MainLayout`/`App`; see C-06. | **Partial** |
@@ -102,7 +110,7 @@ The matrix covers the behavioural requirements in `specs/001-procurement-mvp/spe
 | Confirmed/decision-log need | Actual treatment | Coverage status |
 |---|---|---|
 | R-01 structured intake | Implemented through FR-01 to FR-03. | **Covered** |
-| R-02 retain cases, screening, tasks, statuses, comments, document information | All listed data except general comments are implemented. | **Partial — C-04** |
+| R-02 retain cases, screening, tasks, statuses, comments, document information | Cases, screening answers (including answer-specific context), tasks, statuses, and document metadata are implemented. General case/task comments are explicitly deferred by D-12. | **Deferred by MVP boundary — C-04 resolved** |
 | R-03 configurable dialogue tree | Four data-seeded demonstration questions/rules; no configuration management UI or owner workflow. | **Deferred by MVP boundary, acceptance needed — C-08** |
 | R-04 governance tasks with deadlines/checklists/evidence | Seed rules create deadline/checklist tasks; document reference is case-scoped metadata, not task-scoped evidence. | **Partial** |
 | R-05 applicant/specialist/coordinator transparency | Case detail, role queue, and case overview implement the demonstration flow. There is no real identity/permission model. | **Covered for demo; deferred for real users** |
@@ -138,15 +146,13 @@ No contradiction was found between the dynamic-analysis specification and the im
 
 | Orphan | Effect |
 |---|---|
-| Comments | Confirmed need with no implementation or explicit MVP deferral. |
 | Administrator/departmental super-user operating model | Confirmed need with no usable function, authorization model, or acceptance scenario. |
 | AFA meaning/trigger | Still an open decision; no model/rule/test maps it. |
-| SQL Server target evidence | No provider/configuration/migration compatibility proof. |
 
 ## Recommended resolution order
 
 1. Resolve C-11 through an owner decision: document/approve the 80% gate with its scope and exceptions, or change the external gate through the approved configuration process. Independently triage the two issues reported by the passing follow-up analysis (C-12).
-2. Record a stakeholder-approved MVP variance for comments, admin/super-user management, seeded configuration, and SQL Server portability—or implement the minimum required capability.
+2. Record a stakeholder-approved MVP variance for admin/super-user management and seeded configuration—or implement the minimum required capability. Comments and SQL Server portability are already resolved as the D-12/D-13 MVP boundaries.
 3. Move the prototype-boundary notice into `MainLayout` and add a rendered route test.
 4. Define AFA meaning/trigger before adding any rule or checklist that represents it.
 
@@ -156,6 +162,7 @@ No contradiction was found between the dynamic-analysis specification and the im
 |---|---|
 | Specification/decision/code/test/CI review | **PASS** — performed against the actual VejleProcurement repository. |
 | Project reports | **NOT USED** — excluded from scope. |
+| C-04/C-09 decision and archive alignment | **PASS** — D-12/D-13, T-023, the archived MVP record, README, logbook, and this analysis use the same explicit MVP boundaries. |
 | Current `dotnet build VejleProcurement.sln --no-restore --configuration Release -m:1 --disable-build-servers -p:UseSharedCompilation=false -v:minimal` | **PASS** — 0 warnings, 0 errors. |
 | Current `dotnet test VejleProcurement.sln --no-build --no-restore --configuration Release -m:1 --disable-build-servers -v:minimal --collect:"XPlat Code Coverage" --settings tests/coverlet.runsettings --results-directory TestResults` | **PASS** — 11 domain tests and 20 integration tests; OpenCover reports generated. |
 | PR #20 remote build/test/container jobs | **PASS** — follow-up commit `48d495e` completed both push and pull-request `Continuous integration` jobs successfully. |

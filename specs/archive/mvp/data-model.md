@@ -5,7 +5,7 @@
 | ProcurementCase | Id, CaseNumber, ApplicantInitials, SystemName, Purpose, DepartmentLocation?, Supplier?, DataCategories?, Budget?, Timeline?, Status, CreatedAtUtc | Root aggregate for the workflow. |
 | ScreeningSession | Id, CaseId, Status, StartedAtUtc, CompletedAtUtc? | One active session per case in this MVP. |
 | ScreeningQuestion | Id, Key, Text, SortOrder, IsActive | Seeded configuration, not hard-coded UI copy. |
-| ScreeningAnswer | Id, SessionId, QuestionKey, Value, Comment? | Immutable enough to explain routing. |
+| ScreeningAnswer | Id, SessionId, QuestionKey, Value, Comment? | Immutable enough to explain routing. `Comment` is optional context for this answer only, not a general case or task comment. |
 | RoutingRule | Id, QuestionKey, ExpectedValue, TargetRole, TaskTitle, DueDays, ChecklistItemText | Seeded demonstration configuration. |
 | GovernanceTask | Id, CaseId, Role, Title, Status, DueDateUtc, CompletedAtUtc?, RuleKey | `CaseId + RuleKey` is unique to enforce idempotence. A task may be WaitingForInformation and is not in an open role queue until information is supplied. |
 | ChecklistItem | Id, TaskId, Text, IsRequired, IsComplete | Used for completion guard. |
