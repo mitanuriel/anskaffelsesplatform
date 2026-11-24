@@ -675,7 +675,7 @@ PR #11 has since been merged into `develop`. The owner has explicitly delegated 
 - `python3 tools/verify_spec_consistency.py`: **PASS**.
 - `python3 -m unittest tools/tests/test_verify_spec_consistency.py`: **PASS — 13 tests**.
 - The CI-equivalent standard-library trace collection produced valid generic coverage XML with **304/309 executable checker-and-fixture lines covered (98.4%)**.
-- **PENDING:** PR #25 must complete its revised remote build and SonarCloud checks before SC-T06 can be marked complete.
+- **PASS:** PR #25 commit `235f0f9` passed both build/test/container jobs and SonarCloud at **98.4% new-code coverage**. The passing Sonar summary still reports two new issues, which remain the separate C-12 triage item; it does not change a quality-gate policy.
 
 ## Log rules for future entries
 

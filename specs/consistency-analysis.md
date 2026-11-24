@@ -147,7 +147,7 @@ No contradiction was found between the dynamic-analysis specification and the im
 
 | Requirement group | Observed implementation/evidence | Status |
 |---|---|---|
-| SC-01 to SC-04 — structural consistency gate | `specs/consistency-contract.json` declares each non-archived increment; the standard-library checker validates required files, headings, identifiers, safe declared references, and task requirement IDs. Its 13-test suite covers normal and malformed-contract paths; CI runs it before restore and supplies a standard-library generic coverage report for the checker and fixtures to the existing analysis. | **Covered locally; PR verification pending** |
+| SC-01 to SC-04 — structural consistency gate | `specs/consistency-contract.json` declares each non-archived increment; the standard-library checker validates required files, headings, identifiers, safe declared references, and task requirement IDs. Its 13-test suite covers normal and malformed-contract paths; CI runs it before restore and supplies a standard-library generic coverage report for the checker and fixtures to the existing analysis. PR #25 commit `235f0f9` passed both build/test/container jobs and SonarCloud at 98.4% new-code coverage. | **Covered — remote gate verified** |
 
 The gate does not infer semantic contradictions, municipal policy, or requirement sufficiency. Those remain human-reviewed in this document and the decision log.
 
@@ -173,6 +173,7 @@ The gate does not infer semantic contradictions, municipal policy, or requiremen
 | C-04/C-09 decision and archive alignment | **PASS** — D-12/D-13, T-023, the archived MVP record, README, logbook, and this analysis use the same explicit MVP boundaries. |
 | MA-01 shared application-shell notice | **PASS** — focused `CaseNavigationPageTests` ran 7 tests with 0 failures; the four-route notice scenario passed. |
 | SC-01 to SC-04 local gate | **PASS** — 13 standard-library tests and the real checker passed; the generated generic report contains 304 covered of 309 executable lines (98.4%). |
+| PR #25 remote structural gate | **PASS** — commit `235f0f9` passed both `Build test and containerize` jobs and SonarCloud at 98.4% new-code coverage. SonarCloud still reports two new issues, tracked separately as C-12. |
 | Current `dotnet build VejleProcurement.sln --no-restore --configuration Release -m:1 --disable-build-servers -p:UseSharedCompilation=false -v:minimal` | **PASS** — 0 warnings, 0 errors. |
 | Current `dotnet test VejleProcurement.sln --no-build --no-restore --configuration Release -m:1 --disable-build-servers -v:minimal --collect:"XPlat Code Coverage" --settings tests/coverlet.runsettings --results-directory TestResults` | **PASS** — 11 domain tests and 24 integration tests; OpenCover reports generated. |
 | PR #20 remote build/test/container jobs | **PASS** — follow-up commit `48d495e` completed both push and pull-request `Continuous integration` jobs successfully. |
