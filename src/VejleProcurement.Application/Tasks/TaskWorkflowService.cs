@@ -31,9 +31,48 @@ public sealed class TaskWorkflowService(ITaskWorkflowStore store, IClock clock)
             return TaskWorkflowResult.ValidationFailed("checklistItemId", "The checklist item was not found for this task.");
         }
 
+        if (task.Status != GovernanceTaskStatus.Open)
+        {
+            return TaskWorkflowResult.ValidationFailed("status", "Only an open governance task can update its checklist.");
+        }
+
         checklistItem.MarkComplete();
         await store.SaveChangesAsync(cancellationToken);
 
+        return TaskWorkflowResult.Success(ToDto(task));
+    }
+
+    public async Task<TaskWorkflowResult> RequestInformationAsync(Guid taskId, CancellationToken cancellationToken)
+    {
+        var task = await store.GetTaskForUpdateAsync(taskId, cancellationToken);
+        if (task is null)
+        {
+            return TaskWorkflowResult.ValidationFailed("taskId", "The governance task was not found.");
+        }
+
+        var procurementCase = await store.GetCaseForUpdateAsync(task.CaseId, cancellationToken);
+        if (procurementCase is null)
+        {
+            return TaskWorkflowResult.ValidationFailed("caseId", "The procurement case was not found.");
+        }
+
+        if (procurementCase.Status != CaseStatus.GovernanceReview)
+        {
+            return TaskWorkflowResult.ValidationFailed("status", "Only a case in governance review can request information from the Applicant.");
+        }
+
+        try
+        {
+            task.RequestInformation();
+            procurementCase.MarkWaitingForInformation(task.Role.ToString(), clock.UtcNow);
+        }
+        catch (InvalidOperationException exception)
+        {
+            return TaskWorkflowResult.ValidationFailed("status", exception.Message);
+        }
+
+        await store.AddCaseHistoryEventAsync(procurementCase.History[^1], cancellationToken);
+        await store.SaveChangesAsync(cancellationToken);
         return TaskWorkflowResult.Success(ToDto(task));
     }
 
@@ -65,7 +104,7 @@ public sealed class TaskWorkflowService(ITaskWorkflowStore store, IClock clock)
             caseTasks.All(caseTask => caseTask.Status == GovernanceTaskStatus.Completed))
         {
             procurementCase.MarkReadyToClose(clock.UtcNow);
-            await store.AddCaseHistoryEventAsync(procurementCase.History.Last(), cancellationToken);
+            await store.AddCaseHistoryEventAsync(procurementCase.History[^1], cancellationToken);
         }
 
         await store.SaveChangesAsync(cancellationToken);

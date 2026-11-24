@@ -50,6 +50,11 @@ public sealed class GovernanceTask
             return;
         }
 
+        if (Status != GovernanceTaskStatus.Open)
+        {
+            throw new InvalidOperationException("Only an open governance task can be completed.");
+        }
+
         if (_checklist.Any(item => item.IsRequired && !item.IsComplete))
         {
             throw new InvalidOperationException("All required checklist items must be completed before the task can be completed.");
@@ -57,5 +62,23 @@ public sealed class GovernanceTask
 
         Status = GovernanceTaskStatus.Completed;
         CompletedAtUtc = completedAtUtc;
+    }
+
+    public void RequestInformation()
+    {
+        if (Status != GovernanceTaskStatus.Open)
+        {
+            throw new InvalidOperationException("Only an open governance task can request information.");
+        }
+
+        Status = GovernanceTaskStatus.WaitingForInformation;
+    }
+
+    public void ResumeAfterInformation()
+    {
+        if (Status == GovernanceTaskStatus.WaitingForInformation)
+        {
+            Status = GovernanceTaskStatus.Open;
+        }
     }
 }

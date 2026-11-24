@@ -15,7 +15,7 @@ public sealed class EfTaskWorkflowStore(ProcurementDbContext dbContext) : ITaskW
         var tasks = await dbContext.GovernanceTasks
             .AsNoTracking()
             .Include(task => task.Checklist)
-            .Where(task => task.Role == role && task.Status != GovernanceTaskStatus.Completed)
+            .Where(task => task.Role == role && task.Status == GovernanceTaskStatus.Open)
             .ToListAsync(cancellationToken);
 
         return tasks

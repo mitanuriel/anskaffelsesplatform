@@ -29,6 +29,8 @@ Deliver a synthetic-data prototype for the lifecycle of one IT acquisition. The 
 | FR-11 | The system shall record a history event whenever a case is submitted, screening is completed, or case status changes. |
 | FR-12 | The system shall retain a document reference (display name, type, URL/identifier) when a user supplies it; it shall not upload file contents in this MVP. |
 | FR-013 | Users must be able to return from a case details page to the case overview. |
+| FR-014 | The system shall let an Architect request missing information while a case is in Screening and let a Specialist request missing information while a governance task is open. It shall set the case to Waiting for information and, when the Applicant marks the information supplied, resume Screening or Governance review respectively. |
+| FR-015 | The system shall let the demo Administrator close a case only when it is Ready to close and shall record the closing history event. |
 
 ## Prototype screening configuration
 
@@ -79,6 +81,20 @@ Given a case has an open role-owned task, when the Applicant views the case, the
 Given I am viewing a case details page,
 When I click the "Back to overview" button,
 Then I am returned to the case overview.
+
+### AC-06 Information request lifecycle
+
+Given an Architect is screening a case, when the Architect requests missing information, then the case moves to Waiting for information and the Applicant is shown as next responsible.
+
+When the Applicant marks the requested information as supplied, then the case returns to Screening and the saved screening session remains available.
+
+Given a Specialist has an open governance task, when the Specialist requests missing information, then the task is no longer in the open role queue and the case moves to Waiting for information.
+
+When the Applicant marks the requested information as supplied, then the case returns to Governance review and the waiting specialist task returns to the open role queue.
+
+### AC-07 Case closure
+
+Given a case is Ready to close, when the demo Administrator closes it, then its status becomes Closed and a CaseClosed history event is recorded.
 
 ## Non-functional requirements
 

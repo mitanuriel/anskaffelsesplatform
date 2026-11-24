@@ -558,6 +558,74 @@ PR #11 has since been merged into `develop`. The owner has explicitly delegated 
 
 
 
+### 2026-11-22 - Release PR #16 main-branch Sonar confirmation
+
+**Observed release result**
+
+- The project owner merged release PR [#16](https://github.com/mitanuriel/anskaffelsesplatform/pull/16) from `develop` to `main` at 16:05 UTC. No release merge or auto-merge setting was changed by the agent.
+- The resulting `main` Continuous integration run completed successfully: restore, Release build, full test suite, coverage collection, SonarQube Cloud upload, and production-image build all remained in the established workflow.
+- The SonarQube Cloud check for the merge commit passed its Quality Gate and reported `100.0%` coverage on new code, `0.0%` duplication on new code, 0 Security Hotspots, 0 accepted issues, and 25 reported new issues. This is the authoritative release evidence that the focused SA-T13 test resolved the previous `Program.cs:48` coverage gap and its `66.7%` new-code coverage condition.
+
+**Policy status**
+
+- No SonarQube Cloud quality-gate condition, quality profile, CI workflow, or repository-specific coverage threshold was changed. SA-T07 remains open and requires explicit owner approval before any threshold proposal or configuration.
+- **NOT RUN locally:** this evidence-only documentation update did not change executable code, so no local build or test was rerun. The completed `main` CI and SonarQube Cloud checks are the verification for the release result recorded above.
+
+### 2026-11-22 - Dynamic application-security analysis specification
+
+**Scope and decision**
+
+- Created `specs/003-dynamic-analysis/` with a behavioural specification, technical plan, and staged task list for an independent DAST capability. It is separate from the existing CI/SonarQube Cloud feature and does not modify the procurement workflow.
+- The proposed initial implementation is limited to an OWASP ZAP passive baseline scan of the commit's final runtime image in a disposable GitHub Actions runner environment. The target must use synthetic data and a fresh SQLite database, remain runner-loopback-only or on a dedicated Docker network, and be unconditionally destroyed after the scan.
+- Active scans, production/shared-environment scans, authenticated scans, GitHub issue-writing, additional permissions/secrets, and merge-blocking rules are expressly deferred. Each needs separate owner approval and an updated specification where applicable.
+
+**Verification status**
+
+- **PASS (documentation review):** the constitution, requirements decision log, README, dynamic-analysis specification/plan/tasks, and this logbook distinguish the planned DAST capability from the delivered CI and SonarQube Cloud behaviour.
+- **NOT RUN:** DAST workflow, scanner action/container, Docker target smoke test, build, xUnit, SonarQube Cloud, and production deployment. This increment changes specifications only and does not configure CI or an external scanner.
+
+**Next safe action**
+
+- DA-T02: obtain explicit owner approval for the reviewed scanner/action, separate workflow, minimal permissions, artifact policy, and anonymous passive-scan scope before any implementation work begins.
+
+### 2026-11-24 - C-01 to C-03 consistency remediation
+
+**Specification-first scope**
+
+- Resolved C-01 by adding the documented `GET /api/v1/cases` endpoint and a contract-facing integration test.
+- Resolved C-02 by implementing the existing provisional state-model paths: Architect requests return to Screening when an Applicant supplies information; Specialist requests pause the requesting task and return to Governance review when information is supplied.
+- Resolved C-03 by exposing the existing `Ready to close -> Closed` transition as a labelled demo Administrator action.
+- Added FR-014/FR-015, AC-06/AC-07, T-021/T-022, API documentation, and decision D-11 before or alongside the executable work. The workflow remains a demo assumption; no municipal role policy, real authentication, authorization, new dependency, or schema migration was introduced.
+
+**Implementation and review**
+
+- Added `CaseWorkflowService` with a focused EF store; extended existing screening/task services, state transitions, endpoints, and Blazor pages without changing the seeded routing rules.
+- A waiting specialist task is intentionally absent from an open role queue and returns to Open only after the Applicant supplies information. Other governance tasks are unchanged; this is the minimum prototype interpretation recorded in D-11, not municipal policy.
+- Renewed `specs/consistency-analysis.md`: C-01, C-02, C-03, and the former unused-task-status C-10 are now recorded as resolved. Comments, administrator/super-user scope, global prototype notice, seeded configuration acceptance, SQL Server portability, and AFA remain open.
+
+**Verification**
+
+- The initial non-interactive build/test attempts did not provide a terminal result, so their processes were stopped. A serial interactive restart then completed successfully.
+- `dotnet build VejleProcurement.sln --no-restore -m:1 --disable-build-servers -p:UseSharedCompilation=false -v:minimal`: **PASS — 0 warnings, 0 errors**.
+- `dotnet test VejleProcurement.sln --no-build --no-restore -m:1 --disable-build-servers -v:minimal`: **PASS — 11 domain tests and 15 integration tests**.
+- **NOT RUN:** Docker runtime smoke tests, remote CI/SonarQube Cloud analysis, and DAST. No CI/container/DAST configuration changed in this increment.
+
+### 2026-11-24 - PR #20 quality-gate follow-up
+
+**Remote evidence and scope correction**
+
+- PR [#20](https://github.com/mitanuriel/anskaffelsesplatform/pull/20) is a `feature/case-lifecycle-remediation` to `develop` pull request. Its push and pull-request Continuous integration jobs both passed their Release build, full test, and container-image stages.
+- SonarCloud Code Analysis initially failed the PR at **63.0% new-code coverage** against an enforced **80%** condition. This contradicts the static-analysis documents' claim that no owner-approved repository quality threshold is enforced while SA-T07 remains open; the renewed consistency analysis records this as C-11.
+- No CI workflow, SonarCloud setting, secret, dependency, or quality-gate policy was changed locally. The remediation is limited to tests and equivalent maintainability clean-up.
+
+**Local remediation and verification**
+
+- Replaced avoidable `Enumerable.Last()` calls on indexable history collections and simplified the next-responsible-role branch without changing workflow behaviour.
+- Added `CaseLifecyclePageWorkflowTests`, which invoke the real scoped services through the Architect, Applicant case-detail, and Specialist page handlers for both success and validation-rejection paths. These are component-handler integration tests, not browser end-to-end tests.
+- `dotnet test VejleProcurement.sln --no-build --no-restore --configuration Release -m:1 --disable-build-servers -v:minimal --collect:"XPlat Code Coverage" --settings tests/coverlet.runsettings --results-directory TestResults`: **PASS — 11 domain tests and 20 integration tests**; OpenCover reports were generated.
+- Follow-up commit `48d495e` passed all four PR checks: both Continuous integration runs, CodeRabbit, and SonarCloud. SonarCloud reports **83.5%** new-code coverage, `0.0%` duplication, and 0 security hotspots. Its passing summary also reports two new issues without item-level check annotations; the unauthenticated non-main-branch issue API denies access, so their required owner triage is recorded as C-12 rather than silently ignored.
+- **Next safe action:** push this evidence-only documentation update and re-verify its PR checks before merging to `develop`. Separately, the owner must resolve C-11 (quality-gate policy) and triage C-12 (two reported SonarCloud issues).
+
 ## Log rules for future entries
 
 For every meaningful work batch, record:

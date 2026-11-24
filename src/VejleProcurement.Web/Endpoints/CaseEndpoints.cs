@@ -20,6 +20,11 @@ public static class CaseEndpoints
                 : Results.ValidationProblem(result.Errors, title: "Case submission failed validation.");
         });
 
+        group.MapGet("/", async (
+            CaseQueryService caseQueryService,
+            CancellationToken cancellationToken) =>
+            Results.Ok(await caseQueryService.GetSummariesAsync(cancellationToken)));
+
         group.MapGet("/{caseId:guid}", async (
             Guid caseId,
             CaseQueryService caseQueryService,
@@ -34,6 +39,12 @@ public static class CaseEndpoints
             ScreeningWorkflowService screeningWorkflowService,
             CancellationToken cancellationToken) =>
             ToResult(await screeningWorkflowService.StartAsync(caseId, cancellationToken)));
+
+        group.MapPost("/{caseId:guid}/screening/request-information", async (
+            Guid caseId,
+            ScreeningWorkflowService screeningWorkflowService,
+            CancellationToken cancellationToken) =>
+            ToResult(await screeningWorkflowService.RequestInformationAsync(caseId, cancellationToken)));
 
         group.MapGet("/{caseId:guid}/screening", async (
             Guid caseId,
@@ -54,6 +65,18 @@ public static class CaseEndpoints
             CancellationToken cancellationToken) =>
             ToResult(await screeningWorkflowService.CompleteAsync(caseId, cancellationToken)));
 
+        group.MapPost("/{caseId:guid}/information-supplied", async (
+            Guid caseId,
+            CaseWorkflowService caseWorkflowService,
+            CancellationToken cancellationToken) =>
+            ToResult(await caseWorkflowService.MarkInformationSuppliedAsync(caseId, cancellationToken)));
+
+        group.MapPost("/{caseId:guid}/close", async (
+            Guid caseId,
+            CaseWorkflowService caseWorkflowService,
+            CancellationToken cancellationToken) =>
+            ToResult(await caseWorkflowService.CloseAsync(caseId, cancellationToken)));
+
         return endpoints;
     }
 
@@ -61,4 +84,9 @@ public static class CaseEndpoints
         => result.IsSuccess
             ? Results.Ok(result.Session)
             : Results.ValidationProblem(result.Errors, title: "Screening request failed validation.");
+
+    private static IResult ToResult(CaseWorkflowResult result)
+        => result.IsSuccess
+            ? Results.Ok(new { result.Status })
+            : Results.ValidationProblem(result.Errors, title: "Case workflow request failed validation.");
 }

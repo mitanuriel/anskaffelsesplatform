@@ -47,6 +47,34 @@ paths:
                 $ref: '#/components/schemas/CaseDetail'
         '404':
           description: Case not found
+  /api/v1/cases/{caseId}/information-supplied:
+    post:
+      summary: Mark requested information as supplied and resume the case workflow
+      parameters:
+        - $ref: '#/components/parameters/CaseId'
+      responses:
+        '200':
+          description: Case workflow resumed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CaseStatusResult'
+        '400':
+          $ref: '#/components/responses/ValidationProblem'
+  /api/v1/cases/{caseId}/close:
+    post:
+      summary: Close a case that is ready to close in the demo workflow
+      parameters:
+        - $ref: '#/components/parameters/CaseId'
+      responses:
+        '200':
+          description: Case closed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CaseStatusResult'
+        '400':
+          $ref: '#/components/responses/ValidationProblem'
   /api/v1/cases/{caseId}/screening/complete:
     post:
       summary: Complete screening and apply deterministic governance routing
@@ -69,6 +97,20 @@ paths:
       responses:
         '200':
           description: Existing or newly started screening
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ScreeningSession'
+        '400':
+          $ref: '#/components/responses/ValidationProblem'
+  /api/v1/cases/{caseId}/screening/request-information:
+    post:
+      summary: Request missing information during architect screening
+      parameters:
+        - $ref: '#/components/parameters/CaseId'
+      responses:
+        '200':
+          description: Case moved to Waiting for information
           content:
             application/json:
               schema:
@@ -151,6 +193,23 @@ paths:
                 $ref: '#/components/schemas/GovernanceTask'
         '400':
           $ref: '#/components/responses/ValidationProblem'
+  /api/v1/tasks/{taskId}/request-information:
+    post:
+      summary: Request missing information for an open governance task
+      parameters:
+        - name: taskId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Task and case moved to Waiting for information
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GovernanceTask'
+        '400':
+          $ref: '#/components/responses/ValidationProblem'
 components:
   parameters:
     CaseId:
@@ -199,6 +258,11 @@ components:
             history:
               type: array
               items: { $ref: '#/components/schemas/HistoryEvent' }
+    CaseStatusResult:
+      type: object
+      required: [status]
+      properties:
+        status: { $ref: '#/components/schemas/CaseStatus' }
     ScreeningSession:
       type: object
       required: [caseId, startedAtUtc, questions, answers]

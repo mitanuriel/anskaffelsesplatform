@@ -14,6 +14,8 @@ This is **not** a production municipal case-management system. It uses synthetic
 
 The demo will use a small, visible set of seeded screening questions and routing rules. They are prototype assumptions because the real dialog tree, Guide to IT-indkøb, final status model, and final routing rules were not supplied.
 
+The demo also makes the provisional information-request and closure paths visible: an Architect or Specialist can request missing information, the Applicant can mark it supplied, and the demo Administrator can close a Ready to close case. These are prototype workflow assumptions, not role-authorized municipal operations.
+
 ## Chosen architecture
 
 To make a credible working product in 10-14 hours, use a single ASP.NET Core host with:
@@ -77,7 +79,9 @@ The CI workflow generates OpenCover coverage reports with the existing Coverlet 
 
 The initial feature-branch CI result proved the configuration in PR #6: its Quality Gate passed with no new issues or hotspots. Its `0.0%` coverage-on-new-code value applies only to the 20 changed configuration/documentation lines in that PR; it is not the application's overall test coverage.
 
-The post-release `main` analysis has `70.9%` overall coverage, 0 open Security issues, 0 open Reliability issues, 25 Maintainability issues, no Security Hotspots, and a Security rating of A. The Security/Reliability findings and the two temporary new-code findings discovered during their remediation were fixed and verified through PR #11 and release PR #13. The resulting `main` Quality Gate failed only because the existing Sonar way condition requires `80.0%` coverage on new code while one of three changed `Program.cs` startup lines was uncovered (`66.7%`). PR #14 verified a focused InMemory integration test for that real non-relational startup path, without lowering the condition or creating a repository-specific threshold. Because that PR changes only test/documentation code, its passing Sonar result reports `0.0%` coverage on new code; the next `main` analysis after an owner-controlled release will measure the original startup lines. The evidence ledger is `specs/002-static-analysis/sonar-triage.md`. Static analysis remains an additional review signal; it does not replace specification review, tests, or manual verification.
+The post-release `main` analysis after PR #13 had `70.9%` overall coverage, 0 open Security issues, 0 open Reliability issues, 25 Maintainability issues, no Security Hotspots, and a Security rating of A. Its Quality Gate failed only because the existing Sonar way condition required `80.0%` coverage on new code while one of three changed `Program.cs` startup lines was uncovered (`66.7%`). PR #14 verified a focused InMemory integration test for that real non-relational startup path, without lowering the condition or creating a repository-specific threshold. After the owner merged release PR #16, the `main` SonarQube Cloud check passed its Quality Gate with `100.0%` coverage on new code, resolving that coverage condition. No Sonar condition or repository-specific threshold was changed; SA-T07 remains open. The evidence ledger is `specs/002-static-analysis/sonar-triage.md`. Static analysis remains an additional review signal; it does not replace specification review, tests, or manual verification.
+
+`specs/003-dynamic-analysis/` records a proposed, separate DAST feature for a passive OWASP ZAP baseline scan of an ephemeral non-production application target. It is specification-only: no DAST workflow, scanner action, secret, permission, externally reachable environment, or merge-blocking policy is configured yet.
 
 ## Branching strategy
 

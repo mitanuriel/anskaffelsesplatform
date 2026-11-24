@@ -49,6 +49,9 @@ The initial public API is described in `contracts/openapi.yaml`. The UI may call
 - Unit test: incomplete required checklist blocks task completion.
 - Unit test: last required task completion moves the case to Ready to close.
 - Integration test: submit case, complete screening, retrieve case detail.
+- Integration test: list case summaries through the documented `GET /api/v1/cases` contract.
+- Integration test: Architect and Specialist information requests enter Waiting for information and resume the specified workflow when the Applicant supplies information.
+- Integration test: a Ready to close case is closed through the demo Administrator workflow and records its history event.
 
 ## Delivery infrastructure and Git flow
 

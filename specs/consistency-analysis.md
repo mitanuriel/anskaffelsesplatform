@@ -1,0 +1,163 @@
+# Consistency Analysis and Implementation Coverage Matrix
+
+**Project:** VejleProcurement / Anskaffelsesplatform
+**Analysis date:** 24 November 2026
+**Scope:** the actual repository's specifications, decision records, code, tests, Docker/CI configuration, README, and logbook. The project report and report-generation files were deliberately excluded.
+
+## Executive conclusion
+
+The core MVP is coherent and substantially implemented: an applicant submits a case; an architect completes a seeded screening; deterministic routing creates role-owned tasks; a specialist completes the required checklist; and the case view displays progress. The source, tests, migrations, Dockerfile, and CI workflow support that vertical slice.
+
+The repository is not fully consistent. The active P1 gaps are confirmed comments, administrator/departmental-super-user capabilities, and a currently enforced SonarCloud coverage threshold that has no matching approved policy. The shared application-shell prototype notice is also still missing. The former API and lifecycle inconsistencies have been resolved and are recorded below.
+
+The static-analysis feature is implemented in CI and documentation. PR #20 initially failed its SonarCloud check at **63.0% new-code coverage** against an enforced **80%** condition. Follow-up commit `48d495e` passed all PR checks, including SonarCloud at **83.5% new-code coverage**, but the check also reports two new issues that require triage. The dynamic-analysis feature is intentionally specification-only; its implementation tasks remain open.
+
+## Evidence and interpretation
+
+### Reviewed artifacts
+
+| Area | Sources reviewed |
+|---|---|
+| Product/governance | `specs/constitution.md`, `docs/requirements-decision-log.md`, `docs/logbook.md`, `README.md` |
+| MVP specification | `specs/001-procurement-mvp/spec.md`, `plan.md`, `tasks.md`, `data-model.md`, `contracts/openapi.yaml` |
+| Quality features | `specs/002-static-analysis/*`, `specs/003-dynamic-analysis/*`, `.github/workflows/ci.yml`, Docker assets |
+| Implementation/evidence | `src/`, `tests/`, migrations, Dockerfile, docker compose configuration, and startup script |
+
+No report or report-generation artifact was consulted or used as evidence for this document.
+
+### Coverage classifications
+
+| Classification | Meaning |
+|---|---|
+| **Covered** | Requirement has a corresponding implementation and at least source-level test/evidence mapping. |
+| **Partial** | A meaningful subset is implemented, but a stated behaviour, contract, or verification is missing. |
+| **Deferred by MVP boundary** | Deliberately outside the two-day prototype; this is not production coverage. |
+| **Planned only** | A later specification exists but its delivery task is open. |
+| **Not covered** | No implementation or explicit approved deferral was found. |
+
+Coverage is based on source inspection and the current verification run. After an initial non-interactive invocation left processes without a final result, the processes were stopped and restarted in one serial interactive session. The current solution build and full xUnit suite both completed successfully. Historical evidence in `docs/logbook.md` remains supplementary rather than a substitute for that result.
+
+## Specification consistency findings
+
+Priority: **P1** requires a requirement/behaviour decision before the MVP can be treated as internally consistent; **P2** is material traceability or scope debt; **P3** is a quality/documentation discrepancy.
+
+### Resolved in this increment
+
+| ID | Resolution | Verification evidence |
+|---|---|---|
+| C-01 | Implemented `GET /api/v1/cases` using `CaseQueryService.GetSummariesAsync`, returning the documented `CaseSummary` shape. | `CaseOverviewEndpointTests.Get_returns_case_summaries_matching_the_documented_contract` passed. |
+| C-02 | Added the Architect and Specialist information-request workflows, Applicant resumption, history events, queue handling, API routes, and demo UI controls. A specialist-requested task becomes `WaitingForInformation` and is reopened when information is supplied. | AC-06 is specified and `CaseLifecycleEndpointTests` covers both paths; domain tests cover the transition and task guard. |
+| C-03 | Added the demo Administrator closure workflow, API route, UI control, history event, FR-015, and AC-07. | `CaseLifecycleEndpointTests.Ready_to_close_case_can_be_closed_through_the_demo_workflow` passed. |
+| C-07 | Created this canonical requirement-to-component-to-test matrix, including current verification results, to make the evidence trail inspectable. | Requirement, source component, named test/evidence, and coverage status are mapped below. |
+| C-10 | Task status `WaitingForInformation` is now a reachable workflow state rather than an unused enum/API value. | Specialist information-request integration test passed. |
+
+### Open findings
+
+| ID | Priority | Finding | Evidence | Required resolution |
+|---|---|---|---|---|
+| C-04 | P1 | Comments are a confirmed retained-data need but have no MVP implementation or explicit exclusion. | Decision-log R-02 says cases retain comments; no Comment entity, migration, service, UI, endpoint, FR, AC, or task exists. | Add a comment capability with case/task scope and access rules, or record an explicit MVP deferral that amends the retained-data claim. |
+| C-05 | P1 | Administrative/super-user need is only partly represented by a demo persona. | Decision-log R-07 requires IT administration and departmental super-user task management. The demo Administrator can close a case, but there is no configuration, assignment, or task-management capability and no departmental super-user flow. | Decide the minimum admin/super-user actions for this MVP, implement them with a non-demo security model when appropriate, or explicitly defer R-07 with stakeholder acceptance. |
+| C-06 | P2 | The application-shell boundary requirement is not met globally. | MVP NFR requires prototype/demo limitations “in the application shell.” `MainLayout.razor` contains only `@Body`; notices are page-specific and `CaseOverview.razor` has none. | Add a shared, accessible prototype-boundary notice to the layout, or narrow the NFR to named pages and test it. |
+| C-08 | P2 | The confirmed configurable municipal dialogue tree is narrowed to seeded data without a clear customer-accepted MVP variance. | Decision-log R-03 says configurable dialogue tree; D-03, MVP plan decision 3, and code use EF seed configuration without an admin workflow. The real dialogue tree is intentionally unavailable. | Treat the seeded configuration as a documented demo variance; obtain acceptance of the MVP boundary and state who/version-controls the real configuration later. |
+| C-09 | P2 | SQL Server remains the stated target while the implementation is SQLite-specific. | Project decision evidence names SQL Server as target with SQLite in development; Infrastructure registers `UseSqlite`, only Sqlite is referenced, and no target-database migration/compatibility plan is active. | Explicitly state “SQLite-only course prototype” or add a planned SQL Server compatibility increment. Do not imply target-database coverage. |
+| C-11 | P1 | The delivered SonarCloud gate enforces an 80% new-code threshold while the approved static-analysis documents say no repository quality threshold is owner-approved and SA-T07 remains open. | PR #20 initially failed at 63.0%; follow-up commit `48d495e` passed at 83.5%. The actual external gate remains 80%, while `specs/002-static-analysis/tasks.md` leaves threshold policy SA-T07 unchecked. | The project owner must either approve and document the 80% threshold (including scope/exceptions/merge effect) or change the external gate through the separate approved configuration process. |
+| C-12 | P2 | The passing follow-up SonarCloud result reports two new issues, but their item-level details were not available through the unauthenticated non-main-branch API and the check emitted no annotations. | SonarCloud's passing result for `48d495e` reports “2 New issues”, 0 security hotspots, 83.5% coverage, and 0.0% duplication. The public issue API rejects non-main branch access without organization authorization. | A project owner with SonarCloud access must triage each issue as fixed, accepted with rationale, or follow-up work and record the result. Do not represent this run as zero-new-issue evidence. |
+
+## Requirement and implementation coverage — procurement MVP
+
+The matrix covers the behavioural requirements in `specs/001-procurement-mvp/spec.md`. The complete suite was re-executed successfully after these changes: **11 domain tests and 20 integration tests passed**.
+
+| Requirement | Implementation coverage | Source evidence | Test/evidence mapping | Status |
+|---|---|---|---|---|
+| FR-01 — validated draft/submission | Applicant form collects initials, system name, purpose and submits through `CaseSubmissionService`; server validates the three required fields. | `Home.razor`, `CaseSubmissionService.cs`, `ProcurementCase.cs`, `CaseEndpoints.cs` | `CaseSubmissionEndpointTests.Post_with_required_case_details_creates_a_submitted_case`; invalid-details test | **Covered** |
+| FR-02 — unique case number and Submitted status | `GuidCaseNumberGenerator` creates a human-readable `VK-YYYY-...` number; the DB enforces unique `CaseNumber`; submission transitions Draft → Submitted. | `ICaseNumberGenerator.cs`, `ProcurementDbContext.cs`, `ProcurementCase.cs` | Submission endpoint test checks pattern, status, and persisted history. No collision/concurrency test was found. | **Partial** |
+| FR-03 — optional intake data retained | DTO, entity, EF mapping, API schema, and UI carry department/location, supplier, data categories, budget, and timeline. Negative budget is rejected. | `CreateProcurementCaseCommand.cs`, `ProcurementCase.cs`, `ProcurementDbContext.cs`, `Home.razor`, OpenAPI contract | Submission test supplies optional values but does not assert their persisted values; no field-length/boundary tests found. | **Partial** |
+| FR-04 — saved seeded screening | Architect page starts screening, saves answers, and completes all active seeded questions; answers persist. | `ArchitectScreening.razor`, `ScreeningWorkflowService.cs`, `ScreeningSession.cs`, migrations/configuration | `ScreeningWorkflowEndpointTests.Start_save_and_complete_persists_the_screening_answers`; `ScreeningSessionTests` | **Covered** |
+| FR-05 — deterministic once-only routing | Seeded rule set is stored in EF configuration; planner filters duplicate rule keys; database has unique `(CaseId, RuleKey)`. | `PrototypeScreeningConfiguration`, `ScreeningTaskPlanner`, `ProcurementDbContext`, workflow service | Planner idempotency test; screening endpoint retry test | **Covered** for four demo rules only |
+| FR-06 — Governance review / Ready to close after screening | Completion selects GovernanceReview when matching tasks exist and ReadyToClose if none match. | `ScreeningWorkflowService.CompleteAsync`, `ProcurementCase.CompleteScreening` | No-match screening integration test; `ProcurementCaseTests` | **Covered** |
+| FR-07 — role-owned open queue | Query filters open tasks by `GovernanceRole`; queue UI filters the selected demo specialist role. It is not access control. | `EfTaskWorkflowStore`, `TaskWorkflowService`, `SpecialistQueue.razor` | `TaskWorkflowEndpointTests.Queue_is_role_scoped...` | **Covered** within the demo-persona boundary |
+| FR-08 — checklist completion guard | Required incomplete checklist items reject task completion; UI enables checklist completion. | `GovernanceTask.Complete`, `TaskWorkflowService`, `SpecialistQueue.razor` | `GovernanceTaskTests`; task-workflow integration test | **Covered** |
+| FR-09 — case Ready to close after required tasks | Completing the last required task moves GovernanceReview → ReadyToClose and records history. | `TaskWorkflowService.CompleteAsync`, `ProcurementCase.MarkReadyToClose` | Task-workflow integration test | **Covered** |
+| FR-10 — transparent case detail | Case detail contains status, next role, task count/tasks and due dates, screening summary, and history; it does not render answer comments/notes. | `CaseQueryService`, `CaseDetail.razor`, `ScreeningWorkflowService` | Task-workflow integration test asserts core DTO fields; page navigation tests prove routes. No complete rendered AC-04 assertion was found. | **Partial** |
+| FR-11 — history events | Events are written on submission, screening start/completion, and all implemented state changes. | `ProcurementCase.cs`, workflow services, DbContext | Submission/screening/task integration tests assert selected events. No focused test covers every required event/transition. | **Partial** |
+| FR-12 — document-reference metadata only | Case-detail UI and `DocumentReferenceService` validate and persist display name, type, and external reference; no file content is uploaded. | `CaseDetail.razor`, `DocumentReferenceService.cs`, `DocumentReference.cs`, EF mapping | `DocumentReferenceServiceTests` covers persist/retrieve and validation | **Covered** |
+| FR-013 / AC-05 — return to overview | Case detail and task queue link back to `/cases`; overview links to case detail. | `CaseDetail.razor`, `CaseOverview.razor`, `SpecialistQueue.razor` | Three `CaseNavigationPageTests` | **Covered** |
+| FR-014 / AC-06 — information request lifecycle | Architect and Specialist request routes enter Waiting for information; the Applicant action resumes Screening or Governance review and reopens the requesting specialist task. | `ScreeningWorkflowService`, `TaskWorkflowService`, `CaseWorkflowService`, API endpoints, Architect/Specialist/Case-detail pages | `CaseLifecycleEndpointTests`, `CaseLifecyclePageWorkflowTests`, `ProcurementCaseTests`, and `GovernanceTaskTests` | **Covered** as a demo workflow |
+| FR-015 / AC-07 — closure | Case-workflow service closes only ReadyToClose cases and records `CaseClosed`; the case detail exposes the demo Administrator action. | `CaseWorkflowService`, `CaseEndpoints`, `CaseDetail.razor`, `ProcurementCase` | Positive and premature-close `CaseLifecycleEndpointTests`; `CaseLifecyclePageWorkflowTests` exercises the page handlers. | **Covered** as a demo workflow |
+
+### MVP non-functional coverage
+
+| Requirement area | Coverage | Status |
+|---|---|---|
+| Required stack | Blazor, ASP.NET Core, EF Core, SQLite, and xUnit are present. SQL Server target compatibility is not implemented. | **Partial** |
+| Server plus form validation | Server validation exists for case submission, screening, task completion, and document-reference input; forms show errors. | **Covered** for implemented flows |
+| Synthetic data/no secrets | Demo seed data and demo notices are present; no secret value was found in reviewed sources. | **Covered by source review** |
+| Application-shell prototype notice | Notices are not rendered in `MainLayout`/`App`; see C-06. | **Partial** |
+| Accessibility labels/text status equivalent | The reviewed forms have labels and text status. No repository-wide accessibility audit or automated test exists. | **Partial** |
+| Docker reproducibility/persisted development SQLite | Docker build runs tests before publish; development startup runs tests and Compose uses a named volume. Docker runtime verification was not rerun for this application/workflow change. | **Covered in configuration; Docker not rerun** |
+| CI on push/PR with build/test/image | CI configuration restores, builds Release, tests with coverage, uploads scanner results, then builds final image. PR #20 follow-up commit `48d495e` passed both CI jobs and the SonarCloud quality gate. | **Covered; C-11 policy and C-12 triage remain** |
+
+## Confirmed business needs outside or only partly inside the MVP
+
+| Confirmed/decision-log need | Actual treatment | Coverage status |
+|---|---|---|
+| R-01 structured intake | Implemented through FR-01 to FR-03. | **Covered** |
+| R-02 retain cases, screening, tasks, statuses, comments, document information | All listed data except general comments are implemented. | **Partial — C-04** |
+| R-03 configurable dialogue tree | Four data-seeded demonstration questions/rules; no configuration management UI or owner workflow. | **Deferred by MVP boundary, acceptance needed — C-08** |
+| R-04 governance tasks with deadlines/checklists/evidence | Seed rules create deadline/checklist tasks; document reference is case-scoped metadata, not task-scoped evidence. | **Partial** |
+| R-05 applicant/specialist/coordinator transparency | Case detail, role queue, and case overview implement the demonstration flow. There is no real identity/permission model. | **Covered for demo; deferred for real users** |
+| R-06 initials important; other intake data optional initially | D-02 and FR-01 to FR-03 implement this decision. | **Covered** |
+| R-07 administrator/super-user capability | Demo Administrator closes ReadyToClose cases; no IT administration or departmental super-user function exists. | **Partial — C-05** |
+| R-08 statuses not fixed | The provisional model is visibly labelled as an assumption and all documented MVP paths, including information request and closure, are implemented. | **Covered as a prototype assumption** |
+| AFA/DPIA conditions | A demo DPIA checklist item exists. AFA remains an open question without a workflow trigger. | **Partial / assumption** |
+
+## Static and dynamic analysis coverage
+
+### Static analysis (`specs/002-static-analysis`)
+
+| Requirement group | Observed implementation/evidence | Status |
+|---|---|---|
+| SA-01 to SA-03 — coverage and scanner ordering/configuration | `coverlet.runsettings` creates OpenCover reports; CI installs SonarScanner, begins analysis before Release build, runs full tests with coverage, and uploads after tests. PR #20's follow-up analysis passed at 83.5% new-code coverage. | **Covered in configuration and current run** |
+| SA-04 and SA-07 — secret and visible failure handling | CI supplies `SONAR_TOKEN` through a GitHub secret environment variable; normal workflow step failure stops the job. No token value is in the reviewed repository. | **Covered in configuration** |
+| SA-05, SA-06, SA-08, SA-10 to SA-13 — external result, baseline, and triage | Baseline/triage records and checked tasks exist. PR #20 initially failed at 63.0% coverage; follow-up `48d495e` passed the gate at 83.5%, but reports two new issues without available item-level triage evidence. | **Gate passed; issue triage pending — C-12** |
+| SA-09 — cross-document consistency | Static-analysis documents say no owner-approved threshold is enforced, but the observed SonarCloud gate enforces 80% new-code coverage. | **Contradiction — C-11** |
+| SA-14 — cover a changed application path rather than lower a threshold | `NonRelationalStartupTests` exercises the non-relational `EnsureCreatedAsync` startup path. | **Covered in source and full-suite run** |
+| SA-T07 — repository-specific quality threshold | Task remains unchecked, but the observed SonarCloud gate enforces 80% new-code coverage. | **Open task contradicted by delivered gate — C-11** |
+
+### Dynamic analysis (`specs/003-dynamic-analysis`)
+
+| Requirement group | Observed implementation/evidence | Status |
+|---|---|---|
+| DA-01 to DA-12 | Specification, plan, and staged tasks define a safe passive DAST design. No `dast.yml`, scanner, scanner dependency/action, secret, runtime target, report artifact, or enforcement policy exists. | **Planned only** |
+| DA-T01 | Specification-only increment is recorded as complete. | **Covered** |
+| DA-T02 to DA-T08 | All implementation tasks remain unchecked pending approval and a safe topology. | **Planned only; consistent with scope** |
+
+No contradiction was found between the dynamic-analysis specification and the implementation: it accurately says the feature is not delivered. It must not be described as a security scan that currently runs.
+
+## Orphans and missing evidence
+
+| Orphan | Effect |
+|---|---|
+| Comments | Confirmed need with no implementation or explicit MVP deferral. |
+| Administrator/departmental super-user operating model | Confirmed need with no usable function, authorization model, or acceptance scenario. |
+| AFA meaning/trigger | Still an open decision; no model/rule/test maps it. |
+| SQL Server target evidence | No provider/configuration/migration compatibility proof. |
+
+## Recommended resolution order
+
+1. Resolve C-11 through an owner decision: document/approve the 80% gate with its scope and exceptions, or change the external gate through the approved configuration process. Independently triage the two issues reported by the passing follow-up analysis (C-12).
+2. Record a stakeholder-approved MVP variance for comments, admin/super-user management, seeded configuration, and SQL Server portability—or implement the minimum required capability.
+3. Move the prototype-boundary notice into `MainLayout` and add a rendered route test.
+4. Define AFA meaning/trigger before adding any rule or checklist that represents it.
+
+## Verification record for this review
+
+| Check | Result |
+|---|---|
+| Specification/decision/code/test/CI review | **PASS** — performed against the actual VejleProcurement repository. |
+| Project reports | **NOT USED** — excluded from scope. |
+| Current `dotnet build VejleProcurement.sln --no-restore --configuration Release -m:1 --disable-build-servers -p:UseSharedCompilation=false -v:minimal` | **PASS** — 0 warnings, 0 errors. |
+| Current `dotnet test VejleProcurement.sln --no-build --no-restore --configuration Release -m:1 --disable-build-servers -v:minimal --collect:"XPlat Code Coverage" --settings tests/coverlet.runsettings --results-directory TestResults` | **PASS** — 11 domain tests and 20 integration tests; OpenCover reports generated. |
+| PR #20 remote build/test/container jobs | **PASS** — follow-up commit `48d495e` completed both push and pull-request `Continuous integration` jobs successfully. |
+| PR #20 SonarCloud Code Analysis | **PASS** — follow-up commit `48d495e` passed at 83.5% new-code coverage, 0.0% duplication, and 0 security hotspots. It also reports two new issues pending individual triage (C-12). |
+| Docker/DAST runtime verification | **NOT RUN locally** — CI image build passed on PR #20; no DAST exists by design. |

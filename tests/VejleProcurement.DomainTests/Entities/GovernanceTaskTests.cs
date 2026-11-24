@@ -30,6 +30,21 @@ public class GovernanceTaskTests
         Assert.NotNull(task.CompletedAtUtc);
     }
 
+    [Fact]
+    public void Request_information_pauses_task_until_information_is_supplied()
+    {
+        var task = CreateTask(new ChecklistItem(Guid.NewGuid(), "Assess DPIA requirement", true));
+
+        task.RequestInformation();
+
+        Assert.Equal(GovernanceTaskStatus.WaitingForInformation, task.Status);
+        Assert.Throws<InvalidOperationException>(() => task.Complete(DateTimeOffset.UtcNow));
+
+        task.ResumeAfterInformation();
+
+        Assert.Equal(GovernanceTaskStatus.Open, task.Status);
+    }
+
     private static GovernanceTask CreateTask(ChecklistItem item) => new(
         Guid.NewGuid(),
         Guid.NewGuid(),

@@ -21,9 +21,11 @@ builder.Services.ConfigureHttpJsonOptions(options =>
 builder.Services.AddProcurementInfrastructure(
     builder.Configuration.GetConnectionString("Procurement") ?? "Data Source=vejle-procurement.db");
 builder.Services.AddScoped<IProcurementCaseStore, EfProcurementCaseStore>();
+builder.Services.AddScoped<ICaseWorkflowStore, EfCaseWorkflowStore>();
 builder.Services.AddScoped<IDocumentReferenceStore, EfDocumentReferenceStore>();
 builder.Services.AddScoped<CaseSubmissionService>();
 builder.Services.AddScoped<CaseQueryService>();
+builder.Services.AddScoped<CaseWorkflowService>();
 builder.Services.AddScoped<DocumentReferenceService>();
 builder.Services.AddScoped<IScreeningWorkflowStore, EfScreeningWorkflowStore>();
 builder.Services.AddScoped<ScreeningWorkflowService>();
