@@ -19,7 +19,7 @@ As a contributor, I want CI to detect objective specification drift before merge
 - Offline, deterministic, and read-only.
 - No AI, secret, token, or external dependency.
 - Runs on existing push, pull-request, and manual CI triggers.
-- Uses standard-library trace data to report checker coverage to the existing analysis.
+- Uses standard-library trace data to report checker and fixture coverage to the existing analysis.
 - Does not change Sonar policy.
 
 ## Requirements

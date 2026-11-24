@@ -35,16 +35,19 @@ jobs:
           from xml.etree.ElementTree import Element, ElementTree, SubElement
 
           coverage_directory = Path(os.environ["COVERAGE_DIRECTORY"])
-          trace_report = coverage_directory / "tools.verify_spec_consistency.cover"
-          source_file = Element("file", {"path": "tools/verify_spec_consistency.py"})
-          for line_number, line in enumerate(trace_report.read_text(encoding="utf-8").splitlines(), 1):
-              if re.match(r"^\s*\d+:", line):
-                  SubElement(source_file, "lineToCover", {"lineNumber": str(line_number), "covered": "true"})
-              elif line.startswith(">>>>>>"):
-                  SubElement(source_file, "lineToCover", {"lineNumber": str(line_number), "covered": "false"})
-
           report = Element("coverage", {"version": "1"})
-          report.append(source_file)
+          for source_path, trace_name in (
+              ("tools/verify_spec_consistency.py", "tools.verify_spec_consistency.cover"),
+              ("tools/tests/test_verify_spec_consistency.py", "tools.tests.test_verify_spec_consistency.cover"),
+          ):
+              source_file = Element("file", {"path": source_path})
+              trace_report = coverage_directory / trace_name
+              for line_number, line in enumerate(trace_report.read_text(encoding="utf-8").splitlines(), 1):
+                  if re.match(r"^\s*\d+:", line):
+                      SubElement(source_file, "lineToCover", {"lineNumber": str(line_number), "covered": "true"})
+                  elif line.startswith(">>>>>>"):
+                      SubElement(source_file, "lineToCover", {"lineNumber": str(line_number), "covered": "false"})
+              report.append(source_file)
           ElementTree(report).write(
               coverage_directory / "generic-coverage.xml", encoding="utf-8", xml_declaration=True
           )
