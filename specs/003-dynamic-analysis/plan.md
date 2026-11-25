@@ -2,7 +2,7 @@
 
 ## Current-state evaluation
 
-The existing `Continuous integration` workflow runs on push, pull request, and manual dispatch. It restores dependencies, builds the solution in Release mode, runs the full xUnit suite with OpenCover coverage, uploads SonarQube Cloud analysis, and builds the final Docker image. It has no dynamic application-security scan, no scan-specific runtime target, and no DAST report.
+The existing `Continuous integration` workflow (`.github/workflows/ci.yml`) runs on push, pull request, and manual dispatch. It restores dependencies, builds the solution in Release mode, runs the full xUnit suite with OpenCover coverage, uploads SonarQube Cloud analysis, and builds the final Docker image. It intentionally has no dynamic application-security scan, scan-specific runtime target, or DAST report: those concerns are delivered by the separate `.github/workflows/dast.yml` workflow.
 
 The final image binds Kestrel internally on port `8080` and runs as the image's non-root account. The development Compose service uses HTTPS and a named local-development SQLite volume, both of which are intentionally unsuitable for DAST because the scan target must be disposable. The anonymous MVP exposes the Blazor application and its minimal `/api/v1` endpoints; real authentication and authorization are explicitly out of scope.
 

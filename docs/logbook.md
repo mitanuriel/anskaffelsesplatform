@@ -701,7 +701,8 @@ PR #11 has since been merged into `develop`. The owner has explicitly delegated 
 
 **Pending evidence**
 
-- **NOT RUN remotely:** the DAST workflow has not yet run on the feature pull request. DA-T04 through DA-T06 remain open until the remote job, uploaded artifact, and alert triage are reviewed. No alert severity is a merge-blocking policy.
+- **PASS remotely:** PR #26 commit `78c0889` completed both `Build test and containerize` runs, SonarCloud, CodeRabbit, and the independent DAST workflow. DAST run `45656422735` built the final image, started the isolated HTTPS target, completed the passive baseline, passed its sensitive-marker check, uploaded `dast-zap-baseline-45656422735` for 14 days, and removed the target, network, certificate, and SQLite data.
+- The downloaded artifact passed the sensitive-marker check. Its 17 alert references were recorded as evidence-based baseline acceptances or named follow-up work in `specs/003-dynamic-analysis/zap-triage.md`; no alert is silently ignored. DA-T04 through DA-T06 are complete. No alert severity is a merge-blocking policy.
 
 ## Log rules for future entries
 

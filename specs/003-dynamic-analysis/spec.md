@@ -2,7 +2,7 @@
 
 ## Status and purpose
 
-This is an approved delivery-quality feature. At the start of this increment no Dynamic Application Security Testing (DAST) workflow, scanner action, container image, GitHub permission, secret, or external environment was configured. The approved, limited passive baseline is documented below; it is not delivered until its implementation and verification tasks are complete.
+This is an approved delivery-quality feature. At the start of this increment no Dynamic Application Security Testing (DAST) workflow, scanner action, container image, GitHub permission, secret, or external environment was configured. The approved, limited passive baseline documented below is delivered and remotely verified; its alert dispositions and remaining follow-up work are recorded in `zap-triage.md`.
 
 The feature will add an independent runtime security signal for the ASP.NET Core web application. It complements—not replaces—xUnit behaviour tests, manual specification review, SonarQube Cloud analysis, dependency review, container review, or human security design. It is particularly useful for AI-assisted changes because it assesses the running application's externally observable behaviour instead of relying on generated source code or an agent's assessment alone.
 
