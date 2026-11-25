@@ -10,7 +10,7 @@ The core MVP is coherent and substantially implemented: an applicant submits a c
 
 The repository is not fully consistent. The active P1 gaps are administrator/departmental-super-user capabilities and a currently enforced SonarCloud coverage threshold that has no matching approved policy. General comments are explicitly deferred from the MVP, and SQLite is the declared sole prototype provider; the former API, lifecycle, and application-shell inconsistencies are resolved and recorded below.
 
-The static-analysis feature is implemented in CI and documentation. PR #20 initially failed its SonarCloud check at **63.0% new-code coverage** against an enforced **80%** condition. Follow-up commit `48d495e` passed all PR checks, including SonarCloud at **83.5% new-code coverage**, but the check also reports two new issues that require triage. CI now also runs an offline, deterministic consistency gate for declared specification relationships; it is intentionally narrower than human semantic review. The dynamic-analysis feature is intentionally specification-only; its implementation tasks remain open.
+The static-analysis feature is implemented in CI and documentation. PR #20 initially failed its SonarCloud check at **63.0% new-code coverage** against an enforced **80%** condition. Follow-up commit `48d495e` passed all PR checks, including SonarCloud at **83.5% new-code coverage**, but the check also reports two new issues that require triage. CI now also runs an offline, deterministic consistency gate for declared specification relationships; it is intentionally narrower than human semantic review. The dynamic-analysis feature is now independently delivered and remotely verified as a passive, anonymous baseline; its alert dispositions and future security-header/session follow-up tasks are recorded separately.
 
 ## Evidence and interpretation
 
@@ -137,11 +137,11 @@ The matrix covers the behavioural requirements in the archived MVP record at `sp
 
 | Requirement group | Observed implementation/evidence | Status |
 |---|---|---|
-| DA-01 to DA-12 | Specification, plan, and staged tasks define a safe passive DAST design. No `dast.yml`, scanner, scanner dependency/action, secret, runtime target, report artifact, or enforcement policy exists. | **Planned only** |
-| DA-T01 | Specification-only increment is recorded as complete. | **Covered** |
-| DA-T02 to DA-T08 | All implementation tasks remain unchecked pending approval and a safe topology. | **Planned only; consistent with scope** |
+| DA-01 to DA-12 | `.github/workflows/dast.yml` is separate from CI and uses an official pinned ZAP image, an internal dedicated Docker network, a fresh unmounted SQLite database, a workflow-generated self-signed HTTPS target, a bounded readiness check, 14-day redacted reports, and unconditional cleanup. It has `contents: read` only and no GitHub secret. PR #26 run `45656422735` completed all DAST stages successfully, and the downloaded artifact passed the sensitive-marker check. | **Delivered and remotely verified; informational alert follow-up remains** |
+| DA-T01 to DA-T06 | Specification, approval, local target/failure-path evidence, remote workflow evidence, alert triage, and cross-document review are recorded. | **Covered** |
+| DA-F01 to DA-F06, DA-T07 to DA-T08 | CSP, cross-origin, permissions, cookie, response-header, and form-handler reviews remain explicit follow-up work. Blocking policy and active/authenticated scans remain deferred. | **Open future scope; no current merge enforcement** |
 
-No contradiction was found between the dynamic-analysis specification and the implementation: it accurately says the feature is not delivered. It must not be described as a security scan that currently runs.
+No contradiction was found between the dynamic-analysis specification and the implementation. It is remotely verified as a passive baseline, and it must not be described as a severity-based merge policy or as active/authenticated/production scanning.
 
 ### Continuous specification consistency (`specs/005-continuous-spec-consistency`)
 
@@ -178,4 +178,4 @@ The gate does not infer semantic contradictions, municipal policy, or requiremen
 | Current `dotnet test VejleProcurement.sln --no-build --no-restore --configuration Release -m:1 --disable-build-servers -v:minimal --collect:"XPlat Code Coverage" --settings tests/coverlet.runsettings --results-directory TestResults` | **PASS** — 11 domain tests and 24 integration tests; OpenCover reports generated. |
 | PR #20 remote build/test/container jobs | **PASS** — follow-up commit `48d495e` completed both push and pull-request `Continuous integration` jobs successfully. |
 | PR #20 SonarCloud Code Analysis | **PASS** — follow-up commit `48d495e` passed at 83.5% new-code coverage, 0.0% duplication, and 0 security hotspots. It also reports two new issues pending individual triage (C-12). |
-| Docker/DAST runtime verification | **NOT RUN locally** — CI image build passed on PR #20; no DAST exists by design. |
+| Docker/DAST runtime verification | **PASS** — local target/readiness/scan/failure-path checks passed, and PR #26 run `45656422735` passed its isolated final-image HTTPS scan, redaction check, artifact upload, and cleanup. |
