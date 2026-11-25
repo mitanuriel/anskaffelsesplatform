@@ -2,7 +2,7 @@
 
 ## Current-state evaluation
 
-The existing `Continuous integration` workflow runs on push, pull request, and manual dispatch. It restores dependencies, builds the solution in Release mode, runs the full xUnit suite with OpenCover coverage, uploads SonarQube Cloud analysis, and builds the final Docker image. It has no dynamic application-security scan, no scan-specific runtime target, and no DAST report.
+The existing `Continuous integration` workflow (`.github/workflows/ci.yml`) runs on push, pull request, and manual dispatch. It restores dependencies, builds the solution in Release mode, runs the full xUnit suite with OpenCover coverage, uploads SonarQube Cloud analysis, and builds the final Docker image. It intentionally has no dynamic application-security scan, scan-specific runtime target, or DAST report: those concerns are delivered by the separate `.github/workflows/dast.yml` workflow.
 
 The final image binds Kestrel internally on port `8080` and runs as the image's non-root account. The development Compose service uses HTTPS and a named local-development SQLite volume, both of which are intentionally unsuitable for DAST because the scan target must be disposable. The anonymous MVP exposes the Blazor application and its minimal `/api/v1` endpoints; real authentication and authorization are explicitly out of scope.
 
@@ -28,9 +28,17 @@ The target uses one of two safe, implementation-validated topologies:
 
 The implementation must prove the selected topology in CI. It must not assume that `localhost` inside an arbitrary scanner container refers to the GitHub Actions runner or the target container.
 
+## Approved delivery parameters
+
+The owner approved this initial delivery on 25 November 2026. The workflow uses the official OWASP ZAP OCI image pinned to `ghcr.io/zaproxy/zaproxy@sha256:9624669db72f54d86c4b46a7064518bd9bf79d8c61a4c31befa9923489f328af`. The digest was inspected against the registry before use; the workflow never follows the mutable `stable` tag.
+
+`.github/workflows/dast.yml` is independent of `.github/workflows/ci.yml`, runs for pull requests, pushes to `develop`, and manual dispatch, and has `contents: read` as its only GitHub permission. It builds the final image under test, starts it on a dedicated run-specific Docker network without a published host port, and uses the target container's internal name for both readiness and scanning. The target receives `Data Source=/tmp/vejle-procurement-dast.db`; it has no database volume, so the fresh database is removed when the target container is removed. A workflow-generated self-signed certificate and random PFX password are mounted read-only only for the target's disposable HTTPS endpoint; the scanner accepts that certificate only inside the same private network.
+
+The workflow writes an HTML and JSON ZAP report, checks both files for credential and connection-string markers, and uploads them for 14 days. It runs cleanup with `always()` semantics. ZAP's documented baseline result codes `1` and `2` indicate completed alert/warning results and are preserved as informational baseline evidence; code `3` or another unexpected code is an execution failure and fails the job. This distinction keeps scanner findings reviewable without turning the first baseline into a severity-based merge policy.
+
 ## Delivery approach
 
-1. **Approve the tool and workflow scope.** The owner approves the reviewed ZAP action/container digest, any action permissions, artifact handling, and the new GitHub Actions workflow. No secret is needed for the anonymous baseline scan.
+1. **Record the approved tool and workflow scope.** The owner approved the reviewed pinned ZAP image, the separate workflow, `contents: read` permission only, 14-day redacted report artifacts, dedicated-network topology, and anonymous passive scope. No secret is needed.
 2. **Prove the disposable target.** Build the existing final image, start it with an explicit test-only connection string and fresh temporary SQLite path, use a bounded HTTP readiness check, and confirm a scanner can reach it without public exposure. Use no named volume.
 3. **Add passive baseline DAST.** Run only the ZAP baseline/passive scan initially. Store a redacted report as an artifact and keep scanner-output failure distinct from alert findings.
 4. **Establish and triage a baseline.** Review every initial alert against the actual running application, record disposition in the logbook or a dedicated triage record, and correct scanner configuration only when the rationale is documented.

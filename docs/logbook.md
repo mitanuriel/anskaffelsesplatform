@@ -643,6 +643,67 @@ PR #11 has since been merged into `develop`. The owner has explicitly delegated 
 
 - **NOT RUN:** build and xUnit tests. This increment changes documentation and specification location only; it does not alter executable code, migrations, dependencies, CI, or container configuration.
 
+### 2026-11-24 - 004 MVP shell alignment
+
+**Scope and implementation**
+
+- Created the concise active increment in `specs/004-mvp-alignment/`, using the archived MVP as its behavioural baseline rather than repeating it.
+- Resolved C-06 by moving the prototype boundary into `MainLayout` and removing redundant page-level notices. The shared notice states that data is synthetic, demo personas are not authentication, and seeded rules are not municipal policy.
+
+**Verification**
+
+- `dotnet test tests/VejleProcurement.IntegrationTests/VejleProcurement.IntegrationTests.csproj --configuration Release --no-restore --filter 'FullyQualifiedName~CaseNavigationPageTests' -m:1 --disable-build-servers -v:minimal`: **PASS — 7 integration tests**.
+- `dotnet build VejleProcurement.sln --no-restore --configuration Release -m:1 --disable-build-servers -p:UseSharedCompilation=false -v:minimal`: **PASS — 0 warnings, 0 errors**.
+- `dotnet test VejleProcurement.sln --no-build --no-restore --configuration Release -m:1 --disable-build-servers -v:minimal --collect:"XPlat Code Coverage" --settings tests/coverlet.runsettings --results-directory TestResults`: **PASS — 11 domain tests and 24 integration tests**; OpenCover reports generated.
+
+### 2026-11-25 - 005 continuous specification consistency
+
+**Owner-approved scope**
+
+- The owner approved a deterministic, offline CI gate that fails on declared structural specification violations. It runs on the existing push, pull-request, and manual workflow triggers before restore.
+- The gate does not use AI, a secret, token, external service, or a Sonar-policy change. It does not claim to replace the human semantic review recorded in `specs/consistency-analysis.md`.
+
+**Implementation**
+
+- Added concise User story and Non-functional requirements sections to each tracked non-archived increment, without changing their product behaviour.
+- Added `specs/consistency-contract.json`, `tools/verify_spec_consistency.py`, and standard-library fixtures. They validate declared files, headings, requirement/task identifiers, and safe references.
+- Added the visible `Check specification consistency` CI step before .NET setup and dependency restore.
+- The first PR run exposed an unchanged SonarCloud 80% new-code gate with no Python coverage report. The workflow now generates generic checker-and-fixture coverage from standard-library trace data and supplies it to the existing analysis; no quality-gate condition, profile, token, dependency, or external service was changed.
+
+**Verification**
+
+- `python3 tools/verify_spec_consistency.py`: **PASS**.
+- `python3 -m unittest tools/tests/test_verify_spec_consistency.py`: **PASS — 13 tests**.
+- The CI-equivalent standard-library trace collection produced valid generic coverage XML with **304/309 executable checker-and-fixture lines covered (98.4%)**.
+- **PASS:** PR #25 commit `235f0f9` passed both build/test/container jobs and SonarCloud at **98.4% new-code coverage**. The passing Sonar summary still reports two new issues, which remain the separate C-12 triage item; it does not change a quality-gate policy.
+
+### 2026-11-25 - Passive DAST implementation and local topology proof
+
+**Approved scope and implementation**
+
+- The owner approved DA-T02: the official OWASP ZAP image pinned to `ghcr.io/zaproxy/zaproxy@sha256:9624669db72f54d86c4b46a7064518bd9bf79d8c61a4c31befa9923489f328af`, a separate workflow, `contents: read` only, no secret or issue-writing permission, a dedicated Docker network, and redacted HTML/JSON reports retained for 14 days.
+- Added `.github/workflows/dast.yml` without changing `.github/workflows/ci.yml`. It builds the final application image, starts it with `Data Source=/tmp/vejle-procurement-dast.db` and no published port, waits through the scanner container on an isolated network, then runs the anonymous ZAP baseline.
+- ZAP exit codes `1` and `2` are recorded as completed informational results for triage; code `3` and unexpected codes fail the job. Report files are checked for credential and connection-string markers before upload. `always()` cleanup removes the target and network.
+
+**Local verification**
+
+- `python3 tools/verify_spec_consistency.py`: **PASS**.
+- `python3 -m unittest tools/tests/test_verify_spec_consistency.py`: **PASS — 13 tests**.
+- `docker build --target final --tag vejle-procurement-dast:local .`: **PASS — Release build 0 warnings/errors; Docker test stage passed 11 domain and 24 integration tests**.
+- The local isolated-target scan used the pinned scanner image, an unmounted `/tmp` SQLite file, no published host port, and a dedicated Docker network: **PASS — readiness succeeded, ZAP completed with exit code 2 and 8 warning categories, both reports existed, and the sensitive-marker check passed**. The target, network, SQLite data, and temporary reports were then removed.
+- The unreachable-target failure-path check: **PASS — ZAP returned exit code 3 and the dedicated network was removed by unconditional cleanup**.
+
+**HTTPS follow-up before feature integration**
+
+- The first feature-pull-request scan passed, but SonarCloud identified two clear-text internal target URLs and a world-writable report directory. The workflow is being tightened before integration: it now uses a fresh self-signed HTTPS target, keeps the certificate and its random password only within the disposable run, and prepares the scanner report directory for the pinned scanner user without world-write permission.
+- A local HTTPS topology proof passed: scanner-container readiness trusted the generated public certificate, ZAP completed against the internal HTTPS target with exit code 2, and the disposable certificate, target, network, database, and temporary reports were removed. The feature pull request will be rerun to establish the corrected remote baseline.
+- The first HTTPS feature-pull-request run scanned and uploaded the approved HTML/JSON report, then **failed visibly** because the workflow tried to remove the scanner-owned extra `zap.yaml`. The target, network, certificate, and temporary database cleanup still passed. The workflow now leaves that unuploaded file in the disposable runner workspace and restricts both redaction and artifact upload to the approved HTML/JSON files. The corrected run remains pending; this failure is not represented as a clean DAST result.
+
+**Pending evidence**
+
+- **PASS remotely:** PR #26 commit `78c0889` completed both `Build test and containerize` runs, SonarCloud, CodeRabbit, and the independent DAST workflow. DAST run `45656422735` built the final image, started the isolated HTTPS target, completed the passive baseline, passed its sensitive-marker check, uploaded `dast-zap-baseline-45656422735` for 14 days, and removed the target, network, certificate, and SQLite data.
+- The downloaded artifact passed the sensitive-marker check. Its 17 alert references were recorded as evidence-based baseline acceptances or named follow-up work in `specs/003-dynamic-analysis/zap-triage.md`; no alert is silently ignored. DA-T04 through DA-T06 are complete. No alert severity is a merge-blocking policy.
+
 ## Log rules for future entries
 
 For every meaningful work batch, record:

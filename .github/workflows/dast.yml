@@ -1,0 +1,169 @@
+name: Dynamic application security analysis
+
+on:
+  push:
+    branches: [develop]
+  pull_request:
+    branches: [develop]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  passive-zap-baseline:
+    name: Passive OWASP ZAP baseline
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      DAST_IMAGE: vejle-procurement-dast:${{ github.sha }}
+      ZAP_IMAGE: ghcr.io/zaproxy/zaproxy@sha256:9624669db72f54d86c4b46a7064518bd9bf79d8c61a4c31befa9923489f328af
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Build final application image
+        run: docker build --target final --tag "$DAST_IMAGE" .
+
+      - name: Start isolated disposable target
+        run: |
+          set -euo pipefail
+          network="vejle-procurement-dast-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          target="vejle-procurement-dast-target-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          certificate_directory="$(mktemp -d "$RUNNER_TEMP/vejle-procurement-dast-certificate.XXXXXX")"
+          certificate_password="$(openssl rand -hex 32)"
+
+          openssl req -x509 -newkey rsa:2048 -sha256 -nodes -days 1 \
+            -subj "/CN=$target" \
+            -addext "subjectAltName=DNS:$target" \
+            -keyout "$certificate_directory/target.key" \
+            -out "$certificate_directory/target.crt" >/dev/null 2>&1
+          openssl pkcs12 -export \
+            -out "$certificate_directory/target.pfx" \
+            -inkey "$certificate_directory/target.key" \
+            -in "$certificate_directory/target.crt" \
+            -passout "pass:$certificate_password" >/dev/null 2>&1
+          chmod 755 "$certificate_directory"
+          chmod 644 "$certificate_directory/target.crt" "$certificate_directory/target.pfx"
+
+          docker network create "$network"
+          docker run --detach \
+            --name "$target" \
+            --network "$network" \
+            --volume "$certificate_directory:/https:ro" \
+            --env ASPNETCORE_ENVIRONMENT=Development \
+            --env ASPNETCORE_URLS=https://+:8080 \
+            --env ASPNETCORE_KESTREL__CERTIFICATES__DEFAULT__PATH=/https/target.pfx \
+            --env ASPNETCORE_KESTREL__CERTIFICATES__DEFAULT__PASSWORD="$certificate_password" \
+            --env 'ConnectionStrings__Procurement=Data Source=/tmp/vejle-procurement-dast.db' \
+            "$DAST_IMAGE"
+
+          {
+            echo "DAST_NETWORK=$network"
+            echo "DAST_TARGET=$target"
+            echo "DAST_CERTIFICATE_DIRECTORY=$certificate_directory"
+          } >> "$GITHUB_ENV"
+
+      - name: Wait for internal target readiness
+        run: |
+          set -euo pipefail
+          for attempt in $(seq 1 24); do
+            if docker run --rm \
+              --network "$DAST_NETWORK" \
+              --volume "$DAST_CERTIFICATE_DIRECTORY/target.crt:/certificates/target.crt:ro" \
+              --entrypoint /usr/bin/curl \
+              "$ZAP_IMAGE" \
+              --cacert /certificates/target.crt \
+              --fail --silent --show-error --max-time 2 "https://$DAST_TARGET:8080/"; then
+              exit 0
+            fi
+
+            echo "Target is not ready yet (attempt $attempt of 24)."
+            sleep 5
+          done
+
+          docker logs "$DAST_TARGET" || true
+          echo "The disposable DAST target did not become ready within 120 seconds."
+          exit 1
+
+      - name: Run passive OWASP ZAP baseline
+        run: |
+          set -euo pipefail
+          sudo install -d -o 1000 -g 1000 -m 0755 artifacts/zap
+
+          set +e
+          docker run --rm \
+            --network "$DAST_NETWORK" \
+            --workdir /zap/wrk \
+            --volume "$PWD/artifacts/zap:/zap/wrk:rw" \
+            --entrypoint /zap/zap-baseline.py \
+            "$ZAP_IMAGE" \
+            -t "https://$DAST_TARGET:8080/" \
+            -m 1 \
+            -T 3 \
+            -s \
+            -z '-config connection.sslAcceptAllCerts=true' \
+            -r zap-baseline.html \
+            -J zap-baseline.json
+          scan_exit_code=$?
+          set -e
+
+          case "$scan_exit_code" in
+            0)
+              echo "Passive baseline completed without configured alerts."
+              ;;
+            1|2)
+              echo "Passive baseline completed with findings. They are informational until the baseline is triaged."
+              ;;
+            3)
+              echo "ZAP reported a scan execution failure."
+              exit 3
+              ;;
+            *)
+              echo "ZAP returned unexpected exit code $scan_exit_code."
+              exit "$scan_exit_code"
+              ;;
+          esac
+
+      - name: Reject reports containing sensitive markers
+        if: always()
+        run: |
+          set -euo pipefail
+          report_files=(artifacts/zap/zap-baseline.html artifacts/zap/zap-baseline.json)
+          if [ ! -f "${report_files[0]}" ] || [ ! -f "${report_files[1]}" ]; then
+            echo "No scanner report was produced to inspect."
+            exit 0
+          fi
+
+          if grep --recursive --ignore-case --quiet --extended-regexp \
+            '(authorization:|bearer[[:space:]]+|password=|data[[:space:]_]?source=|sonar_token|certificate_password)' \
+            "${report_files[@]}"; then
+            sudo rm -f "${report_files[@]}"
+            echo "A sensitive marker was found in the scanner report. The report was removed and will not be uploaded."
+            exit 1
+          fi
+
+      - name: Upload redacted ZAP reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dast-zap-baseline-${{ github.run_id }}
+          path: |
+            artifacts/zap/zap-baseline.html
+            artifacts/zap/zap-baseline.json
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Remove disposable DAST resources
+        if: always()
+        run: |
+          if [ -n "${DAST_TARGET:-}" ]; then
+            docker rm --force "$DAST_TARGET" || true
+          fi
+          if [ -n "${DAST_NETWORK:-}" ]; then
+            docker network rm "$DAST_NETWORK" || true
+          fi
+          if [ -n "${DAST_CERTIFICATE_DIRECTORY:-}" ]; then
+            rm -rf "$DAST_CERTIFICATE_DIRECTORY"
+          fi

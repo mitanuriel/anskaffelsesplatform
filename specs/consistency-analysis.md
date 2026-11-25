@@ -1,16 +1,16 @@
 # Consistency Analysis and Implementation Coverage Matrix
 
 **Project:** VejleProcurement / Anskaffelsesplatform
-**Analysis date:** 24 November 2026
+**Analysis date:** 25 November 2026
 **Scope:** the actual repository's specifications, decision records, code, tests, Docker/CI configuration, README, and logbook. The project report and report-generation files were deliberately excluded.
 
 ## Executive conclusion
 
 The core MVP is coherent and substantially implemented: an applicant submits a case; an architect completes a seeded screening; deterministic routing creates role-owned tasks; a specialist completes the required checklist; and the case view displays progress. The source, tests, migrations, Dockerfile, and CI workflow support that vertical slice.
 
-The repository is not fully consistent. The active P1 gaps are administrator/departmental-super-user capabilities and a currently enforced SonarCloud coverage threshold that has no matching approved policy. The shared application-shell prototype notice is also still missing. General comments are explicitly deferred from the MVP, and SQLite is now the declared sole prototype provider; the former API and lifecycle inconsistencies are also resolved and recorded below.
+The repository is not fully consistent. The active P1 gaps are administrator/departmental-super-user capabilities and a currently enforced SonarCloud coverage threshold that has no matching approved policy. General comments are explicitly deferred from the MVP, and SQLite is the declared sole prototype provider; the former API, lifecycle, and application-shell inconsistencies are resolved and recorded below.
 
-The static-analysis feature is implemented in CI and documentation. PR #20 initially failed its SonarCloud check at **63.0% new-code coverage** against an enforced **80%** condition. Follow-up commit `48d495e` passed all PR checks, including SonarCloud at **83.5% new-code coverage**, but the check also reports two new issues that require triage. The dynamic-analysis feature is intentionally specification-only; its implementation tasks remain open.
+The static-analysis feature is implemented in CI and documentation. PR #20 initially failed its SonarCloud check at **63.0% new-code coverage** against an enforced **80%** condition. Follow-up commit `48d495e` passed all PR checks, including SonarCloud at **83.5% new-code coverage**, but the check also reports two new issues that require triage. CI now also runs an offline, deterministic consistency gate for declared specification relationships; it is intentionally narrower than human semantic review. The dynamic-analysis feature is now independently delivered and remotely verified as a passive, anonymous baseline; its alert dispositions and future security-header/session follow-up tasks are recorded separately.
 
 ## Evidence and interpretation
 
@@ -20,7 +20,8 @@ The static-analysis feature is implemented in CI and documentation. PR #20 initi
 |---|---|
 | Product/governance | `specs/constitution.md`, `docs/requirements-decision-log.md`, `docs/logbook.md`, `README.md` |
 | Archived MVP record | `specs/archive/mvp/spec.md`, `plan.md`, `tasks.md`, `data-model.md`, `contracts/openapi.yaml` |
-| Quality features | `specs/002-static-analysis/*`, `specs/003-dynamic-analysis/*`, `.github/workflows/ci.yml`, Docker assets |
+| Active MVP alignment | `specs/004-mvp-alignment/spec.md`, `plan.md`, `tasks.md` |
+| Quality features | `specs/002-static-analysis/*`, `specs/003-dynamic-analysis/*`, `specs/005-continuous-spec-consistency/*`, `specs/consistency-contract.json`, `tools/verify_spec_consistency.py`, `.github/workflows/ci.yml`, Docker assets |
 | Implementation/evidence | `src/`, `tests/`, migrations, Dockerfile, docker compose configuration, and startup script |
 
 No report or report-generation artifact was consulted or used as evidence for this document.
@@ -45,7 +46,7 @@ Priority: **P1** requires a requirement/behaviour decision before the MVP can be
 
 | ✅ Resolved implementation tasks | 🔴 Owner decisions required (P1) | 🟠 Follow-up / scope work (P2) | Total tracked items |
 |---:|---:|---:|---:|
-| 7 | 2 | 3 | 12 |
+| 8 | 2 | 2 | 12 |
 
 The icons are a visual status key: **✅ Resolved** means the stated remediation is implemented and verified; **🔴 Owner decision required** means implementation would set policy or product scope; **🟠 Follow-up / scope work** means the evidence gap or prototype variance still needs a documented resolution.
 
@@ -57,7 +58,8 @@ The icons are a visual status key: **✅ Resolved** means the stated remediation
 | ✅ | C-02 | The initial lifecycle specification required an information-request path. | Added Architect and Specialist information requests, Applicant resumption, history events, queue handling, API routes, and demo UI controls. A specialist-requested task becomes `WaitingForInformation` and is reopened when information is supplied. | AC-06 is specified; `CaseLifecycleEndpointTests` covers both paths; domain tests cover the transition and task guard. |
 | ✅ | C-03 | The case lifecycle had no specified closure path. | Added the demo Administrator closure workflow, API route, UI control, history event, FR-015, and AC-07. | `CaseLifecycleEndpointTests.Ready_to_close_case_can_be_closed_through_the_demo_workflow` passed. |
 | ✅ | C-04 | General comments were a confirmed retained-data need but had no MVP implementation or explicit exclusion. | The owner deferred general case/task comments from the MVP in D-12. The existing optional `ScreeningAnswer.Comment` remains answer-specific context, not a comment facility. | D-12, archived MVP out-of-scope boundary, data-model clarification, T-023, README, and logbook agree. |
-| ✅ | C-07 | Requirement-to-implementation-to-test traceability was not centralised. | Created this canonical requirement-to-component-to-test matrix, including current verification results. | The matrices below map each requirement to source components, named test/evidence, and a coverage status. |
+| ✅ | C-06 | The application-shell boundary requirement was not met globally. | Moved the prototype boundary to `MainLayout` as the single app-wide notice and removed redundant page-level copies. | MA-01 and `CaseNavigationPageTests.Shared_layout_renders_the_prototype_notice_on_every_tested_route` passed for `/`, `/cases`, `/tasks`, and `/not-found`. |
+| ✅ | C-07 | Requirement-to-implementation-to-test traceability was not centralised. | Created this canonical matrix and added the deterministic `005` gate for declared structural relationships. | The matrices map requirements to evidence; `tools/verify_spec_consistency.py` checks declared files, headings, identifiers, and references. |
 | ✅ | C-09 | SQL Server was stated as a target while the implementation was SQLite-specific. | The owner declared SQLite the course prototype's sole supported persistence provider in D-13. No SQL Server portability claim remains. | D-13, archived MVP NFR/plan, T-023, README, and logbook agree. |
 | ✅ | C-10 | `WaitingForInformation` existed as an unused enum/API state. | Made the status a reachable workflow state through the Specialist information-request flow. | Specialist information-request integration test passed. |
 
@@ -66,14 +68,13 @@ The icons are a visual status key: **✅ Resolved** means the stated remediation
 | Status | Task | Priority | Gap, orphan, or contradiction | Evidence | Required next action |
 |---|---|---|---|---|---|
 | 🔴 Owner decision | C-05 | P1 | **Gap:** the administrative/super-user need is only partly represented by a demo persona. | Decision-log R-07 requires IT administration and departmental super-user task management. The demo Administrator can close a case, but there is no configuration, assignment, or task-management capability and no departmental super-user flow. | Decide the minimum admin/super-user actions for this MVP, implement them with a non-demo security model when appropriate, or explicitly defer R-07 with stakeholder acceptance. |
-| 🟠 Follow-up | C-06 | P2 | **Gap:** the application-shell boundary requirement is not met globally. | MVP NFR requires prototype/demo limitations “in the application shell.” `MainLayout.razor` contains only `@Body`; notices are page-specific and `CaseOverview.razor` has none. | Add a shared, accessible prototype-boundary notice to the layout, or narrow the NFR to named pages and test it. |
 | 🟠 Scope decision | C-08 | P2 | **Contradiction:** the confirmed configurable municipal dialogue tree is narrowed to seeded data without a clear customer-accepted MVP variance. | Decision-log R-03 says configurable dialogue tree; D-03, MVP plan decision 3, and code use EF seed configuration without an admin workflow. The real dialogue tree is intentionally unavailable. | Treat the seeded configuration as a documented demo variance; obtain acceptance of the MVP boundary and state who/version-controls the real configuration later. |
 | 🔴 Owner decision | C-11 | P1 | **Contradiction:** the delivered SonarCloud gate enforces an 80% new-code threshold while the approved static-analysis documents say no repository quality threshold is owner-approved and SA-T07 remains open. | PR #20 initially failed at 63.0%; follow-up commit `48d495e` passed at 83.5%. The actual external gate remains 80%, while `specs/002-static-analysis/tasks.md` leaves threshold policy SA-T07 unchecked. | The project owner must either approve and document the 80% threshold (including scope/exceptions/merge effect) or change the external gate through the separate approved configuration process. |
 | 🟠 External triage | C-12 | P2 | **Missing evidence:** the passing follow-up SonarCloud result reports two new issues, but their item-level details were unavailable through the unauthenticated non-main-branch API and the check emitted no annotations. | SonarCloud's passing result for `48d495e` reports “2 New issues”, 0 security hotspots, 83.5% coverage, and 0.0% duplication. The public issue API rejects non-main branch access without organization authorization. | A project owner with SonarCloud access must triage each issue as fixed, accepted with rationale, or follow-up work and record the result. Do not represent this run as zero-new-issue evidence. |
 
 ## Requirement and implementation coverage — procurement MVP
 
-The matrix covers the behavioural requirements in the archived MVP record at `specs/archive/mvp/spec.md`. The complete suite was re-executed successfully after the C-01 to C-03 implementation changes: **11 domain tests and 20 integration tests passed**.
+The matrix covers the behavioural requirements in the archived MVP record at `specs/archive/mvp/spec.md`. The latest complete suite passed: **11 domain tests and 24 integration tests passed**.
 
 | Requirement | Implementation coverage | Source evidence | Test/evidence mapping | Status |
 |---|---|---|---|---|
@@ -100,7 +101,7 @@ The matrix covers the behavioural requirements in the archived MVP record at `sp
 | Required stack | Blazor, ASP.NET Core, EF Core, SQLite, and xUnit are present. SQLite is the explicitly sole supported prototype provider; no SQL Server compatibility is claimed. | **Covered for the declared prototype boundary** |
 | Server plus form validation | Server validation exists for case submission, screening, task completion, and document-reference input; forms show errors. | **Covered** for implemented flows |
 | Synthetic data/no secrets | Demo seed data and demo notices are present; no secret value was found in reviewed sources. | **Covered by source review** |
-| Application-shell prototype notice | Notices are not rendered in `MainLayout`/`App`; see C-06. | **Partial** |
+| Application-shell prototype notice | `MainLayout` renders the accessible shared notice. The four-route rendered integration test verifies it on normal and not-found routes. | **Covered — C-06 resolved** |
 | Accessibility labels/text status equivalent | The reviewed forms have labels and text status. No repository-wide accessibility audit or automated test exists. | **Partial** |
 | Docker reproducibility/persisted development SQLite | Docker build runs tests before publish; development startup runs tests and Compose uses a named volume. Docker runtime verification was not rerun for this application/workflow change. | **Covered in configuration; Docker not rerun** |
 | CI on push/PR with build/test/image | CI configuration restores, builds Release, tests with coverage, uploads scanner results, then builds final image. PR #20 follow-up commit `48d495e` passed both CI jobs and the SonarCloud quality gate. | **Covered; C-11 policy and C-12 triage remain** |
@@ -136,11 +137,19 @@ The matrix covers the behavioural requirements in the archived MVP record at `sp
 
 | Requirement group | Observed implementation/evidence | Status |
 |---|---|---|
-| DA-01 to DA-12 | Specification, plan, and staged tasks define a safe passive DAST design. No `dast.yml`, scanner, scanner dependency/action, secret, runtime target, report artifact, or enforcement policy exists. | **Planned only** |
-| DA-T01 | Specification-only increment is recorded as complete. | **Covered** |
-| DA-T02 to DA-T08 | All implementation tasks remain unchecked pending approval and a safe topology. | **Planned only; consistent with scope** |
+| DA-01 to DA-12 | `.github/workflows/dast.yml` is separate from CI and uses an official pinned ZAP image, an internal dedicated Docker network, a fresh unmounted SQLite database, a workflow-generated self-signed HTTPS target, a bounded readiness check, 14-day redacted reports, and unconditional cleanup. It has `contents: read` only and no GitHub secret. PR #26 run `45656422735` completed all DAST stages successfully, and the downloaded artifact passed the sensitive-marker check. | **Delivered and remotely verified; informational alert follow-up remains** |
+| DA-T01 to DA-T06 | Specification, approval, local target/failure-path evidence, remote workflow evidence, alert triage, and cross-document review are recorded. | **Covered** |
+| DA-F01 to DA-F06, DA-T07 to DA-T08 | CSP, cross-origin, permissions, cookie, response-header, and form-handler reviews remain explicit follow-up work. Blocking policy and active/authenticated scans remain deferred. | **Open future scope; no current merge enforcement** |
 
-No contradiction was found between the dynamic-analysis specification and the implementation: it accurately says the feature is not delivered. It must not be described as a security scan that currently runs.
+No contradiction was found between the dynamic-analysis specification and the implementation. It is remotely verified as a passive baseline, and it must not be described as a severity-based merge policy or as active/authenticated/production scanning.
+
+### Continuous specification consistency (`specs/005-continuous-spec-consistency`)
+
+| Requirement group | Observed implementation/evidence | Status |
+|---|---|---|
+| SC-01 to SC-04 — structural consistency gate | `specs/consistency-contract.json` declares each non-archived increment; the standard-library checker validates required files, headings, identifiers, safe declared references, and task requirement IDs. Its 13-test suite covers normal and malformed-contract paths; CI runs it before restore and supplies a standard-library generic coverage report for the checker and fixtures to the existing analysis. PR #25 commit `235f0f9` passed both build/test/container jobs and SonarCloud at 98.4% new-code coverage. | **Covered — remote gate verified** |
+
+The gate does not infer semantic contradictions, municipal policy, or requirement sufficiency. Those remain human-reviewed in this document and the decision log.
 
 ## Orphans and missing evidence
 
@@ -153,8 +162,7 @@ No contradiction was found between the dynamic-analysis specification and the im
 
 1. Resolve C-11 through an owner decision: document/approve the 80% gate with its scope and exceptions, or change the external gate through the approved configuration process. Independently triage the two issues reported by the passing follow-up analysis (C-12).
 2. Record a stakeholder-approved MVP variance for admin/super-user management and seeded configuration—or implement the minimum required capability. Comments and SQL Server portability are already resolved as the D-12/D-13 MVP boundaries.
-3. Move the prototype-boundary notice into `MainLayout` and add a rendered route test.
-4. Define AFA meaning/trigger before adding any rule or checklist that represents it.
+3. Define AFA meaning/trigger before adding any rule or checklist that represents it.
 
 ## Verification record for this review
 
@@ -163,8 +171,11 @@ No contradiction was found between the dynamic-analysis specification and the im
 | Specification/decision/code/test/CI review | **PASS** — performed against the actual VejleProcurement repository. |
 | Project reports | **NOT USED** — excluded from scope. |
 | C-04/C-09 decision and archive alignment | **PASS** — D-12/D-13, T-023, the archived MVP record, README, logbook, and this analysis use the same explicit MVP boundaries. |
+| MA-01 shared application-shell notice | **PASS** — focused `CaseNavigationPageTests` ran 7 tests with 0 failures; the four-route notice scenario passed. |
+| SC-01 to SC-04 local gate | **PASS** — 13 standard-library tests and the real checker passed; the generated generic report contains 304 covered of 309 executable lines (98.4%). |
+| PR #25 remote structural gate | **PASS** — commit `235f0f9` passed both `Build test and containerize` jobs and SonarCloud at 98.4% new-code coverage. SonarCloud still reports two new issues, tracked separately as C-12. |
 | Current `dotnet build VejleProcurement.sln --no-restore --configuration Release -m:1 --disable-build-servers -p:UseSharedCompilation=false -v:minimal` | **PASS** — 0 warnings, 0 errors. |
-| Current `dotnet test VejleProcurement.sln --no-build --no-restore --configuration Release -m:1 --disable-build-servers -v:minimal --collect:"XPlat Code Coverage" --settings tests/coverlet.runsettings --results-directory TestResults` | **PASS** — 11 domain tests and 20 integration tests; OpenCover reports generated. |
+| Current `dotnet test VejleProcurement.sln --no-build --no-restore --configuration Release -m:1 --disable-build-servers -v:minimal --collect:"XPlat Code Coverage" --settings tests/coverlet.runsettings --results-directory TestResults` | **PASS** — 11 domain tests and 24 integration tests; OpenCover reports generated. |
 | PR #20 remote build/test/container jobs | **PASS** — follow-up commit `48d495e` completed both push and pull-request `Continuous integration` jobs successfully. |
 | PR #20 SonarCloud Code Analysis | **PASS** — follow-up commit `48d495e` passed at 83.5% new-code coverage, 0.0% duplication, and 0 security hotspots. It also reports two new issues pending individual triage (C-12). |
-| Docker/DAST runtime verification | **NOT RUN locally** — CI image build passed on PR #20; no DAST exists by design. |
+| Docker/DAST runtime verification | **PASS** — local target/readiness/scan/failure-path checks passed, and PR #26 run `45656422735` passed its isolated final-image HTTPS scan, redaction check, artifact upload, and cleanup. |

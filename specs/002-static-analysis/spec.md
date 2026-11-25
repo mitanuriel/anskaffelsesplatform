@@ -8,6 +8,16 @@ This triage increment is implemented and remotely verified on `feature/sonar-tri
 
 The purpose is to add an independent, repeatable quality signal for AI-assisted changes. Build and behaviour tests remain the evidence that the implemented workflow meets its specification. Static analysis is supplementary evidence that can make maintainability risks, potential bugs, security hotspots, duplicated code, and untested code visible for review.
 
+## User story
+
+As a contributor, I want CI to publish static-quality evidence so I can review risks before merge.
+
+## Non-functional requirements
+
+- Scanner failures remain visible.
+- Tokens remain secret.
+- Baselines precede policy changes.
+
 ## Baseline evidence and limitation
 
 The GitHub app records a quality-gate result for each analysed pull request. PR #6 passed with no new issues or hotspots, but it changed only CI configuration and documentation: its `0.0%` coverage-on-new-code measure applies to those 20 non-testable lines and must not be presented as the application's overall coverage.

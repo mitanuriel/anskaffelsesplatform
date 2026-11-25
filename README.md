@@ -38,6 +38,10 @@ The build order is intentionally visible:
 4. Update the relevant acceptance-test status in the task list when the implementation changes.
 5. Record changed assumptions in the decision log rather than silently changing behaviour.
 
+The MVP shell-alignment increment is `specs/004-mvp-alignment/`; it adds the shared prototype boundary without restating the archived MVP.
+
+The continuous specification-consistency increment is `specs/005-continuous-spec-consistency/`. Its CI gate validates declared structural relationships and supplies standard-library checker and fixture coverage to the existing analysis; human review remains responsible for semantic or policy disagreements.
+
 ## Run locally
 
 Prerequisite: .NET SDK 10.0 or later.
@@ -81,7 +85,7 @@ The initial feature-branch CI result proved the configuration in PR #6: its Qual
 
 The post-release `main` analysis after PR #13 had `70.9%` overall coverage, 0 open Security issues, 0 open Reliability issues, 25 Maintainability issues, no Security Hotspots, and a Security rating of A. Its Quality Gate failed only because the existing Sonar way condition required `80.0%` coverage on new code while one of three changed `Program.cs` startup lines was uncovered (`66.7%`). PR #14 verified a focused InMemory integration test for that real non-relational startup path, without lowering the condition or creating a repository-specific threshold. After the owner merged release PR #16, the `main` SonarQube Cloud check passed its Quality Gate with `100.0%` coverage on new code, resolving that coverage condition. No Sonar condition or repository-specific threshold was changed; SA-T07 remains open. The evidence ledger is `specs/002-static-analysis/sonar-triage.md`. Static analysis remains an additional review signal; it does not replace specification review, tests, or manual verification.
 
-`specs/003-dynamic-analysis/` records a proposed, separate DAST feature for a passive OWASP ZAP baseline scan of an ephemeral non-production application target. It is specification-only: no DAST workflow, scanner action, secret, permission, externally reachable environment, or merge-blocking policy is configured yet.
+`specs/003-dynamic-analysis/` defines the approved, separate DAST feature. `.github/workflows/dast.yml` builds the final image, starts it on a disposable Docker network with fresh SQLite data, a workflow-generated self-signed HTTPS certificate, and no published host port, then runs a passive anonymous OWASP ZAP baseline using the pinned official image recorded in that increment. It has `contents: read` permission only, uses no GitHub secret, retains redacted HTML/JSON reports for 14 days, and always removes the target, certificate, and network. An execution failure fails the DAST job; initial scanner findings are visible for triage but do not establish a severity-based merge policy.
 
 ## Branching strategy
 
