@@ -677,6 +677,32 @@ PR #11 has since been merged into `develop`. The owner has explicitly delegated 
 - The CI-equivalent standard-library trace collection produced valid generic coverage XML with **304/309 executable checker-and-fixture lines covered (98.4%)**.
 - **PASS:** PR #25 commit `235f0f9` passed both build/test/container jobs and SonarCloud at **98.4% new-code coverage**. The passing Sonar summary still reports two new issues, which remain the separate C-12 triage item; it does not change a quality-gate policy.
 
+### 2026-11-25 - Passive DAST implementation and local topology proof
+
+**Approved scope and implementation**
+
+- The owner approved DA-T02: the official OWASP ZAP image pinned to `ghcr.io/zaproxy/zaproxy@sha256:9624669db72f54d86c4b46a7064518bd9bf79d8c61a4c31befa9923489f328af`, a separate workflow, `contents: read` only, no secret or issue-writing permission, a dedicated Docker network, and redacted HTML/JSON reports retained for 14 days.
+- Added `.github/workflows/dast.yml` without changing `.github/workflows/ci.yml`. It builds the final application image, starts it with `Data Source=/tmp/vejle-procurement-dast.db` and no published port, waits through the scanner container on an isolated network, then runs the anonymous ZAP baseline.
+- ZAP exit codes `1` and `2` are recorded as completed informational results for triage; code `3` and unexpected codes fail the job. Report files are checked for credential and connection-string markers before upload. `always()` cleanup removes the target and network.
+
+**Local verification**
+
+- `python3 tools/verify_spec_consistency.py`: **PASS**.
+- `python3 -m unittest tools/tests/test_verify_spec_consistency.py`: **PASS — 13 tests**.
+- `docker build --target final --tag vejle-procurement-dast:local .`: **PASS — Release build 0 warnings/errors; Docker test stage passed 11 domain and 24 integration tests**.
+- The local isolated-target scan used the pinned scanner image, an unmounted `/tmp` SQLite file, no published host port, and a dedicated Docker network: **PASS — readiness succeeded, ZAP completed with exit code 2 and 8 warning categories, both reports existed, and the sensitive-marker check passed**. The target, network, SQLite data, and temporary reports were then removed.
+- The unreachable-target failure-path check: **PASS — ZAP returned exit code 3 and the dedicated network was removed by unconditional cleanup**.
+
+**HTTPS follow-up before feature integration**
+
+- The first feature-pull-request scan passed, but SonarCloud identified two clear-text internal target URLs and a world-writable report directory. The workflow is being tightened before integration: it now uses a fresh self-signed HTTPS target, keeps the certificate and its random password only within the disposable run, and prepares the scanner report directory for the pinned scanner user without world-write permission.
+- A local HTTPS topology proof passed: scanner-container readiness trusted the generated public certificate, ZAP completed against the internal HTTPS target with exit code 2, and the disposable certificate, target, network, database, and temporary reports were removed. The feature pull request will be rerun to establish the corrected remote baseline.
+- The first HTTPS feature-pull-request run scanned and uploaded the approved HTML/JSON report, then **failed visibly** because the workflow tried to remove the scanner-owned extra `zap.yaml`. The target, network, certificate, and temporary database cleanup still passed. The workflow now leaves that unuploaded file in the disposable runner workspace and restricts both redaction and artifact upload to the approved HTML/JSON files. The corrected run remains pending; this failure is not represented as a clean DAST result.
+
+**Pending evidence**
+
+- **NOT RUN remotely:** the DAST workflow has not yet run on the feature pull request. DA-T04 through DA-T06 remain open until the remote job, uploaded artifact, and alert triage are reviewed. No alert severity is a merge-blocking policy.
+
 ## Log rules for future entries
 
 For every meaningful work batch, record:

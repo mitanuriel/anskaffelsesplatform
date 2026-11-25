@@ -137,11 +137,11 @@ The matrix covers the behavioural requirements in the archived MVP record at `sp
 
 | Requirement group | Observed implementation/evidence | Status |
 |---|---|---|
-| DA-01 to DA-12 | Specification, plan, and staged tasks define a safe passive DAST design. No `dast.yml`, scanner, scanner dependency/action, secret, runtime target, report artifact, or enforcement policy exists. | **Planned only** |
-| DA-T01 | Specification-only increment is recorded as complete. | **Covered** |
-| DA-T02 to DA-T08 | All implementation tasks remain unchecked pending approval and a safe topology. | **Planned only; consistent with scope** |
+| DA-01 to DA-12 | `.github/workflows/dast.yml` is separate from CI and uses an official pinned ZAP image, an internal dedicated Docker network, a fresh unmounted SQLite database, a workflow-generated self-signed HTTPS target, a bounded readiness check, 14-day redacted reports, and unconditional cleanup. It has `contents: read` only and no GitHub secret. Local target/scan/failure-path validation passed; the feature-pull-request run and artifact review are still required. | **Implemented locally; remote baseline pending** |
+| DA-T01 to DA-T03 | The specification, approved boundary, and local disposable-target proof are recorded. | **Covered** |
+| DA-T04 to DA-T08 | The workflow is present but must still run on the feature pull request; its baseline alerts require triage before DA-T05/DA-T06 can complete. Blocking policy and active/authenticated scans remain deferred. | **Remote evidence and future scope pending** |
 
-No contradiction was found between the dynamic-analysis specification and the implementation: it accurately says the feature is not delivered. It must not be described as a security scan that currently runs.
+No contradiction was found between the dynamic-analysis specification and the feature-branch implementation. The workflow must not be described as remotely verified or as a severity-based merge policy until its feature-pull-request evidence and alert triage are recorded.
 
 ### Continuous specification consistency (`specs/005-continuous-spec-consistency`)
 

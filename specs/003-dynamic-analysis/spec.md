@@ -2,7 +2,7 @@
 
 ## Status and purpose
 
-This is a proposed, specification-only delivery-quality feature. No Dynamic Application Security Testing (DAST) workflow, scanner action, container image, GitHub permission, secret, or external environment is configured by this increment.
+This is an approved delivery-quality feature. At the start of this increment no Dynamic Application Security Testing (DAST) workflow, scanner action, container image, GitHub permission, secret, or external environment was configured. The approved, limited passive baseline is documented below; it is not delivered until its implementation and verification tasks are complete.
 
 The feature will add an independent runtime security signal for the ASP.NET Core web application. It complements—not replaces—xUnit behaviour tests, manual specification review, SonarQube Cloud analysis, dependency review, container review, or human security design. It is particularly useful for AI-assisted changes because it assesses the running application's externally observable behaviour instead of relying on generated source code or an agent's assessment alone.
 
@@ -36,9 +36,19 @@ As a security reviewer, I want a safe runtime signal without exposing a real env
 - Start with a passive baseline scan of the anonymous application surface. Record and triage findings before deciding whether a confirmed severity should block a merge.
 - Keep scanner results visible when the scanner or target setup fails. A scan execution failure must not be silently ignored.
 
+## Approved implementation boundary
+
+- Use the official OWASP ZAP OCI image `ghcr.io/zaproxy/zaproxy@sha256:9624669db72f54d86c4b46a7064518bd9bf79d8c61a4c31befa9923489f328af`. The digest was inspected on 25 November 2026; it is the reviewed scanner dependency for this baseline.
+- Add `.github/workflows/dast.yml` as a separate workflow for pull requests, pushes to `develop`, and manual dispatch. It has `contents: read` permission only and uses no secret, issue-writing, pull-request-writing, or deployment permission.
+- Build the final application image in the scan job, then place it and the pinned scanner container on a run-specific dedicated Docker network. The target has no published host port and is addressed only by its internal container name.
+- Give the target a new SQLite path inside its disposable container for each run. Do not mount a named volume, local-development database, shared database, or host data directory.
+- Generate a fresh self-signed certificate and random PFX password inside each workflow run. Mount the PFX read-only into the target and use HTTPS for readiness and scanning. The scanner accepts that self-signed certificate only within the dedicated disposable network; no real certificate, non-disposable credential, or GitHub secret is used.
+- Retain only the HTML and JSON baseline reports for 14 days. The workflow rejects reports containing credential or connection-string markers before upload. Scanner logs remain in the failed job if setup or scanning fails.
+- Treat ZAP exit codes `1` (alerts configured as fail) and `2` (warnings) as completed informational baseline results that require triage. Treat exit code `3`, or any other unexpected exit code, as a visible scan-execution failure. This is not a merge-blocking finding policy.
+- Teardown always removes the target container and dedicated network. Removing the target also removes its unmounted disposable SQLite file.
+
 ## Out of scope
 
-- Implementing this feature in the current specification-only increment.
 - Scanning production, a shared development environment, or any endpoint containing real municipal or personal data.
 - Active scanning, authenticated scanning, authorization testing, rate-limit testing, or business-logic penetration testing. The MVP has no real authentication or authorization to exercise.
 - Treating a clean DAST report as proof of application security, policy compliance, or correctness of the procurement workflow.
@@ -85,8 +95,6 @@ Given the DAST workflow is introduced, when the existing CI workflow runs, then 
 
 ## Open implementation decisions
 
-1. Which reviewed OWASP ZAP action or image digest will be used, and how will its provenance be recorded?
-2. Which target topology will be demonstrated in CI: a documented action-supported runner-loopback URL, or scanner and target containers joined to an explicit Docker network?
-3. Should the passive scan run for every pull request and `develop`/`main` push, or should a scheduled scan be added after a stable initial baseline exists?
-4. What report-retention period and redaction checks are appropriate for this course prototype?
-5. After at least one baseline, which confirmed severities—if any—should fail the DAST workflow or block a feature merge?
+1. The owner approved the official pinned OWASP ZAP image, dedicated Docker-network topology, minimal workflow permissions, 14-day redacted report artifact policy, and anonymous passive-scan scope on 25 November 2026. The exact implementation boundary is recorded above.
+2. The passive baseline runs for pull requests, pushes to `develop`, and manual dispatch. A `main` or scheduled scan is deferred until a later owner decision.
+3. After at least one baseline, which confirmed severities—if any—should fail the DAST workflow or block a feature merge?
