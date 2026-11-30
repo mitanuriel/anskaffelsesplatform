@@ -1,13 +1,17 @@
+using System.Text.RegularExpressions;
 using VejleProcurement.Application.Time;
 using VejleProcurement.Domain.Entities;
 
 namespace VejleProcurement.Application.Cases;
 
-public sealed class CaseSubmissionService(
+public sealed partial class CaseSubmissionService(
     IProcurementCaseStore caseStore,
     ICaseNumberGenerator caseNumberGenerator,
     IClock clock)
 {
+    [GeneratedRegex(@"\A\p{L}+(?:[ .-]\p{L}+)*\.?\z", RegexOptions.CultureInvariant, matchTimeoutMilliseconds: 250)]
+    private static partial Regex ApplicantInitialsPattern();
+
     public async Task<CaseSubmissionResult> SubmitAsync(
         CreateProcurementCaseCommand command,
         CancellationToken cancellationToken)
@@ -52,12 +56,24 @@ public sealed class CaseSubmissionService(
         AddRequiredError(errors, nameof(command.SystemName), command.SystemName, "System name is required.");
         AddRequiredError(errors, nameof(command.Purpose), command.Purpose, "Purpose is required.");
 
+        if (!string.IsNullOrWhiteSpace(command.ApplicantInitials)
+            && !AreApplicantInitialsValid(command.ApplicantInitials))
+        {
+            errors[nameof(command.ApplicantInitials)] = ["Applicant initials may contain letters, spaces, periods, and hyphens only."];
+        }
+
         if (command.Budget is < 0)
         {
             errors[nameof(command.Budget)] = ["Budget cannot be negative."];
         }
 
         return errors;
+    }
+
+    private static bool AreApplicantInitialsValid(string initials)
+    {
+        try { return ApplicantInitialsPattern().IsMatch(initials); }
+        catch (RegexMatchTimeoutException) { return false; }
     }
 
     private static void AddRequiredError(

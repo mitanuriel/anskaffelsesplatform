@@ -21,7 +21,7 @@
     },
     {
       "id": "004-mvp-alignment",
-      "status": "complete",
+      "status": "active",
       "requirementPrefix": "MA",
       "taskPrefix": "MA-T",
       "requiredHeadings": ["Summary", "User story", "Non-functional requirements", "Baseline", "Scope", "Requirement", "Acceptance"],
@@ -37,6 +37,16 @@
       "requiredHeadings": ["Summary", "User story", "Scope", "Non-functional requirements", "Requirements", "Acceptance"],
       "references": [
         { "document": "spec.md", "path": "specs/consistency-contract.json", "text": "consistency contract" }
+      ]
+    },
+    {
+      "id": "006-vejle-frontend",
+      "status": "active",
+      "requirementPrefix": "VF",
+      "taskPrefix": "VF-T",
+      "requiredHeadings": ["Status and purpose", "User story", "Non-functional requirements", "Scope", "Requirements", "Acceptance scenarios"],
+      "references": [
+        { "document": "spec.md", "path": "specs/004-mvp-alignment", "text": "specs/004-mvp-alignment/" }
       ]
     }
   ]

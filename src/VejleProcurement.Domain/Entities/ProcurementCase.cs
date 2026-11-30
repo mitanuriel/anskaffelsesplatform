@@ -61,7 +61,7 @@ public sealed class ProcurementCase
 
     public void CompleteScreening(bool hasOpenGovernanceTasks, DateTimeOffset occurredAtUtc)
         => TransitionTo(
-            hasOpenGovernanceTasks ? CaseStatus.GovernanceReview : CaseStatus.ReadyToClose,
+            hasOpenGovernanceTasks ? CaseStatus.GovernanceReview : CaseStatus.ManualCoordinationRequired,
             "ScreeningCompleted",
             "Architect",
             occurredAtUtc);

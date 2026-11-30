@@ -704,6 +704,48 @@ PR #11 has since been merged into `develop`. The owner has explicitly delegated 
 - **PASS remotely:** PR #26 commit `78c0889` completed both `Build test and containerize` runs, SonarCloud, CodeRabbit, and the independent DAST workflow. DAST run `45656422735` built the final image, started the isolated HTTPS target, completed the passive baseline, passed its sensitive-marker check, uploaded `dast-zap-baseline-45656422735` for 14 days, and removed the target, network, certificate, and SQLite data.
 - The downloaded artifact passed the sensitive-marker check. Its 17 alert references were recorded as evidence-based baseline acceptances or named follow-up work in `specs/003-dynamic-analysis/zap-triage.md`; no alert is silently ignored. DA-T04 through DA-T06 are complete. No alert severity is a merge-blocking policy.
 
+### 2026-11-30 - 004 MVP-alignment implementation baseline
+
+**Approved scope and specification update**
+
+- Reopened `004-mvp-alignment` as the active specification for the approved MVP changes: initial-character validation, complete optional-field transparency, project-labelled screening configuration, manual coordination for no-route results, and a visible demo Admin entry.
+- Recorded the stakeholder distinction explicitly: transparency is confirmed, while the prototype's status labels and transitions remain project-defined display/workflow choices rather than municipal policy.
+- Defined the MVP initials rule as letters including `Æ`, `Ø`, and `Å`, with spaces, periods, and hyphens allowed between letter groups. Digits and other punctuation remain invalid.
+- Defined the no-route outcome as **Manual coordination required** with **Admin** as the next responsible prototype role. This replaces the prior no-match `Ready to close` behaviour and will be implemented and tested in later commits.
+
+**Verification**
+
+- `python3 tools/verify_spec_consistency.py --root .`: **PASS**.
+- **NOT RUN:** .NET build and xUnit tests. This commit changes only the active specification, plan, task list, consistency status, and logbook; no executable code or schema has changed.
+
+### 2026-11-30 - MA-02 and MA-03 intake transparency
+
+**Implementation**
+
+- Implemented the approved applicant-initials policy in the submission service and the intake form. It accepts letter groups including Danish letters, with spaces, periods, and hyphens between groups; unsupported characters, including a trailing newline, are rejected with a field-specific message.
+- Updated the case detail page so all five optional intake fields remain visible and show `Not provided` when the applicant did not supply a value.
+- Added endpoint and rendered-route coverage for valid and invalid initials, persisted accepted initials, required native input guidance, and the complete optional-field display for both omitted and blank optional text. The rendered HTML assertion decodes normal Razor HTML entities before checking the regular-expression attribute.
+
+**Verification**
+
+- `dotnet restore VejleProcurement.sln --disable-parallel -v minimal`: **PASS** using the project cache with normal network access after sandbox DNS could not resolve NuGet.org.
+- `dotnet build VejleProcurement.sln --no-restore --configuration Release -m:1 --disable-build-servers -p:UseSharedCompilation=false -v:minimal`: **PASS — 0 warnings, 0 errors**.
+- `dotnet test VejleProcurement.sln --no-build --no-restore --configuration Release -m:1 --disable-build-servers -v:minimal`: **PASS — 11 domain tests and 37 integration tests**.
+- `python3 tools/verify_spec_consistency.py --root .`: **PASS**.
+
+### 2026-11-30 - MA-04 seeded screening boundary
+
+**Implementation**
+
+- Added visible Architect-screening text that identifies the seeded questions, routing rules, deadlines, and checklists as project-owned prototype configuration and course examples, not Vejle Kommune policy.
+- Retained the existing deterministic route and duplicate-prevention coverage; no screening content, seed data, rule, deadline, checklist, API, persistence, or workflow behaviour changed.
+
+**Verification**
+
+- `dotnet test tests/VejleProcurement.IntegrationTests/VejleProcurement.IntegrationTests.csproj --no-restore --configuration Release -m:1 --disable-build-servers -v:minimal --filter 'FullyQualifiedName~CaseNavigationPageTests|FullyQualifiedName~ScreeningWorkflowEndpointTests'`: **PASS — 13 integration tests**.
+- `dotnet build VejleProcurement.sln --no-restore --configuration Release -m:1 --disable-build-servers -p:UseSharedCompilation=false -v:minimal`: **PASS — 0 warnings, 0 errors**.
+- `dotnet test VejleProcurement.sln --no-build --no-restore --configuration Release -m:1 --disable-build-servers -v:minimal`: **PASS — 11 domain tests and 38 integration tests**.
+
 ## Log rules for future entries
 
 For every meaningful work batch, record:
@@ -713,3 +755,41 @@ For every meaningful work batch, record:
 3. The implementation and review outcome.
 4. The exact verification command/result, or the reason it could not run.
 5. Any new risk, decision, or open question.
+
+### MVP alignment — manual coordination
+
+A completed screening without a routing match now directs the case to Admin. Closure requires completed routed work. Release tests passed (11 domain and 39 integration), including repeated screening completion and rejection of premature closure.
+
+### MVP alignment — Admin navigation
+
+PASS: `dotnet test -c Release --no-restore -m:1 --nologo` (11 domain, 41 integration). The loopback browser flow from New case through the shared Admin link opened the demo workspace with its prototype notice, empty queue and case overview link. The specification consistency check passed.
+
+### 2026-11-30 — 006 frontend specification and baseline
+
+- VF-T01–T02: activated the three local 006 documents and registered them with the consistency checker. Fetched `origin/develop` at `54b611d` (PR #28 merge). The remote branch had no 006 files. The merge tree matches `b216ebd`.
+- The stakeholder replies and acquisition use case establish a need to see pending work and ownership. Examples introduced by “fx.” are questions. The stakeholder reply leaves status names unspecified. 004 remains the functional baseline.
+- The new homepage will link to the intake form at `/cases/new`, cases, and governance tasks. Admin stays in the shared header. The private repository carries the logo source record for the loopback exam preview. The working name is **IT Agendas**.
+- `python3 tools/verify_spec_consistency.py --root .`: PASS. The 006 specification commit contains documentation and a consistency manifest entry.
+
+### 2026-11-30 — 006 English frontend implementation
+
+- VF-T03–T08: added the three semantic homepage cards, the shared English header and prototype notice, and a compact layout using the 006 palette. The header shows the official logo only on a Development loopback URL. Moved the existing intake form to `/cases/new` and updated its entry links. Case, screening, queue, and Admin pages share the new presentation. Status and history labels are formatted for display.
+- VF-T09: `dotnet build VejleProcurement.sln --no-restore -c Release -m:1 --disable-build-servers -p:UseSharedCompilation=false -v:minimal` passed with 0 warnings and 0 errors. `dotnet test VejleProcurement.sln --no-build --no-restore -c Release -m:1 --disable-build-servers -v:minimal` passed 11 domain and 48 integration tests. The initial sandboxed run aborted because the runner could not bind loopback. A rerun with loopback access passed, including OpenCover collection on the implementation build.
+- `python3 tools/verify_spec_consistency.py --root .` passed. `python3 -m unittest tools/tests/test_verify_spec_consistency.py` passed all 13 checker tests.
+- Chromium with a fresh loopback SQLite database verified Tab order and focus, the skip link, pointer/Enter/Space activation, the header and card destinations, initials validation and optional-field absence. The routed flow passed the information-request round trip, checklist guard, specialist completion and Admin closure. The unmatched flow showed Admin as next responsible, no governance tasks and no close action. The existing integration suite verifies repeated screening completion.
+- Chromium found no horizontal overflow on the homepage, intake, overview, case detail, screening, queue and Admin at 320, 768 and 1280 px. The homepage showed one column at 320 px and two at 768 and 1280 px. Desktop and narrow screenshots were reviewed. The checked card, button, muted-copy and error contrast ratios ranged from 7.21:1 to 12.96:1.
+- The inherited `develop` commit `54b611d` had green build and passive ZAP checks. Its Sonar analysis reported 73.3% new-code coverage against 80% and B new-code security against A. GitHub annotations identify two findings on `CaseSubmissionService.cs:12–14`: compile-time regex generation and a missing regex timeout. The feature PR tracks its own CI results.
+
+### 2026-11-30 — 006 Sonar coverage follow-up
+
+- PR #30 on `436d7a1` passed both build jobs and the passive ZAP baseline. Sonar failed the 80% new-code coverage condition at 49.7% and annotated the route test's fixed regex. CodeRabbit skipped review because reviews are disabled for `develop`.
+- Added a rendered component test that invokes the relocated intake form's submit callback, checks field errors and verifies navigation to a persisted case. Extended page checks for Admin's ready and manual queues, the specialist queue, routed task labels and the shared error page. The task-card test now uses a generated regex.
+- Release build passed with 0 warnings and 0 errors. Full Release tests with OpenCover passed 11 domain and 50 integration tests. The local check of added or modified instrumented lines and branches improved from 96/193 to 165/193 (85.5%). Sonar will calculate the official PR result on the pushed commit. The 80% condition remains in force.
+- `python3 tools/verify_spec_consistency.py --root .` passed.
+
+- On `8ca9c41`, the PR-specific Sonar gate passed at 80.7% new-code coverage. The generated-regex annotation was gone. The remaining annotation concerned a test assertion, so the test now checks for a non-null form model directly. The separate push analysis reported a B security rating on its branch baseline. The PR comparison against `develop` passed its security condition.
+
+### 2026-11-30 — Release Sonar findings
+
+- Verified three findings in the signed-in SonarQube Cloud analysis for release PR #31. Added compile-time generation and a 250 ms timeout to the initials regex. A timeout returns the existing field validation error. Carried forward the form-model null assertion from the frontend follow-up.
+- Release build passed with 0 warnings and 0 errors. The full Release suite passed 11 domain and 50 integration tests, including the existing initials cases. The specification consistency checker and all 13 checker tests passed. The release analysis will verify the findings after integration into `develop`.

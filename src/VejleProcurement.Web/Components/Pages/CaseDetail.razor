@@ -1,4 +1,5 @@
 @page "/cases/{CaseId:guid}"
+@using VejleProcurement.Web.Components.Shared
 @inject CaseQueryService CaseQueryService
 @inject CaseWorkflowService CaseWorkflowService
 @inject DocumentReferenceService DocumentReferenceService
@@ -6,7 +7,7 @@
 
 <PageTitle>Case details</PageTitle>
 
-<main class="page-shell">
+<div class="page-shell">
     @if (_isLoading)
     {
         <p class="loading" role="status">Loading case…</p>
@@ -16,7 +17,7 @@
         <section class="empty-state" aria-labelledby="not-found-title">
             <p class="eyebrow">Case not found</p>
             <h1 id="not-found-title">We could not find that acquisition case</h1>
-            <a class="primary-button link-button" href="/">Start a new case</a>
+            <a class="primary-button link-button" href="/cases/new">Start a new case</a>
         </section>
     }
     else
@@ -25,7 +26,7 @@
             <p class="eyebrow">Acquisition case</p>
             <h1 id="case-title">@_case.SystemName</h1>
             <p class="case-number">@_case.CaseNumber</p>
-            <p class="status-label">Status: <strong>@DisplayStatus(_case.Status)</strong></p>
+            <p class="status-label">Status: <strong>@WorkflowLabels.CaseStatusText(_case.Status)</strong></p>
             <a class="secondary-link" href="/cases">Back to overview</a>
         </section>
 
@@ -33,15 +34,21 @@
             <h2 id="what-next-title">What happens next</h2>
             @if (_case.NextResponsibleRole is not null)
             {
-                <p><strong>@DisplayRole(_case.NextResponsibleRole)</strong> is the next responsible role. There are @_case.OpenTaskCount open governance @TaskCountLabel(_case.OpenTaskCount).</p>
+                <p><strong>@WorkflowLabels.RoleText(_case.NextResponsibleRole)</strong> is the next responsible role. There are @_case.OpenTaskCount open governance @TaskCountLabel(_case.OpenTaskCount).</p>
             }
             else
             {
                 <p>There are no open governance tasks. The case is ready for the next lifecycle decision.</p>
             }
-            <a class="secondary-link" href="@($"/cases/{CaseId}/screening")">Open Architect screening</a>
-            <a class="secondary-link secondary-link-inline" href="/tasks">Open specialist task queue</a>
-            @if (_case.Status == CaseStatus.WaitingForInformation)
+            <div class="action-group case-next-links">
+                <a href="@($"/cases/{CaseId}/screening")">Open Architect screening</a>
+                <a href="/tasks">Open specialist task queue</a>
+            </div>
+            @if (_case.Status == CaseStatus.ManualCoordinationRequired)
+            {
+                <p class="section-intro">No demo routing rule matched this screening. Manual coordination is required outside this prototype, so the case is not ready to close.</p>
+            }
+            else if (_case.Status == CaseStatus.WaitingForInformation)
             {
                 <button class="primary-button" type="button" disabled="@_isUpdatingWorkflow" @onclick="MarkInformationSuppliedAsync">
                     @(_isUpdatingWorkflow ? "Updating case…" : "Mark requested information supplied")
@@ -70,16 +77,10 @@
                     <dd>@_case.ApplicantInitials</dd>
                     <dt>Purpose</dt>
                     <dd>@_case.Purpose</dd>
-                    @if (_case.DepartmentLocation is not null)
-                    {
-                        <dt>Department / location</dt>
-                        <dd>@_case.DepartmentLocation</dd>
-                    }
-                    @if (_case.Timeline is not null)
-                    {
-                        <dt>Desired timeline</dt>
-                        <dd>@_case.Timeline</dd>
-                    }
+                    <dt>Department / location</dt>
+                    <dd>@(_case.DepartmentLocation ?? "Not provided")</dd>
+                    <dt>Desired timeline</dt>
+                    <dd>@(_case.Timeline ?? "Not provided")</dd>
                 </dl>
             </div>
 
@@ -110,7 +111,7 @@
                     {
                         <li>
                             <h3>@task.Title</h3>
-                            <p><strong>@DisplayRole(task.Role.ToString())</strong> · Due @task.DueDateUtc.LocalDateTime.ToString("dd MMM yyyy") · @task.Status</p>
+                            <p><strong>@WorkflowLabels.RoleText(task.Role.ToString())</strong> · Due @task.DueDateUtc.LocalDateTime.ToString("dd MMM yyyy") · @WorkflowLabels.TaskStatusText(task.Status)</p>
                         </li>
                     }
                 </ul>
@@ -225,16 +226,16 @@
                 @foreach (var historyEvent in _case.History)
                 {
                     <li>
-                        <p><strong>@historyEvent.EventType</strong></p>
-                        <p>@historyEvent.OccurredAtUtc.LocalDateTime.ToString("dd MMM yyyy, HH:mm") · @historyEvent.ActorRole</p>
+                        <p><strong>@WorkflowLabels.EventText(historyEvent.EventType)</strong></p>
+                        <p>@historyEvent.OccurredAtUtc.LocalDateTime.ToString("dd MMM yyyy, HH:mm") · @WorkflowLabels.RoleText(historyEvent.ActorRole)</p>
                     </li>
                 }
             </ol>
         </section>
 
-        <a class="secondary-link" href="/">Create another case</a>
+        <a class="secondary-link" href="/cases/new">Create another case</a>
     }
-</main>
+</div>
 
 @code {
     [Parameter] public Guid CaseId { get; set; }
@@ -369,20 +370,6 @@
     private string DocumentInputClass(string field)
         => _documentErrors.ContainsKey(field) ? "form-control invalid" : "form-control";
 
-    private static string DisplayStatus(CaseStatus status) => status switch
-    {
-        CaseStatus.GovernanceReview => "Governance review",
-        CaseStatus.ReadyToClose => "Ready to close",
-        CaseStatus.WaitingForInformation => "Waiting for information",
-        _ => status.ToString()
-    };
-
-    private static string DisplayRole(string role) => role switch
-    {
-        nameof(GovernanceRole.Gdpr) => "GDPR",
-        nameof(GovernanceRole.ItSecurity) => "IT Security",
-        _ => role
-    };
 
     private static string TaskCountLabel(int count) => count == 1 ? "task" : "tasks";
 

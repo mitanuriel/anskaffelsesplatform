@@ -1,0 +1,16 @@
+<li>
+    <a class="task-card" href="@Href">
+        <div class="task-card-body">
+            <h2>@Title</h2>
+            <p>@Description</p>
+        </div>
+        <span class="task-card-action">@Action <span aria-hidden="true">→</span></span>
+    </a>
+</li>
+
+@code {
+    [Parameter, EditorRequired] public string Href { get; set; } = "";
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+    [Parameter, EditorRequired] public string Description { get; set; } = "";
+    [Parameter, EditorRequired] public string Action { get; set; } = "";
+}

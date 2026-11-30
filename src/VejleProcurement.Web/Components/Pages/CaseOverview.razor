@@ -1,14 +1,15 @@
 @page "/cases"
+@using VejleProcurement.Web.Components.Shared
 @inject CaseQueryService CaseQueryService
 
 <PageTitle>Case overview</PageTitle>
 
-<main class="page-shell">
+<div class="page-shell">
     <section class="hero" aria-labelledby="overview-title">
         <p class="eyebrow">Acquisition cases</p>
         <h1 id="overview-title">Case overview</h1>
         <p>Open a case to see its current status, next responsible role, tasks, and history.</p>
-        <a class="secondary-link" href="/">Start a new case</a>
+        <a class="secondary-link" href="/cases/new">Start a new case</a>
     </section>
 
     @if (_isLoading)
@@ -32,14 +33,14 @@
                     <li>
                         <h3><a href="@($"/cases/{procurementCase.Id}")">@procurementCase.SystemName</a></h3>
                         <p>@procurementCase.CaseNumber</p>
-                        <p>Status: <strong>@DisplayStatus(procurementCase.Status)</strong></p>
+                        <p class="status-label">Status: <strong>@WorkflowLabels.CaseStatusText(procurementCase.Status)</strong></p>
                         <p>Submitted @procurementCase.CreatedAtUtc.LocalDateTime.ToString("dd MMM yyyy, HH:mm")</p>
                     </li>
                 }
             </ul>
         </section>
     }
-</main>
+</div>
 
 @code {
     private IReadOnlyList<CaseOverviewItemDto> _cases = [];
@@ -50,12 +51,4 @@
         _cases = await CaseQueryService.GetOverviewAsync(CancellationToken.None);
         _isLoading = false;
     }
-
-    private static string DisplayStatus(CaseStatus status) => status switch
-    {
-        CaseStatus.GovernanceReview => "Governance review",
-        CaseStatus.ReadyToClose => "Ready to close",
-        CaseStatus.WaitingForInformation => "Waiting for information",
-        _ => status.ToString()
-    };
 }

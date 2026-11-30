@@ -110,7 +110,7 @@ dotnet tool run dotnet-ef database update \
 
 ## Five-step demo
 
-1. As Applicant, submit a case with a system name and purpose.
+1. On the IT Agendas homepage, choose **Start an acquisition** to open `/cases/new`. Enter synthetic initials, a system name, and a purpose, then submit the case.
 2. Open Architect screening and answer **Yes** to personal data and external supplier, **No** to sensitive data and the demo budget threshold; then complete screening.
 3. Show the resulting GDPR and Procurement tasks, their due dates, and required checklist items.
 4. In the specialist task queue, select the visible GDPR demo persona, complete its required checklist item, and complete the task.

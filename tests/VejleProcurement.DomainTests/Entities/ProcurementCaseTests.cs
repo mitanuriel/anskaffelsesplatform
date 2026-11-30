@@ -21,7 +21,7 @@ public class ProcurementCaseTests
     }
 
     [Fact]
-    public void CompleteScreening_without_tasks_moves_case_to_ready_to_close()
+    public void CompleteScreening_without_tasks_requires_manual_coordination()
     {
         var createdAt = DateTimeOffset.Parse("2026-10-26T09:00:00Z");
         var procurementCase = new ProcurementCase(Guid.NewGuid(), "VK-2026-0001", "EK", "Demo system", "Improve case processing", createdAt);
@@ -30,9 +30,9 @@ public class ProcurementCaseTests
 
         procurementCase.CompleteScreening(hasOpenGovernanceTasks: false, createdAt.AddMinutes(3));
 
-        Assert.Equal(CaseStatus.ReadyToClose, procurementCase.Status);
+        Assert.Equal(CaseStatus.ManualCoordinationRequired, procurementCase.Status);
         Assert.Equal("ScreeningCompleted", procurementCase.History[^1].EventType);
-        Assert.Equal(CaseStatus.ReadyToClose, procurementCase.History[^1].NewStatus);
+        Assert.Equal(CaseStatus.ManualCoordinationRequired, procurementCase.History[^1].NewStatus);
     }
 
     [Fact]

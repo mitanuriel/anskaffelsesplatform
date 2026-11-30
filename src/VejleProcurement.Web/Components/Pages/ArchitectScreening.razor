@@ -1,4 +1,5 @@
 @page "/cases/{CaseId:guid}/screening"
+@using VejleProcurement.Web.Components.Shared
 @inject CaseQueryService CaseQueryService
 @inject ScreeningWorkflowService ScreeningWorkflowService
 @inject ScreeningTaskSummaryService ScreeningTaskSummaryService
@@ -6,7 +7,7 @@
 
 <PageTitle>Architect screening</PageTitle>
 
-<main class="page-shell">
+<div class="page-shell">
     @if (_isLoading)
     {
         <p class="loading" role="status">Opening screening…</p>
@@ -16,7 +17,7 @@
         <section class="empty-state" aria-labelledby="not-found-title">
             <p class="eyebrow">Case not found</p>
             <h1 id="not-found-title">We could not find that acquisition case</h1>
-            <a class="primary-button link-button" href="/">Start a new case</a>
+            <a class="primary-button link-button" href="/cases/new">Start a new case</a>
         </section>
     }
     else
@@ -26,6 +27,7 @@
             <h1 id="screening-title">Technical screening for @_case.SystemName</h1>
             <p class="case-number">@_case.CaseNumber</p>
             <p>Answer the seeded demonstration questions. Completing the screening creates only the governance tasks selected by the server-side routing rules.</p>
+            <p class="section-intro">This screening uses project-owned prototype configuration. Its seeded questions, routing rules, deadlines, and checklists are course examples, not Vejle Kommune policy.</p>
         </section>
 
         @if (_formError is not null)
@@ -82,7 +84,7 @@
                 <h2 id="task-summary-title">Generated governance tasks</h2>
                 @if (_tasks.Count == 0)
                 {
-                    <p>No governance rules matched these answers. The case is ready to close.</p>
+                    <p>No demo routing rule matched these answers. Manual coordination is required, and Admin is the next responsible demo role. The case is not ready to close.</p>
                 }
                 else
                 {
@@ -92,7 +94,7 @@
                         {
                             <li>
                                 <h3>@task.Title</h3>
-                                <p><strong>@task.Role</strong> · Due @task.DueDateUtc.LocalDateTime.ToString("dd MMM yyyy")</p>
+                                <p><strong>@WorkflowLabels.RoleText(task.Role)</strong> · Due @task.DueDateUtc.LocalDateTime.ToString("dd MMM yyyy")</p>
                                 @if (task.RequiredChecklistItems.Count > 0)
                                 {
                                     <p>Required checklist:</p>
@@ -113,7 +115,7 @@
         <a class="secondary-link" href="@($"/cases/{CaseId}")">Back to case</a>
         <a class="secondary-link secondary-link-inline" href="/tasks">Open specialist task queue</a>
     }
-</main>
+</div>
 
 @code {
     [Parameter] public Guid CaseId { get; set; }
@@ -204,7 +206,7 @@
 
             SetSession(completeResult.Session!);
             await LoadTasksAsync();
-            _successMessage = "Screening completed and governance tasks were created.";
+            _successMessage = "Screening completed.";
         }
         catch
         {

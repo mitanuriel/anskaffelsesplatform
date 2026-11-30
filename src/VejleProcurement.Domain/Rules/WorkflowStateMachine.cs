@@ -17,7 +17,7 @@ public static class WorkflowStateMachine
         (CaseStatus.Draft, CaseStatus.Submitted) => true,
         (CaseStatus.Submitted, CaseStatus.Screening) => true,
         (CaseStatus.Screening, CaseStatus.GovernanceReview) => true,
-        (CaseStatus.Screening, CaseStatus.ReadyToClose) => true,
+        (CaseStatus.Screening, CaseStatus.ManualCoordinationRequired) => true,
         (CaseStatus.Screening, CaseStatus.WaitingForInformation) => true,
         (CaseStatus.GovernanceReview, CaseStatus.WaitingForInformation) => true,
         (CaseStatus.GovernanceReview, CaseStatus.ReadyToClose) => true,
