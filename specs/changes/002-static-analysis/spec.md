@@ -90,6 +90,12 @@ Given a quality gate or coverage policy is later adopted, when the implementatio
 
 Given the five Security and Reliability findings in the main-branch baseline, when the documented remediation and its local checks complete, then a later CI/SonarQube Cloud analysis is reviewed to confirm that the corresponding findings are absent without changing the quality profile, issue filters, or token handling.
 
+## Dependency update template
+
+[dependabot.example.yml](dependabot.example.yml) is an inactive GitHub Dependabot configuration example for the repository's NuGet package declarations and GitHub Actions workflows. Routine version-update proposals target `develop` and are reviewed through the existing PR checks. If the owner chooses to activate it, GitHub reads `.github/dependabot.yml` from the default branch, `main`. Dependabot security updates are configured separately and use the default branch.
+
+The configuration example includes no credentials. The current Sonar workflow expects `SONAR_TOKEN` from GitHub Actions secrets. Dependabot-triggered workflows receive secrets from the Dependabot secret store. Review this difference before enabling the template and keep the current gate in place. See [GitHub's Dependabot workflow guidance](https://docs.github.com/en/code-security/reference/supply-chain-security/troubleshoot-dependabot/dependabot-on-actions).
+
 ## Open implementation decisions
 
 1. After baseline review, which metrics, if any, should block a feature merge rather than only report information?
