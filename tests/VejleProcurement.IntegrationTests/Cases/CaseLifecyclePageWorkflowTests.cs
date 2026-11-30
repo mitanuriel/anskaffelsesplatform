@@ -43,7 +43,8 @@ public sealed class CaseLifecyclePageWorkflowTests(ProcurementWebApplicationFact
         {
             var page = await renderer.RenderComponentAsync<NewCase>();
             var form = Assert.IsType<EditForm>(activator.Form);
-            var model = Assert.IsAssignableFrom<object>(form.Model);
+            var model = form.Model;
+            Assert.NotNull(model);
             var editContext = new EditContext(model);
 
             Inject(model, "ApplicantInitials", "A1");

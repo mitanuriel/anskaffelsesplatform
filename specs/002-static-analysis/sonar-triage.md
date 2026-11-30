@@ -54,3 +54,10 @@ The first PR analysis for `feature/sonar-triage` (PR #11) passed its Quality Gat
 - Do not suppress, mark false positive, accept, or otherwise alter these issues in the SonarQube Cloud UI.
 - Do not change quality profiles, issue filters, `SONAR_TOKEN`, CI workflow, or any quality-gate threshold in this feature.
 - Do not interpret disappearance from the default issue view alone as resolution; the result must be checked against the individual identifiers after CI analysis.
+
+## Feature 006 PR findings
+
+| Analysis | Sonar issue | Location at detection | Disposition |
+| --- | --- | --- | --- |
+| PR #30, `436d7a1` | `AaIs3eFhflkVjdWNJXCO`, generate the fixed test regex at compile time | `tests/VejleProcurement.IntegrationTests/Cases/CaseNavigationPageTests.cs:22` | The route test uses a generated regex. The finding was absent from the next PR analysis. |
+| PR #30, `8ca9c41` | `AaIs4ulkk_XajyhhLQWC`, clarify the assertion on the form model | `tests/VejleProcurement.IntegrationTests/Cases/CaseLifecyclePageWorkflowTests.cs:46` | Check the condition the test needs with `Assert.NotNull`. The type guard was redundant because every model is assignable to `object`. |
