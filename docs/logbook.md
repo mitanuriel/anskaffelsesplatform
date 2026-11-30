@@ -718,6 +718,21 @@ PR #11 has since been merged into `develop`. The owner has explicitly delegated 
 - `python3 tools/verify_spec_consistency.py --root .`: **PASS**.
 - **NOT RUN:** .NET build and xUnit tests. This commit changes only the active specification, plan, task list, consistency status, and logbook; no executable code or schema has changed.
 
+### 2026-11-30 - MA-02 and MA-03 intake transparency
+
+**Implementation**
+
+- Implemented the approved applicant-initials policy in the submission service and the intake form. It accepts letter groups including Danish letters, with spaces, periods, and hyphens between groups; unsupported characters, including a trailing newline, are rejected with a field-specific message.
+- Updated the case detail page so all five optional intake fields remain visible and show `Not provided` when the applicant did not supply a value.
+- Added endpoint and rendered-route coverage for valid and invalid initials, persisted accepted initials, required native input guidance, and the complete optional-field display for both omitted and blank optional text. The rendered HTML assertion decodes normal Razor HTML entities before checking the regular-expression attribute.
+
+**Verification**
+
+- `dotnet restore VejleProcurement.sln --disable-parallel -v minimal`: **PASS** using the project cache with normal network access after sandbox DNS could not resolve NuGet.org.
+- `dotnet build VejleProcurement.sln --no-restore --configuration Release -m:1 --disable-build-servers -p:UseSharedCompilation=false -v:minimal`: **PASS — 0 warnings, 0 errors**.
+- `dotnet test VejleProcurement.sln --no-build --no-restore --configuration Release -m:1 --disable-build-servers -v:minimal`: **PASS — 11 domain tests and 37 integration tests**.
+- `python3 tools/verify_spec_consistency.py --root .`: **PASS**.
+
 ## Log rules for future entries
 
 For every meaningful work batch, record:

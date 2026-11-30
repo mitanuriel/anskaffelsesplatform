@@ -27,6 +27,25 @@ public sealed class CaseNavigationPageTests(ProcurementWebApplicationFactory fac
     }
 
     [Fact]
+    public async Task Intake_page_explains_the_initials_policy_and_exposes_native_input_guidance()
+    {
+        using var client = factory.CreateClient();
+
+        var response = await client.GetAsync("/");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var page = await response.Content.ReadAsStringAsync();
+        var decodedPage = WebUtility.HtmlDecode(page);
+        Assert.Contains("Use letters only. Spaces, periods, and hyphens are allowed", page, StringComparison.Ordinal);
+        Assert.Contains("id=\"applicant-initials\"", page, StringComparison.Ordinal);
+        var inputStart = decodedPage.IndexOf("id=\"applicant-initials\"", StringComparison.Ordinal);
+        var inputEnd = decodedPage.IndexOf('>', inputStart);
+        var input = decodedPage[inputStart..(inputEnd + 1)];
+        Assert.Contains("pattern=\"\\p{L}+", input, StringComparison.Ordinal);
+        Assert.Contains("required", input, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task Case_detail_renders_a_back_to_overview_link()
     {
         using var client = factory.CreateClient();
@@ -38,6 +57,47 @@ public sealed class CaseNavigationPageTests(ProcurementWebApplicationFactory fac
         var page = await response.Content.ReadAsStringAsync();
         Assert.Contains("href=\"/cases\"", page, StringComparison.Ordinal);
         Assert.Contains("Back to overview", page, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Case_detail_displays_not_provided_for_every_missing_optional_intake_field()
+    {
+        using var client = factory.CreateClient();
+        var caseId = await SubmitCaseAsync(client, "Optional intake details demo");
+
+        var response = await client.GetAsync($"/cases/{caseId}");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var page = await response.Content.ReadAsStringAsync();
+        Assert.Contains("Department / location", page, StringComparison.Ordinal);
+        Assert.Contains("Desired timeline", page, StringComparison.Ordinal);
+        Assert.Equal(5, page.Split("Not provided", StringSplitOptions.None).Length - 1);
+    }
+
+    [Fact]
+    public async Task Case_detail_displays_not_provided_for_blank_optional_intake_fields()
+    {
+        using var client = factory.CreateClient();
+        var response = await client.PostAsJsonAsync("/api/v1/cases", new
+        {
+            applicantInitials = "EK",
+            systemName = "Blank optional intake details demo",
+            purpose = "Verify transparent optional-field display.",
+            departmentLocation = "",
+            supplier = " ",
+            dataCategories = "",
+            timeline = "   "
+        });
+        response.EnsureSuccessStatusCode();
+
+        using var responseDocument = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+        var caseId = responseDocument.RootElement.GetProperty("id").GetGuid();
+
+        var detailResponse = await client.GetAsync($"/cases/{caseId}");
+
+        Assert.Equal(HttpStatusCode.OK, detailResponse.StatusCode);
+        var page = await detailResponse.Content.ReadAsStringAsync();
+        Assert.Equal(5, page.Split("Not provided", StringSplitOptions.None).Length - 1);
     }
 
     [Fact]

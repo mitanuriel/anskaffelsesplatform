@@ -23,8 +23,8 @@
             <div class="form-grid">
                 <div class="form-field">
                     <label for="applicant-initials">Your initials <span aria-hidden="true">*</span></label>
-                    <input id="applicant-initials" class="@InputClass(nameof(CaseFormModel.ApplicantInitials))" @bind="_form.ApplicantInitials" @bind:event="oninput" aria-describedby="applicant-initials-help" />
-                    <p id="applicant-initials-help" class="field-hint">Use initials only, for example EK.</p>
+                    <input id="applicant-initials" class="@InputClass(nameof(CaseFormModel.ApplicantInitials))" @bind="_form.ApplicantInitials" @bind:event="oninput" aria-describedby="applicant-initials-help" required pattern="\p{L}+(?:(?:[ .]|-)\p{L}+)*\.?" title="Use letters only. Spaces, periods, and hyphens are allowed." />
+                    <p id="applicant-initials-help" class="field-hint">Use letters only. Spaces, periods, and hyphens are allowed, for example EK or A.B.</p>
                     @if (_errors.TryGetValue(nameof(CaseFormModel.ApplicantInitials), out var initialsErrors))
                     {
                         <ul class="field-errors" aria-live="polite">

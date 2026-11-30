@@ -70,16 +70,10 @@
                     <dd>@_case.ApplicantInitials</dd>
                     <dt>Purpose</dt>
                     <dd>@_case.Purpose</dd>
-                    @if (_case.DepartmentLocation is not null)
-                    {
-                        <dt>Department / location</dt>
-                        <dd>@_case.DepartmentLocation</dd>
-                    }
-                    @if (_case.Timeline is not null)
-                    {
-                        <dt>Desired timeline</dt>
-                        <dd>@_case.Timeline</dd>
-                    }
+                    <dt>Department / location</dt>
+                    <dd>@(_case.DepartmentLocation ?? "Not provided")</dd>
+                    <dt>Desired timeline</dt>
+                    <dd>@(_case.Timeline ?? "Not provided")</dd>
                 </dl>
             </div>
 

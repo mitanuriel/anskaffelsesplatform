@@ -87,6 +87,61 @@ public sealed class CaseSubmissionEndpointTests(ProcurementWebApplicationFactory
         Assert.Contains(nameof(CreateProcurementCaseCommand.SystemName), problem.Errors.Keys);
         Assert.Contains(nameof(CreateProcurementCaseCommand.Purpose), problem.Errors.Keys);
     }
+
+    [Theory]
+    [InlineData("EK")]
+    [InlineData("ÆØ")]
+    [InlineData("A.B.")]
+    [InlineData("A-B")]
+    [InlineData("A B")]
+    public async Task Post_with_supported_initials_creates_a_case(string applicantInitials)
+    {
+        using var client = factory.CreateClient();
+
+        var response = await client.PostAsJsonAsync("/api/v1/cases", new
+        {
+            applicantInitials,
+            systemName = $"Initials format {applicantInitials}",
+            purpose = "Verify the defined project initials policy."
+        });
+
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+
+        var submittedCase = await response.Content.ReadFromJsonAsync<CaseSummaryDto>(JsonOptions);
+        Assert.NotNull(submittedCase);
+
+        using var scope = factory.Services.CreateScope();
+        var dbContext = scope.ServiceProvider.GetRequiredService<ProcurementDbContext>();
+        var persistedCase = await dbContext.Cases.SingleAsync(caseItem => caseItem.Id == submittedCase.Id);
+        Assert.Equal(applicantInitials, persistedCase.ApplicantInitials);
+    }
+
+    [Theory]
+    [InlineData("E2")]
+    [InlineData("E@K")]
+    [InlineData("-EK")]
+    [InlineData("EK_")]
+    [InlineData("EK\n")]
+    public async Task Post_with_unsupported_initials_returns_a_field_validation_problem(string applicantInitials)
+    {
+        using var client = factory.CreateClient();
+
+        var response = await client.PostAsJsonAsync("/api/v1/cases", new
+        {
+            applicantInitials,
+            systemName = "Invalid initials format",
+            purpose = "Verify initials validation."
+        });
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+
+        var problem = await response.Content.ReadFromJsonAsync<ValidationProblemDetails>();
+        Assert.NotNull(problem);
+        Assert.Contains(nameof(CreateProcurementCaseCommand.ApplicantInitials), problem.Errors.Keys);
+        Assert.Contains(
+            "Applicant initials may contain letters, spaces, periods, and hyphens only.",
+            problem.Errors[nameof(CreateProcurementCaseCommand.ApplicantInitials)]);
+    }
 }
 
 public sealed class ProcurementWebApplicationFactory : WebApplicationFactory<Program>
