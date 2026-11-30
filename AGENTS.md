@@ -60,6 +60,10 @@ Prefer safe local alternatives. A tool/sandbox limitation is a **verification bl
 
 ## 3. Workflow for every implementation task
 
+### macOS .NET / VS Code startup
+
+On macOS, verify the installed .NET host with `dotnet --info` before treating a VS Code SDK notification as an installation failure. GUI-launched VS Code can omit Homebrew's `/opt/homebrew/bin` from its PATH even when the SDK is installed. Before opening or reloading this workspace, set the user-level `dotnetAcquisitionExtension.sharedExistingDotnetPath` setting to the absolute path returned by `command -v dotnet` (currently `/opt/homebrew/bin/dotnet`), then use **Developer: Reload Window**. When launching a new VS Code process from a shell, retain the Homebrew path, for example: `PATH="/opt/homebrew/bin:$PATH" code .`. Do not rely on a bare `open -a "Visual Studio Code"` launch to verify .NET discovery.
+
 1. **Orient:** inspect `git status`, the relevant specification/acceptance criteria, current task, related code/tests, and the existing logbook. Preserve uncommitted user work and unrelated changes.
 2. **Plan:** briefly state the requirement ID, intended files/components, key risks, and how success will be verified. For a straightforward approved task, proceed autonomously; do not wait for approval of every minor step.
 3. **Implement:** make the smallest coherent change consistent with the existing architecture. Maintain separation of concerns, readable naming, dependency injection where appropriate, and explicit error handling. Avoid unrelated refactoring.
