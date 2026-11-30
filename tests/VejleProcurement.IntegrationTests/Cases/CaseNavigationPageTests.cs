@@ -7,9 +7,12 @@ using Microsoft.AspNetCore.Mvc.Testing;
 
 namespace VejleProcurement.IntegrationTests.Cases;
 
-public sealed class CaseNavigationPageTests(ProcurementWebApplicationFactory factory)
+public sealed partial class CaseNavigationPageTests(ProcurementWebApplicationFactory factory)
     : IClassFixture<ProcurementWebApplicationFactory>
 {
+    [GeneratedRegex("""<a class="task-card" href="([^"]+)">(.*?)</a>""", RegexOptions.Singleline)]
+    private static partial Regex TaskCardPattern();
+
     [Theory]
     [InlineData("/cases/new", "Start an acquisition", "Start a new IT acquisition", "New case")]
     [InlineData("/cases", "Find a case", "Case overview", "Cases")]
@@ -19,7 +22,7 @@ public sealed class CaseNavigationPageTests(ProcurementWebApplicationFactory fac
     {
         using var client = factory.CreateClient();
         var home = await client.GetStringAsync("/");
-        var cards = Regex.Matches(home, """<a class="task-card" href="([^"]+)">([\s\S]*?)</a>""");
+        var cards = TaskCardPattern().Matches(home);
         var card = Assert.Single(cards, match => match.Groups[1].Value == route);
 
         Assert.Equal(3, cards.Count);
@@ -66,6 +69,7 @@ public sealed class CaseNavigationPageTests(ProcurementWebApplicationFactory fac
     [InlineData("/cases")]
     [InlineData("/tasks")]
     [InlineData("/not-found")]
+    [InlineData("/Error")]
     public async Task Shared_layout_renders_the_prototype_notice_on_every_tested_route(string route)
     {
         using var client = factory.CreateClient();

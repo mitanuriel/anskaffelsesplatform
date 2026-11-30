@@ -108,6 +108,9 @@ public sealed class CaseLifecycleEndpointTests(ProcurementWebApplicationFactory 
 
         var manualCoordinationCase = await GetCaseAsync(client, caseId);
         Assert.Equal(CaseStatus.ManualCoordinationRequired, manualCoordinationCase.Status);
+        var adminPage = await client.GetStringAsync("/admin");
+        Assert.Contains($"/cases/{caseId}", adminPage);
+        Assert.Contains("Manual coordination required", adminPage);
         Assert.Equal("Admin", manualCoordinationCase.NextResponsibleRole);
 
         var response = await client.PostAsync($"/api/v1/cases/{caseId}/close", null);
