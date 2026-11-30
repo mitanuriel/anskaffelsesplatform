@@ -763,3 +763,10 @@ A completed screening without a routing match now directs the case to Admin. Clo
 ### MVP alignment — Admin navigation
 
 PASS: `dotnet test -c Release --no-restore -m:1 --nologo` (11 domain, 41 integration). The loopback browser flow from New case through the shared Admin link opened the demo workspace with its prototype notice, empty queue and case overview link. The specification consistency check passed.
+
+### 2026-11-30 — 006 frontend specification and baseline
+
+- VF-T01–T02: activated the three local 006 documents and registered them with the consistency checker. Fetched `origin/develop` at `54b611d` (PR #28 merge). The remote branch had no 006 files. The merge tree matches `b216ebd`.
+- The stakeholder replies and acquisition use case establish a need to see pending work and ownership. Examples introduced by “fx.” are questions. The stakeholder reply leaves status names unspecified. 004 remains the functional baseline.
+- The new homepage will link to the intake form at `/cases/new`, cases, and governance tasks. Admin stays in the shared header. The private repository carries the logo source record for the loopback exam preview. The working name is **IT Agendas**.
+- `python3 tools/verify_spec_consistency.py --root .`: PASS. The 006 specification commit contains documentation and a consistency manifest entry.
