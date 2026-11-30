@@ -17,5 +17,5 @@
 - [x] MA-T10 Implement the no-route/manual-coordination outcome with the specified **Admin** responsibility; assess API, schema, migration, and rollback impact. (MA-05)
 - [x] MA-T11 Test the no-route behaviour without changing existing seeded-rule idempotence. (MA-05, MA-07, MA-08)
 - [x] MA-T12 Add the visible English **Admin** navigation entry and dedicated demo starting route with the explicit no-authentication boundary. (MA-06)
-- [ ] MA-T13 Add rendered-route and manual-browser evidence for the Admin entry; create a separate security specification before real authorization. (MA-06, MA-08)
-- [ ] MA-T14 Run the relevant build, domain/integration tests, rendered-route tests, and manual browser flow; update the logbook with actual PASS/FAIL/BLOCKED evidence. (MA-01 to MA-08)
+- [x] MA-T13 Add rendered-route and manual-browser evidence for the Admin entry; create a separate security specification before real authorization. (MA-06, MA-08)
+- [x] MA-T14 Run the relevant build, domain/integration tests, rendered-route tests, and manual browser flow; update the logbook with actual PASS/FAIL/BLOCKED evidence. (MA-01 to MA-08)

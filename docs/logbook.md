@@ -754,8 +754,12 @@ For every meaningful work batch, record:
 2. The evidence or assumption used.
 3. The implementation and review outcome.
 4. The exact verification command/result, or the reason it could not run.
+5. Any new risk, decision, or open question.
+
 ### MVP alignment — manual coordination
 
 A completed screening without a routing match now directs the case to Admin. Closure requires completed routed work. Release tests passed (11 domain and 39 integration), including repeated screening completion and rejection of premature closure.
 
-5. Any new risk, decision, or open question.
+### MVP alignment — Admin navigation
+
+PASS: `dotnet test -c Release --no-restore -m:1 --nologo` (11 domain, 41 integration). The loopback browser flow from New case through the shared Admin link opened the demo workspace with its prototype notice, empty queue and case overview link. The specification consistency check passed.
