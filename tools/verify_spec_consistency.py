@@ -12,7 +12,8 @@ from typing import Any
 
 
 CONTRACT_PATH = Path("specs/consistency-contract.json")
-REQUIRED_DOCUMENTS = ("spec.md", "plan.md", "tasks.md")
+TASKS_DOCUMENT = "tasks.md"
+REQUIRED_DOCUMENTS = ("spec.md", "plan.md", TASKS_DOCUMENT)
 VALID_STATUSES = {"active", "planned", "complete"}
 
 
@@ -52,6 +53,7 @@ def validate(root: Path) -> list[str]:
         return [*errors, "consistency contract must declare trackedIncrements as a list"]
 
     declared_ids: set[str] = set()
+    declared_paths: set[Path] = set()
     for increment in increments:
         if not isinstance(increment, dict):
             errors.append("each tracked increment must be an object")
@@ -67,10 +69,14 @@ def validate(root: Path) -> list[str]:
             continue
         declared_ids.add(increment_id)
 
-        increment_path = root / "specs" / increment_id
         status = increment.get("status")
-        if status not in VALID_STATUSES:
+        if not isinstance(status, str) or status not in VALID_STATUSES:
             errors.append(f"{increment_id}: invalid status {status!r}")
+
+        location = "archive" if status == "complete" else "changes"
+        relative_path = Path("specs") / location / increment_id
+        declared_paths.add(relative_path)
+        increment_path = root / relative_path
 
         documents: dict[str, str] = {}
         for document_name in REQUIRED_DOCUMENTS:
@@ -101,14 +107,16 @@ def validate(root: Path) -> list[str]:
             if not requirement_identifiers:
                 errors.append(f"{increment_id}: spec.md has no {requirement_prefix!r} requirement identifier")
             else:
-                task_requirements = set(re.findall(requirement_pattern, documents.get("tasks.md", "")))
+                task_requirements = set(re.findall(requirement_pattern, documents.get(TASKS_DOCUMENT, "")))
                 for task_requirement in sorted(task_requirements - requirement_identifiers):
                     errors.append(
                         f"{increment_id}: tasks.md references undeclared requirement {task_requirement}"
                     )
 
         task_prefix = increment.get("taskPrefix")
-        tasks = documents.get("tasks.md", "")
+        tasks = documents.get(TASKS_DOCUMENT, "")
+        if status == "complete" and re.search(r"^\s*[-*]\s+\[ \]", tasks, re.MULTILINE):
+            errors.append(f"{increment_id}: completed increment has unchecked tasks")
         if not isinstance(task_prefix, str) or not re.search(rf"\b{re.escape(task_prefix)}\d+\b", tasks):
             errors.append(f"{increment_id}: tasks.md has no {task_prefix!r} task identifier")
 
@@ -138,16 +146,17 @@ def validate(root: Path) -> list[str]:
             if not isinstance(expected_text, str) or expected_text not in document:
                 errors.append(f"{increment_id}: {document_name} is missing declared reference text {expected_text!r}")
 
-    specification_directory = root / "specs"
-    discovered_ids = {
-        path.name
-        for path in specification_directory.iterdir()
+    discovered_paths = {
+        path.relative_to(root)
+        for directory in (root / "specs", root / "specs" / "changes", root / "specs" / "archive")
+        if directory.is_dir()
+        for path in directory.iterdir()
         if path.is_dir() and re.fullmatch(r"\d{3}-.+", path.name)
     }
-    for increment_id in sorted(discovered_ids - declared_ids):
-        errors.append(f"untracked specification increment: specs/{increment_id}")
-    for increment_id in sorted(declared_ids - discovered_ids):
-        errors.append(f"declared specification increment is missing: specs/{increment_id}")
+    for path in sorted(discovered_paths - declared_paths):
+        errors.append(f"untracked specification increment: {path.as_posix()}")
+    for path in sorted(declared_paths - discovered_paths):
+        errors.append(f"declared specification increment is missing: {path.as_posix()}")
 
     return errors
 

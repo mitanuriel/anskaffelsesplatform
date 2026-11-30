@@ -2,6 +2,8 @@
 
 ## Status and purpose
 
+**Active follow-up.** Coverage and Sonar analysis are running in CI. The initials regex and intake-test findings cleared in release PR #31, which passed at 83.3% new-code coverage. SA-T07 stays open for a repository-specific quality-gate decision. The older findings in the consistency matrix remain separate triage work.
+
 The delivery-quality infrastructure is implemented: CI generates coverage with Coverlet and executes SonarQube Cloud analysis after a successful Release build and full test run. It does not change the procurement workflow. The initial pull-request result in PR #6 proved the integration but measured configuration/documentation lines only.
 
 This triage increment is implemented and remotely verified on `feature/sonar-triage`. PR #11 remediates the five open Security and Reliability findings reported on `main` and the two temporary Maintainability findings introduced during remediation, while preserving the informational, owner-approved nature of any future quality threshold.
@@ -87,6 +89,12 @@ Given a quality gate or coverage policy is later adopted, when the implementatio
 ### SAC-06 Main-branch finding remediation is verifiable
 
 Given the five Security and Reliability findings in the main-branch baseline, when the documented remediation and its local checks complete, then a later CI/SonarQube Cloud analysis is reviewed to confirm that the corresponding findings are absent without changing the quality profile, issue filters, or token handling.
+
+## Dependency update template
+
+[dependabot.example.yml](dependabot.example.yml) is an inactive GitHub Dependabot configuration example for the repository's NuGet package declarations and GitHub Actions workflows. Routine version-update checks run at 09:00 Copenhagen time every Monday. The proposals target `develop` and are reviewed through the existing PR checks. The activation file is `.github/dependabot.yml`. GitHub starts scheduled updates when the file reaches the default branch, `main`. Dependabot security updates are configured separately and use the default branch.
+
+The configuration example includes no credentials. The current Sonar workflow expects `SONAR_TOKEN` from GitHub Actions secrets. Dependabot-triggered workflows receive secrets from the Dependabot secret store. Review this difference before enabling the template and keep the current gate in place. See [GitHub's Dependabot workflow guidance](https://docs.github.com/en/code-security/reference/supply-chain-security/troubleshoot-dependabot/dependabot-on-actions).
 
 ## Open implementation decisions
 
