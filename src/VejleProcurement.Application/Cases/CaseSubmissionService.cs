@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using VejleProcurement.Application.Time;
 using VejleProcurement.Domain.Entities;
 
@@ -8,6 +9,10 @@ public sealed class CaseSubmissionService(
     ICaseNumberGenerator caseNumberGenerator,
     IClock clock)
 {
+    private static readonly Regex ApplicantInitialsPattern = new(
+        @"\A\p{L}+(?:[ .-]\p{L}+)*\.?\z",
+        RegexOptions.CultureInvariant);
+
     public async Task<CaseSubmissionResult> SubmitAsync(
         CreateProcurementCaseCommand command,
         CancellationToken cancellationToken)
@@ -51,6 +56,12 @@ public sealed class CaseSubmissionService(
         AddRequiredError(errors, nameof(command.ApplicantInitials), command.ApplicantInitials, "Applicant initials are required.");
         AddRequiredError(errors, nameof(command.SystemName), command.SystemName, "System name is required.");
         AddRequiredError(errors, nameof(command.Purpose), command.Purpose, "Purpose is required.");
+
+        if (!string.IsNullOrWhiteSpace(command.ApplicantInitials)
+            && !ApplicantInitialsPattern.IsMatch(command.ApplicantInitials))
+        {
+            errors[nameof(command.ApplicantInitials)] = ["Applicant initials may contain letters, spaces, periods, and hyphens only."];
+        }
 
         if (command.Budget is < 0)
         {

@@ -7,8 +7,20 @@ namespace VejleProcurement.IntegrationTests.Cases;
 public sealed class CaseNavigationPageTests(ProcurementWebApplicationFactory factory)
     : IClassFixture<ProcurementWebApplicationFactory>
 {
+    [Fact]
+    public async Task Admin_entry_opens_demo_workspace_with_case_navigation()
+    {
+        using var client = factory.CreateClient();
+        Assert.Matches("href=\"/admin\"[^>]*>Admin</a>", await client.GetStringAsync("/"));
+        var html = await client.GetStringAsync("/admin");
+        Assert.Contains("Demo Administrator workspace", html);
+        Assert.Contains("Demo personas are not authentication", html);
+        Assert.Contains("View all cases", html);
+    }
+
     [Theory]
     [InlineData("/")]
+    [InlineData("/admin")]
     [InlineData("/cases")]
     [InlineData("/tasks")]
     [InlineData("/not-found")]
@@ -27,6 +39,40 @@ public sealed class CaseNavigationPageTests(ProcurementWebApplicationFactory fac
     }
 
     [Fact]
+    public async Task Intake_page_explains_the_initials_policy_and_exposes_native_input_guidance()
+    {
+        using var client = factory.CreateClient();
+
+        var response = await client.GetAsync("/");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var page = await response.Content.ReadAsStringAsync();
+        var decodedPage = WebUtility.HtmlDecode(page);
+        Assert.Contains("Use letters only. Spaces, periods, and hyphens are allowed", page, StringComparison.Ordinal);
+        Assert.Contains("id=\"applicant-initials\"", page, StringComparison.Ordinal);
+        var inputStart = decodedPage.IndexOf("id=\"applicant-initials\"", StringComparison.Ordinal);
+        var inputEnd = decodedPage.IndexOf('>', inputStart);
+        var input = decodedPage[inputStart..(inputEnd + 1)];
+        Assert.Contains("pattern=\"\\p{L}+", input, StringComparison.Ordinal);
+        Assert.Contains("required", input, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Architect_screening_labels_its_seeded_configuration_as_a_project_prototype()
+    {
+        using var client = factory.CreateClient();
+        var caseId = await SubmitCaseAsync(client, "Prototype configuration label demo");
+
+        var response = await client.GetAsync($"/cases/{caseId}/screening");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var page = await response.Content.ReadAsStringAsync();
+        Assert.Contains("project-owned prototype configuration", page, StringComparison.Ordinal);
+        Assert.Contains("seeded questions, routing rules, deadlines, and checklists", page, StringComparison.Ordinal);
+        Assert.Contains("not Vejle Kommune policy", page, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task Case_detail_renders_a_back_to_overview_link()
     {
         using var client = factory.CreateClient();
@@ -38,6 +84,47 @@ public sealed class CaseNavigationPageTests(ProcurementWebApplicationFactory fac
         var page = await response.Content.ReadAsStringAsync();
         Assert.Contains("href=\"/cases\"", page, StringComparison.Ordinal);
         Assert.Contains("Back to overview", page, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Case_detail_displays_not_provided_for_every_missing_optional_intake_field()
+    {
+        using var client = factory.CreateClient();
+        var caseId = await SubmitCaseAsync(client, "Optional intake details demo");
+
+        var response = await client.GetAsync($"/cases/{caseId}");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var page = await response.Content.ReadAsStringAsync();
+        Assert.Contains("Department / location", page, StringComparison.Ordinal);
+        Assert.Contains("Desired timeline", page, StringComparison.Ordinal);
+        Assert.Equal(5, page.Split("Not provided", StringSplitOptions.None).Length - 1);
+    }
+
+    [Fact]
+    public async Task Case_detail_displays_not_provided_for_blank_optional_intake_fields()
+    {
+        using var client = factory.CreateClient();
+        var response = await client.PostAsJsonAsync("/api/v1/cases", new
+        {
+            applicantInitials = "EK",
+            systemName = "Blank optional intake details demo",
+            purpose = "Verify transparent optional-field display.",
+            departmentLocation = "",
+            supplier = " ",
+            dataCategories = "",
+            timeline = "   "
+        });
+        response.EnsureSuccessStatusCode();
+
+        using var responseDocument = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+        var caseId = responseDocument.RootElement.GetProperty("id").GetGuid();
+
+        var detailResponse = await client.GetAsync($"/cases/{caseId}");
+
+        Assert.Equal(HttpStatusCode.OK, detailResponse.StatusCode);
+        var page = await detailResponse.Content.ReadAsStringAsync();
+        Assert.Equal(5, page.Split("Not provided", StringSplitOptions.None).Length - 1);
     }
 
     [Fact]

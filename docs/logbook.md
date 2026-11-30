@@ -704,6 +704,48 @@ PR #11 has since been merged into `develop`. The owner has explicitly delegated 
 - **PASS remotely:** PR #26 commit `78c0889` completed both `Build test and containerize` runs, SonarCloud, CodeRabbit, and the independent DAST workflow. DAST run `45656422735` built the final image, started the isolated HTTPS target, completed the passive baseline, passed its sensitive-marker check, uploaded `dast-zap-baseline-45656422735` for 14 days, and removed the target, network, certificate, and SQLite data.
 - The downloaded artifact passed the sensitive-marker check. Its 17 alert references were recorded as evidence-based baseline acceptances or named follow-up work in `specs/003-dynamic-analysis/zap-triage.md`; no alert is silently ignored. DA-T04 through DA-T06 are complete. No alert severity is a merge-blocking policy.
 
+### 2026-11-30 - 004 MVP-alignment implementation baseline
+
+**Approved scope and specification update**
+
+- Reopened `004-mvp-alignment` as the active specification for the approved MVP changes: initial-character validation, complete optional-field transparency, project-labelled screening configuration, manual coordination for no-route results, and a visible demo Admin entry.
+- Recorded the stakeholder distinction explicitly: transparency is confirmed, while the prototype's status labels and transitions remain project-defined display/workflow choices rather than municipal policy.
+- Defined the MVP initials rule as letters including `Æ`, `Ø`, and `Å`, with spaces, periods, and hyphens allowed between letter groups. Digits and other punctuation remain invalid.
+- Defined the no-route outcome as **Manual coordination required** with **Admin** as the next responsible prototype role. This replaces the prior no-match `Ready to close` behaviour and will be implemented and tested in later commits.
+
+**Verification**
+
+- `python3 tools/verify_spec_consistency.py --root .`: **PASS**.
+- **NOT RUN:** .NET build and xUnit tests. This commit changes only the active specification, plan, task list, consistency status, and logbook; no executable code or schema has changed.
+
+### 2026-11-30 - MA-02 and MA-03 intake transparency
+
+**Implementation**
+
+- Implemented the approved applicant-initials policy in the submission service and the intake form. It accepts letter groups including Danish letters, with spaces, periods, and hyphens between groups; unsupported characters, including a trailing newline, are rejected with a field-specific message.
+- Updated the case detail page so all five optional intake fields remain visible and show `Not provided` when the applicant did not supply a value.
+- Added endpoint and rendered-route coverage for valid and invalid initials, persisted accepted initials, required native input guidance, and the complete optional-field display for both omitted and blank optional text. The rendered HTML assertion decodes normal Razor HTML entities before checking the regular-expression attribute.
+
+**Verification**
+
+- `dotnet restore VejleProcurement.sln --disable-parallel -v minimal`: **PASS** using the project cache with normal network access after sandbox DNS could not resolve NuGet.org.
+- `dotnet build VejleProcurement.sln --no-restore --configuration Release -m:1 --disable-build-servers -p:UseSharedCompilation=false -v:minimal`: **PASS — 0 warnings, 0 errors**.
+- `dotnet test VejleProcurement.sln --no-build --no-restore --configuration Release -m:1 --disable-build-servers -v:minimal`: **PASS — 11 domain tests and 37 integration tests**.
+- `python3 tools/verify_spec_consistency.py --root .`: **PASS**.
+
+### 2026-11-30 - MA-04 seeded screening boundary
+
+**Implementation**
+
+- Added visible Architect-screening text that identifies the seeded questions, routing rules, deadlines, and checklists as project-owned prototype configuration and course examples, not Vejle Kommune policy.
+- Retained the existing deterministic route and duplicate-prevention coverage; no screening content, seed data, rule, deadline, checklist, API, persistence, or workflow behaviour changed.
+
+**Verification**
+
+- `dotnet test tests/VejleProcurement.IntegrationTests/VejleProcurement.IntegrationTests.csproj --no-restore --configuration Release -m:1 --disable-build-servers -v:minimal --filter 'FullyQualifiedName~CaseNavigationPageTests|FullyQualifiedName~ScreeningWorkflowEndpointTests'`: **PASS — 13 integration tests**.
+- `dotnet build VejleProcurement.sln --no-restore --configuration Release -m:1 --disable-build-servers -p:UseSharedCompilation=false -v:minimal`: **PASS — 0 warnings, 0 errors**.
+- `dotnet test VejleProcurement.sln --no-build --no-restore --configuration Release -m:1 --disable-build-servers -v:minimal`: **PASS — 11 domain tests and 38 integration tests**.
+
 ## Log rules for future entries
 
 For every meaningful work batch, record:
@@ -713,3 +755,11 @@ For every meaningful work batch, record:
 3. The implementation and review outcome.
 4. The exact verification command/result, or the reason it could not run.
 5. Any new risk, decision, or open question.
+
+### MVP alignment — manual coordination
+
+A completed screening without a routing match now directs the case to Admin. Closure requires completed routed work. Release tests passed (11 domain and 39 integration), including repeated screening completion and rejection of premature closure.
+
+### MVP alignment — Admin navigation
+
+PASS: `dotnet test -c Release --no-restore -m:1 --nologo` (11 domain, 41 integration). The loopback browser flow from New case through the shared Admin link opened the demo workspace with its prototype notice, empty queue and case overview link. The specification consistency check passed.

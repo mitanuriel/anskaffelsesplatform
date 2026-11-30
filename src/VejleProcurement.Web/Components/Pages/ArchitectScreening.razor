@@ -26,6 +26,7 @@
             <h1 id="screening-title">Technical screening for @_case.SystemName</h1>
             <p class="case-number">@_case.CaseNumber</p>
             <p>Answer the seeded demonstration questions. Completing the screening creates only the governance tasks selected by the server-side routing rules.</p>
+            <p class="section-intro">This screening uses project-owned prototype configuration. Its seeded questions, routing rules, deadlines, and checklists are course examples, not Vejle Kommune policy.</p>
         </section>
 
         @if (_formError is not null)
@@ -82,7 +83,7 @@
                 <h2 id="task-summary-title">Generated governance tasks</h2>
                 @if (_tasks.Count == 0)
                 {
-                    <p>No governance rules matched these answers. The case is ready to close.</p>
+                    <p>No demo routing rule matched these answers. Manual coordination is required, and Admin is the next responsible demo role. The case is not ready to close.</p>
                 }
                 else
                 {

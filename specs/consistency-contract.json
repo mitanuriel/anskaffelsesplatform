@@ -21,7 +21,7 @@
     },
     {
       "id": "004-mvp-alignment",
-      "status": "complete",
+      "status": "active",
       "requirementPrefix": "MA",
       "taskPrefix": "MA-T",
       "requiredHeadings": ["Summary", "User story", "Non-functional requirements", "Baseline", "Scope", "Requirement", "Acceptance"],
