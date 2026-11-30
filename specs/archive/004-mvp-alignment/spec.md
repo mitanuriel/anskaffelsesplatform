@@ -2,6 +2,8 @@
 
 ## Summary
 
+**Completed.** PR #28 delivered all 14 tasks to `develop`. PR #31 released the alignment to `main`. The no-match outcome routes to demo Admin for manual coordination. Real administrator and departmental super-user capabilities remain outside this increment.
+
 Align the delivered course MVP with the clarified stakeholder needs without presenting prototype assumptions as Vejle Kommune policy. The existing shared prototype notice remains delivered; this increment records the project-defined MVP choices, implementation work, and focused tests that accompany the work. In particular, the stakeholder answers establish a need for case transparency; they do not establish a status vocabulary or transition model.
 
 ## User story
@@ -12,7 +14,7 @@ As a Vejle Kommune stakeholder, I want the MVP to make a case understandable eve
 
 - Stakeholder facts and project-defined prototype decisions must remain distinguishable in UI and documentation.
 - Demo personas are presentation-only. A role-oriented screen must not be described as authentication or server-side authorization.
-- No real personal data or municipal rules may be added to the prototype. The local-exam logo boundary is defined in `specs/006-vejle-frontend/`.
+- No real personal data or municipal rules may be added to the prototype. The local-exam logo boundary is defined in `specs/archive/006-vejle-frontend/`.
 - Existing API, persistence, and workflow behaviour remains unchanged until the associated requirement task is implemented. Every behaviour change requires a requirement-linked test.
 - The shared prototype notice remains accessible text on every route.
 

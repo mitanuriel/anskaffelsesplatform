@@ -2,9 +2,11 @@
 
 ## Status and purpose
 
+**Active follow-up.** The passive ZAP baseline shipped in PR #27. The header and encoding work exists in a separate local checkout. Its recorded focused tests passed, and the final passive rescan and alert dispositions remain open. Identity and policy work remain deferred in the task list.
+
 This is an approved delivery-quality feature. At the start of this increment no Dynamic Application Security Testing (DAST) workflow, scanner action, container image, GitHub permission, secret, or external environment was configured. The approved, limited passive baseline documented below is delivered and remotely verified; its alert dispositions and remaining follow-up work are recorded in `zap-triage.md`.
 
-The feature will add an independent runtime security signal for the ASP.NET Core web application. It complements—not replaces—xUnit behaviour tests, manual specification review, SonarQube Cloud analysis, dependency review, container review, or human security design. It is particularly useful for AI-assisted changes because it assesses the running application's externally observable behaviour instead of relying on generated source code or an agent's assessment alone.
+The passive baseline adds an independent runtime security signal for the ASP.NET Core web application. It complements—not replaces—xUnit behaviour tests, manual specification review, SonarQube Cloud analysis, dependency review, container review, or human security design. It is particularly useful for AI-assisted changes because it assesses the running application's externally observable behaviour instead of relying on generated source code or an agent's assessment alone.
 
 The initial delivery is intentionally limited to an OWASP ZAP passive baseline scan against a disposable, non-production instance of the application's final runtime image. An active attack scan, production/staging scanning, authenticated scanning, and merge-blocking security policy are separate, owner-approved decisions.
 

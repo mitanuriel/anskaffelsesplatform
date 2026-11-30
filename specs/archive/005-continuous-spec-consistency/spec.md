@@ -2,6 +2,8 @@
 
 ## Summary
 
+**Completed.** PR #25 delivered all six tasks. CI runs the read-only checker before restore. The checker follows the current manifest for numbered features in `specs/changes/` and `specs/archive/`. Earlier Sonar findings are tracked in the repository consistency matrix.
+
 CI checks declared specification relationships. It never decides policy or rewrites documents.
 
 ## User story

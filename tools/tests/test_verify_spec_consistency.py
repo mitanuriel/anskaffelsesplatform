@@ -14,7 +14,7 @@ SPEC.loader.exec_module(CHECKER)
 
 class SpecificationConsistencyTests(unittest.TestCase):
     def write_valid_fixture(self, root: Path) -> None:
-        increment = root / "specs" / "001-demo"
+        increment = root / "specs" / "changes" / "001-demo"
         increment.mkdir(parents=True)
         (increment / "spec.md").write_text(
             "# Demo\n\n## Summary\n\nDemo.\n\n## User story\n\nStory.\n\n## Non-functional requirements\n\n- Read-only.\n\n## Scope\n\nScope.\n\n## Requirements\n\n| ID | Requirement |\n|---|---|\n| DM-01 | Demo |\n\n## Acceptance\n\nPass.\n",
@@ -65,6 +65,26 @@ class SpecificationConsistencyTests(unittest.TestCase):
 
             self.assertEqual([], CHECKER.validate(root))
 
+    def test_completed_increment_is_checked_in_archive(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            root = Path(temporary_directory)
+            self.write_valid_fixture(root)
+            contract = self.read_contract(root)
+            contract["trackedIncrements"][0]["status"] = "complete"
+            self.write_contract(root, contract)
+
+            errors = CHECKER.validate(root)
+            self.assertIn("untracked specification increment: specs/changes/001-demo", errors)
+            self.assertIn("declared specification increment is missing: specs/archive/001-demo", errors)
+
+            archived = root / "specs" / "archive"
+            archived.mkdir()
+            (root / "specs" / "changes" / "001-demo").rename(archived / "001-demo")
+            (archived / "mvp").mkdir()
+            self.assertIn("001-demo: completed increment has unchecked tasks", CHECKER.validate(root))
+            (archived / "001-demo" / "tasks.md").write_text("- [x] DM-T01 Demo\n", encoding="utf-8")
+            self.assertEqual([], CHECKER.validate(root))
+
     def test_missing_declared_reference_fails_with_actionable_message(self) -> None:
         with tempfile.TemporaryDirectory() as temporary_directory:
             root = Path(temporary_directory)
@@ -79,7 +99,7 @@ class SpecificationConsistencyTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary_directory:
             root = Path(temporary_directory)
             self.write_valid_fixture(root)
-            (root / "specs" / "001-demo" / "plan.md").unlink()
+            (root / "specs" / "changes" / "001-demo" / "plan.md").unlink()
 
             errors = CHECKER.validate(root)
 
@@ -89,7 +109,7 @@ class SpecificationConsistencyTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary_directory:
             root = Path(temporary_directory)
             self.write_valid_fixture(root)
-            (root / "specs" / "001-demo" / "tasks.md").write_text(
+            (root / "specs" / "changes" / "001-demo" / "tasks.md").write_text(
                 "- [ ] DM-T01 Invalid reference. (DM-99)\n", encoding="utf-8"
             )
 
@@ -186,8 +206,8 @@ class SpecificationConsistencyTests(unittest.TestCase):
             increment["requiredHeadings"] = ["Missing"]
             increment["references"] = []
             self.write_contract(root, contract)
-            (root / "specs" / "001-demo" / "spec.md").write_text("# Demo\n", encoding="utf-8")
-            (root / "specs" / "001-demo" / "tasks.md").write_text("None\n", encoding="utf-8")
+            (root / "specs" / "changes" / "001-demo" / "spec.md").write_text("# Demo\n", encoding="utf-8")
+            (root / "specs" / "changes" / "001-demo" / "tasks.md").write_text("None\n", encoding="utf-8")
 
             errors = CHECKER.validate(root)
 
@@ -208,7 +228,7 @@ class SpecificationConsistencyTests(unittest.TestCase):
                 {"document": "spec.md", "path": "docs/evidence.md", "text": None},
             ]
             self.write_contract(root, contract)
-            (root / "specs" / "001-demo" / "plan.md").unlink()
+            (root / "specs" / "changes" / "001-demo" / "plan.md").unlink()
 
             errors = CHECKER.validate(root)
 
@@ -229,8 +249,8 @@ class SpecificationConsistencyTests(unittest.TestCase):
 
             errors = CHECKER.validate(root)
 
-            self.assertIn("untracked specification increment: specs/001-demo", errors)
-            self.assertIn("declared specification increment is missing: specs/002-other", errors)
+            self.assertIn("untracked specification increment: specs/changes/001-demo", errors)
+            self.assertIn("declared specification increment is missing: specs/changes/002-other", errors)
 
     def test_safe_relative_path_rejects_non_string_empty_and_absolute_values(self) -> None:
         self.assertFalse(CHECKER.is_safe_relative_path(None))

@@ -20,8 +20,8 @@ The static-analysis feature is implemented in CI and documentation. PR #20 initi
 |---|---|
 | Product/governance | `specs/constitution.md`, `docs/requirements-decision-log.md`, `docs/logbook.md`, `README.md` |
 | Archived MVP record | `specs/archive/mvp/spec.md`, `plan.md`, `tasks.md`, `data-model.md`, `contracts/openapi.yaml` |
-| Active MVP alignment | `specs/004-mvp-alignment/spec.md`, `plan.md`, `tasks.md` |
-| Quality features | `specs/002-static-analysis/*`, `specs/003-dynamic-analysis/*`, `specs/005-continuous-spec-consistency/*`, `specs/consistency-contract.json`, `tools/verify_spec_consistency.py`, `.github/workflows/ci.yml`, Docker assets |
+| Archived MVP alignment | `specs/archive/004-mvp-alignment/spec.md`, `plan.md`, `tasks.md` |
+| Quality features | `specs/changes/002-static-analysis/*`, `specs/changes/003-dynamic-analysis/*`, `specs/archive/005-continuous-spec-consistency/*`, `specs/consistency-contract.json`, `tools/verify_spec_consistency.py`, `.github/workflows/ci.yml`, Docker assets |
 | Implementation/evidence | `src/`, `tests/`, migrations, Dockerfile, docker compose configuration, and startup script |
 
 No report or report-generation artifact was consulted or used as evidence for this document.
@@ -67,9 +67,9 @@ The icons are a visual status key: **✅ Resolved** means the stated remediation
 
 | Status | Task | Priority | Gap, orphan, or contradiction | Evidence | Required next action |
 |---|---|---|---|---|---|
-| 🔴 Owner decision | C-05 | P1 | **Gap:** the administrative/super-user need is only partly represented by a demo persona. | Decision-log R-07 requires IT administration and departmental super-user task management. The demo Administrator can close a case, but there is no configuration, assignment, or task-management capability and no departmental super-user flow. | Decide the minimum admin/super-user actions for this MVP, implement them with a non-demo security model when appropriate, or explicitly defer R-07 with stakeholder acceptance. |
+| 🔴 Owner decision | C-05 | P1 | **Gap:** the administrative/super-user need is only partly represented by a demo persona. | Decision-log R-07 requires IT administration and departmental super-user task management. The demo Admin workspace supports manual coordination visibility and case closure. Real configuration, assignment, and departmental super-user workflows remain open. | Decide the minimum admin/super-user actions for this MVP, implement them with a non-demo security model when appropriate, or explicitly defer R-07 with stakeholder acceptance. |
 | 🟠 Scope decision | C-08 | P2 | **Contradiction:** the confirmed configurable municipal dialogue tree is narrowed to seeded data without a clear customer-accepted MVP variance. | Decision-log R-03 says configurable dialogue tree; D-03, MVP plan decision 3, and code use EF seed configuration without an admin workflow. The real dialogue tree is intentionally unavailable. | Treat the seeded configuration as a documented demo variance; obtain acceptance of the MVP boundary and state who/version-controls the real configuration later. |
-| 🔴 Owner decision | C-11 | P1 | **Contradiction:** the delivered SonarCloud gate enforces an 80% new-code threshold while the approved static-analysis documents say no repository quality threshold is owner-approved and SA-T07 remains open. | PR #20 initially failed at 63.0%; follow-up commit `48d495e` passed at 83.5%. The actual external gate remains 80%, while `specs/002-static-analysis/tasks.md` leaves threshold policy SA-T07 unchecked. | The project owner must either approve and document the 80% threshold (including scope/exceptions/merge effect) or change the external gate through the separate approved configuration process. |
+| 🔴 Owner decision | C-11 | P1 | **Contradiction:** the delivered SonarCloud gate enforces an 80% new-code threshold while the approved static-analysis documents say no repository quality threshold is owner-approved and SA-T07 remains open. | PR #20 initially failed at 63.0%; follow-up commit `48d495e` passed at 83.5%. The actual external gate remains 80%, while `specs/changes/002-static-analysis/tasks.md` leaves threshold policy SA-T07 unchecked. | The project owner must either approve and document the 80% threshold (including scope/exceptions/merge effect) or change the external gate through the separate approved configuration process. |
 | 🟠 External triage | C-12 | P2 | **Missing evidence:** the passing follow-up SonarCloud result reports two new issues, but their item-level details were unavailable through the unauthenticated non-main-branch API and the check emitted no annotations. | SonarCloud's passing result for `48d495e` reports “2 New issues”, 0 security hotspots, 83.5% coverage, and 0.0% duplication. The public issue API rejects non-main branch access without organization authorization. | A project owner with SonarCloud access must triage each issue as fixed, accepted with rationale, or follow-up work and record the result. Do not represent this run as zero-new-issue evidence. |
 
 ## Requirement and implementation coverage — procurement MVP
@@ -122,7 +122,7 @@ The matrix covers the behavioural requirements in the archived MVP record at `sp
 
 ## Static and dynamic analysis coverage
 
-### Static analysis (`specs/002-static-analysis`)
+### Static analysis (`specs/changes/002-static-analysis`)
 
 | Requirement group | Observed implementation/evidence | Status |
 |---|---|---|
@@ -133,7 +133,7 @@ The matrix covers the behavioural requirements in the archived MVP record at `sp
 | SA-14 — cover a changed application path rather than lower a threshold | `NonRelationalStartupTests` exercises the non-relational `EnsureCreatedAsync` startup path. | **Covered in source and full-suite run** |
 | SA-T07 — repository-specific quality threshold | Task remains unchecked, but the observed SonarCloud gate enforces 80% new-code coverage. | **Open task contradicted by delivered gate — C-11** |
 
-### Dynamic analysis (`specs/003-dynamic-analysis`)
+### Dynamic analysis (`specs/changes/003-dynamic-analysis`)
 
 | Requirement group | Observed implementation/evidence | Status |
 |---|---|---|
@@ -143,11 +143,11 @@ The matrix covers the behavioural requirements in the archived MVP record at `sp
 
 No contradiction was found between the dynamic-analysis specification and the implementation. It is remotely verified as a passive baseline, and it must not be described as a severity-based merge policy or as active/authenticated/production scanning.
 
-### Continuous specification consistency (`specs/005-continuous-spec-consistency`)
+### Continuous specification consistency (`specs/archive/005-continuous-spec-consistency`)
 
 | Requirement group | Observed implementation/evidence | Status |
 |---|---|---|
-| SC-01 to SC-04 — structural consistency gate | `specs/consistency-contract.json` declares each non-archived increment; the standard-library checker validates required files, headings, identifiers, safe declared references, and task requirement IDs. Its 13-test suite covers normal and malformed-contract paths; CI runs it before restore and supplies a standard-library generic coverage report for the checker and fixtures to the existing analysis. PR #25 commit `235f0f9` passed both build/test/container jobs and SonarCloud at 98.4% new-code coverage. | **Covered — remote gate verified** |
+| SC-01 to SC-04 — structural consistency gate | `specs/consistency-contract.json` declares both active and completed numbered increments in their current locations; the standard-library checker validates required files, headings, identifiers, safe declared references, and task requirement IDs. Its 13-test suite covers normal and malformed-contract paths; CI runs it before restore and supplies a standard-library generic coverage report for the checker and fixtures to the existing analysis. PR #25 commit `235f0f9` passed both build/test/container jobs and SonarCloud at 98.4% new-code coverage. | **Covered — remote gate verified** |
 
 The gate does not infer semantic contradictions, municipal policy, or requirement sufficiency. Those remain human-reviewed in this document and the decision log.
 

@@ -38,9 +38,19 @@ The build order is intentionally visible:
 4. Update the relevant acceptance-test status in the task list when the implementation changes.
 5. Record changed assumptions in the decision log rather than silently changing behaviour.
 
-The MVP shell-alignment increment is `specs/004-mvp-alignment/`; it adds the shared prototype boundary without restating the archived MVP.
+### Feature specifications
 
-The continuous specification-consistency increment is `specs/005-continuous-spec-consistency/`. Its CI gate validates declared structural relationships and supplies standard-library checker and fixture coverage to the existing analysis; human review remains responsible for semantic or policy disagreements.
+- [Active changes](specs/changes/) holds 002 Static analysis and 003 Dynamic analysis.
+- [Completed features](specs/archive/README.md) holds the original MVP and completed increments 004, 005, and 006.
+
+| Open work | Current status |
+| --- | --- |
+| [002 Static analysis](specs/changes/002-static-analysis/tasks.md) | SA-T07 remains open for the project-specific Sonar gate policy. |
+| [003 Dynamic analysis](specs/changes/003-dynamic-analysis/tasks.md) | DA-F01–F03 and DA-F05–F06 await final passive verification and alert review. DA-F04 awaits an identity and session design. DA-T07–T08 are deferred policy and scope decisions. |
+
+The [consistency matrix](specs/consistency-analysis.md) records longer-term gaps and older external triage.
+
+The continuous specification-consistency increment is `specs/archive/005-continuous-spec-consistency/`. Its CI gate validates declared structural relationships and supplies standard-library checker and fixture coverage to the existing analysis; human review remains responsible for semantic or policy disagreements.
 
 ## Run locally
 
@@ -79,13 +89,13 @@ GitHub Actions runs on every push and pull request. It restores dependencies, bu
 
 ## Static analysis and coverage
 
-The CI workflow generates OpenCover coverage reports with the existing Coverlet collector and runs SonarQube Cloud analysis after the Release build and full xUnit suite. The analysis token is supplied only through the GitHub Actions `SONAR_TOKEN` secret. The staged specification, implementation plan, and task list are in `specs/002-static-analysis/`.
+The CI workflow generates OpenCover coverage reports with the existing Coverlet collector and runs SonarQube Cloud analysis after the Release build and full xUnit suite. The analysis token is supplied only through the GitHub Actions `SONAR_TOKEN` secret. The staged specification, implementation plan, and task list are in `specs/changes/002-static-analysis/`.
 
 The initial feature-branch CI result proved the configuration in PR #6: its Quality Gate passed with no new issues or hotspots. Its `0.0%` coverage-on-new-code value applies only to the 20 changed configuration/documentation lines in that PR; it is not the application's overall test coverage.
 
-The post-release `main` analysis after PR #13 had `70.9%` overall coverage, 0 open Security issues, 0 open Reliability issues, 25 Maintainability issues, no Security Hotspots, and a Security rating of A. Its Quality Gate failed only because the existing Sonar way condition required `80.0%` coverage on new code while one of three changed `Program.cs` startup lines was uncovered (`66.7%`). PR #14 verified a focused InMemory integration test for that real non-relational startup path, without lowering the condition or creating a repository-specific threshold. After the owner merged release PR #16, the `main` SonarQube Cloud check passed its Quality Gate with `100.0%` coverage on new code, resolving that coverage condition. No Sonar condition or repository-specific threshold was changed; SA-T07 remains open. The evidence ledger is `specs/002-static-analysis/sonar-triage.md`. Static analysis remains an additional review signal; it does not replace specification review, tests, or manual verification.
+The post-release `main` analysis after PR #13 had `70.9%` overall coverage, 0 open Security issues, 0 open Reliability issues, 25 Maintainability issues, no Security Hotspots, and a Security rating of A. Its Quality Gate failed only because the existing Sonar way condition required `80.0%` coverage on new code while one of three changed `Program.cs` startup lines was uncovered (`66.7%`). PR #14 verified a focused InMemory integration test for that real non-relational startup path, without lowering the condition or creating a repository-specific threshold. After the owner merged release PR #16, the `main` SonarQube Cloud check passed its Quality Gate with `100.0%` coverage on new code, resolving that coverage condition. No Sonar condition or repository-specific threshold was changed; SA-T07 remains open. The evidence ledger is `specs/changes/002-static-analysis/sonar-triage.md`. Static analysis remains an additional review signal; it does not replace specification review, tests, or manual verification.
 
-`specs/003-dynamic-analysis/` defines the approved, separate DAST feature. `.github/workflows/dast.yml` builds the final image, starts it on a disposable Docker network with fresh SQLite data, a workflow-generated self-signed HTTPS certificate, and no published host port, then runs a passive anonymous OWASP ZAP baseline using the pinned official image recorded in that increment. It has `contents: read` permission only, uses no GitHub secret, retains redacted HTML/JSON reports for 14 days, and always removes the target, certificate, and network. An execution failure fails the DAST job; initial scanner findings are visible for triage but do not establish a severity-based merge policy.
+`specs/changes/003-dynamic-analysis/` defines the approved, separate DAST feature. `.github/workflows/dast.yml` builds the final image, starts it on a disposable Docker network with fresh SQLite data, a workflow-generated self-signed HTTPS certificate, and no published host port, then runs a passive anonymous OWASP ZAP baseline using the pinned official image recorded in that increment. It has `contents: read` permission only, uses no GitHub secret, retains redacted HTML/JSON reports for 14 days, and always removes the target, certificate, and network. An execution failure fails the DAST job; initial scanner findings are visible for triage but do not establish a severity-based merge policy.
 
 ## Branching strategy
 
