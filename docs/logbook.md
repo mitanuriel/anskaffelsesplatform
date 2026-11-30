@@ -733,6 +733,19 @@ PR #11 has since been merged into `develop`. The owner has explicitly delegated 
 - `dotnet test VejleProcurement.sln --no-build --no-restore --configuration Release -m:1 --disable-build-servers -v:minimal`: **PASS — 11 domain tests and 37 integration tests**.
 - `python3 tools/verify_spec_consistency.py --root .`: **PASS**.
 
+### 2026-11-30 - MA-04 seeded screening boundary
+
+**Implementation**
+
+- Added visible Architect-screening text that identifies the seeded questions, routing rules, deadlines, and checklists as project-owned prototype configuration and course examples, not Vejle Kommune policy.
+- Retained the existing deterministic route and duplicate-prevention coverage; no screening content, seed data, rule, deadline, checklist, API, persistence, or workflow behaviour changed.
+
+**Verification**
+
+- `dotnet test tests/VejleProcurement.IntegrationTests/VejleProcurement.IntegrationTests.csproj --no-restore --configuration Release -m:1 --disable-build-servers -v:minimal --filter 'FullyQualifiedName~CaseNavigationPageTests|FullyQualifiedName~ScreeningWorkflowEndpointTests'`: **PASS — 13 integration tests**.
+- `dotnet build VejleProcurement.sln --no-restore --configuration Release -m:1 --disable-build-servers -p:UseSharedCompilation=false -v:minimal`: **PASS — 0 warnings, 0 errors**.
+- `dotnet test VejleProcurement.sln --no-build --no-restore --configuration Release -m:1 --disable-build-servers -v:minimal`: **PASS — 11 domain tests and 38 integration tests**.
+
 ## Log rules for future entries
 
 For every meaningful work batch, record:

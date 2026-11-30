@@ -13,7 +13,7 @@
 - [x] MA-T06 Implement the defined initial-character policy in client and server validation while retaining the required/optional intake-field baseline. (MA-02)
 - [x] MA-T07 Add server, API, and rendered-form tests for the defined initial policy and optional-intake persistence. (MA-02, MA-03, MA-08)
 - [x] MA-T08 Make the case-detail absence display consistent for all optional intake fields and verify it in a rendered-route test. (MA-03, MA-08)
-- [ ] MA-T09 Keep the seeded screening questions and routing rules labelled as project prototype configuration and retain their deterministic test coverage. (MA-04)
+- [x] MA-T09 Keep the seeded screening questions and routing rules labelled as project prototype configuration and retain their deterministic test coverage. (MA-04)
 - [ ] MA-T10 Implement the no-route/manual-coordination outcome with the specified **Admin** responsibility; assess API, schema, migration, and rollback impact. (MA-05)
 - [ ] MA-T11 Test the no-route behaviour without changing existing seeded-rule idempotence. (MA-05, MA-07, MA-08)
 - [ ] MA-T12 Add the visible English **Admin** navigation entry and dedicated demo starting route with the explicit no-authentication boundary. (MA-06)

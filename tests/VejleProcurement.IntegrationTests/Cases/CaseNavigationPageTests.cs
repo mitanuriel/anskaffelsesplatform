@@ -46,6 +46,21 @@ public sealed class CaseNavigationPageTests(ProcurementWebApplicationFactory fac
     }
 
     [Fact]
+    public async Task Architect_screening_labels_its_seeded_configuration_as_a_project_prototype()
+    {
+        using var client = factory.CreateClient();
+        var caseId = await SubmitCaseAsync(client, "Prototype configuration label demo");
+
+        var response = await client.GetAsync($"/cases/{caseId}/screening");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var page = await response.Content.ReadAsStringAsync();
+        Assert.Contains("project-owned prototype configuration", page, StringComparison.Ordinal);
+        Assert.Contains("seeded questions, routing rules, deadlines, and checklists", page, StringComparison.Ordinal);
+        Assert.Contains("not Vejle Kommune policy", page, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task Case_detail_renders_a_back_to_overview_link()
     {
         using var client = factory.CreateClient();
