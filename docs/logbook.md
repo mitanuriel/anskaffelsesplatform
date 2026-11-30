@@ -788,3 +788,8 @@ PASS: `dotnet test -c Release --no-restore -m:1 --nologo` (11 domain, 41 integra
 - `python3 tools/verify_spec_consistency.py --root .` passed.
 
 - On `8ca9c41`, the PR-specific Sonar gate passed at 80.7% new-code coverage. The generated-regex annotation was gone. The remaining annotation concerned a test assertion, so the test now checks for a non-null form model directly. The separate push analysis reported a B security rating on its branch baseline. The PR comparison against `develop` passed its security condition.
+
+### 2026-11-30 — Release Sonar findings
+
+- Verified three findings in the signed-in SonarQube Cloud analysis for release PR #31. Added compile-time generation and a 250 ms timeout to the initials regex. A timeout returns the existing field validation error. Carried forward the form-model null assertion from the frontend follow-up.
+- Release build passed with 0 warnings and 0 errors. The full Release suite passed 11 domain and 50 integration tests, including the existing initials cases. The specification consistency checker and all 13 checker tests passed. The release analysis will verify the findings after integration into `develop`.

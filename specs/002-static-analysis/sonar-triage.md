@@ -61,3 +61,11 @@ The first PR analysis for `feature/sonar-triage` (PR #11) passed its Quality Gat
 | --- | --- | --- | --- |
 | PR #30, `436d7a1` | `AaIs3eFhflkVjdWNJXCO`, generate the fixed test regex at compile time | `tests/VejleProcurement.IntegrationTests/Cases/CaseNavigationPageTests.cs:22` | The route test uses a generated regex. The finding was absent from the next PR analysis. |
 | PR #30, `8ca9c41` | `AaIs4ulkk_XajyhhLQWC`, clarify the assertion on the form model | `tests/VejleProcurement.IntegrationTests/Cases/CaseLifecyclePageWorkflowTests.cs:46` | Check the condition the test needs with `Assert.NotNull`. The type guard was redundant because every model is assignable to `object`. |
+
+## Release PR #31 findings
+
+| Sonar issue | Location at detection | Remediation |
+| --- | --- | --- |
+| `AaIs67jbVuk4xB5JKASe`, limit regex execution time | `CaseSubmissionService.cs:12` | Configure a 250 ms match timeout. A timeout returns a field validation error. |
+| `AaIs67jbVuk4xB5JKASf`, generate the regex at compile time | `CaseSubmissionService.cs:12` | Use `GeneratedRegex` with the existing initials pattern and culture option. |
+| `AaIs67k2Vuk4xB5JKASg`, clarify the form-model assertion | `CaseLifecyclePageWorkflowTests.cs:46` | Bring forward the null check from the frontend follow-up. |
