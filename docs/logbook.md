@@ -805,3 +805,10 @@ PASS: `dotnet test -c Release --no-restore -m:1 --nologo` (11 domain, 41 integra
 - Added an inactive Dependabot example alongside spec 002 and declared its path in the consistency contract. It proposes weekly NuGet and GitHub Actions version updates into `develop`.
 - Parsed the YAML with Ruby and checked the manifest directories against all projects with package declarations. The consistency checker, all 14 checker tests and Git whitespace checks passed.
 - Activation requires an owner-reviewed `.github/dependabot.yml` on `main`. Live Dependabot jobs and their CI results remain to be verified after activation.
+
+### 2026-11-30 — Dependabot activation configuration
+
+- Copied the reviewed example to `.github/dependabot.yml` with the same weekly NuGet and GitHub Actions schedule and `develop` target. GitHub starts version-update jobs after the file reaches `main`.
+- Verified the YAML, package paths, exact match with the reviewed example, specification checker, and 14 checker tests. Live job verification remains open under SA-T15 until release.
+
+- Set both Dependabot update checks to Monday at 09:00 Europe/Copenhagen and verified both YAML files match.
