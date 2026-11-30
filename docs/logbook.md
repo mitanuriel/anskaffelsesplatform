@@ -704,6 +704,20 @@ PR #11 has since been merged into `develop`. The owner has explicitly delegated 
 - **PASS remotely:** PR #26 commit `78c0889` completed both `Build test and containerize` runs, SonarCloud, CodeRabbit, and the independent DAST workflow. DAST run `45656422735` built the final image, started the isolated HTTPS target, completed the passive baseline, passed its sensitive-marker check, uploaded `dast-zap-baseline-45656422735` for 14 days, and removed the target, network, certificate, and SQLite data.
 - The downloaded artifact passed the sensitive-marker check. Its 17 alert references were recorded as evidence-based baseline acceptances or named follow-up work in `specs/003-dynamic-analysis/zap-triage.md`; no alert is silently ignored. DA-T04 through DA-T06 are complete. No alert severity is a merge-blocking policy.
 
+### 2026-11-30 - 004 MVP-alignment implementation baseline
+
+**Approved scope and specification update**
+
+- Reopened `004-mvp-alignment` as the active specification for the approved MVP changes: initial-character validation, complete optional-field transparency, project-labelled screening configuration, manual coordination for no-route results, and a visible demo Admin entry.
+- Recorded the stakeholder distinction explicitly: transparency is confirmed, while the prototype's status labels and transitions remain project-defined display/workflow choices rather than municipal policy.
+- Defined the MVP initials rule as letters including `Æ`, `Ø`, and `Å`, with spaces, periods, and hyphens allowed between letter groups. Digits and other punctuation remain invalid.
+- Defined the no-route outcome as **Manual coordination required** with **Admin** as the next responsible prototype role. This replaces the prior no-match `Ready to close` behaviour and will be implemented and tested in later commits.
+
+**Verification**
+
+- `python3 tools/verify_spec_consistency.py --root .`: **PASS**.
+- **NOT RUN:** .NET build and xUnit tests. This commit changes only the active specification, plan, task list, consistency status, and logbook; no executable code or schema has changed.
+
 ## Log rules for future entries
 
 For every meaningful work batch, record:
