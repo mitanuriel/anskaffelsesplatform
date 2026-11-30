@@ -799,3 +799,9 @@ PASS: `dotnet test -c Release --no-restore -m:1 --nologo` (11 domain, 41 integra
 - Confirmed release PR #31 merged into `main` at `b04cf12`. Archived the original MVP alongside completed 004, 005, and 006. Moved 002 and 003 to `specs/changes/` with their nine open checklist items.
 - Revised feature status summaries and repository paths. Updated the read-only checker to validate both numbered locations and reject unchecked tasks in archived increments.
 - The consistency checker, all 14 Python tests, the CI-equivalent trace run, and Git whitespace checks passed. The trace run covered 136 of 140 executable checker lines.
+
+### 2026-11-30 — SA-T14 Dependabot example
+
+- Added an inactive Dependabot example alongside spec 002 and declared its path in the consistency contract. It proposes weekly NuGet and GitHub Actions version updates into `develop`.
+- Parsed the YAML with Ruby and checked the manifest directories against all projects with package declarations. The consistency checker, all 14 checker tests and Git whitespace checks passed.
+- Activation requires an owner-reviewed `.github/dependabot.yml` on `main`. Live Dependabot jobs and their CI results remain to be verified after activation.

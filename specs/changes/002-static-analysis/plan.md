@@ -63,3 +63,9 @@ The Docker test stage and development-container startup run the same complete so
 | Pull-request review | The analysis result is associated with the actual commit and PR; no secret appears in logs. |
 | Baseline review | Exact metrics and findings are recorded without prematurely declaring a threshold. |
 | Consistency review | The constitution, specifications, tasks, README, workflow, and logbook match the implemented state. |
+
+## Dependabot template review
+
+1. Check the NuGet directory list against projects with package declarations and the Actions entry against GitHub's workflow discovery rules.
+2. Verify that the template targets `develop` for routine updates and stays outside GitHub's active configuration path.
+3. Review the first proposed updates and their CI results after the owner enables the configuration. Review conditional changes to secret access separately.

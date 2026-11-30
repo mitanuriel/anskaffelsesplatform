@@ -8,7 +8,8 @@
       "taskPrefix": "SA-T",
       "requiredHeadings": ["Status and purpose", "User story", "Non-functional requirements", "Scope", "Requirements", "Acceptance scenarios"],
       "references": [
-        { "document": "spec.md", "path": "specs/changes/002-static-analysis/sonar-triage.md", "text": "sonar-triage.md" }
+        { "document": "spec.md", "path": "specs/changes/002-static-analysis/sonar-triage.md", "text": "sonar-triage.md" },
+        { "document": "spec.md", "path": "specs/changes/002-static-analysis/dependabot.example.yml", "text": "dependabot.example.yml" }
       ]
     },
     {
