@@ -1,9 +1,10 @@
 @page "/tasks"
+@using VejleProcurement.Web.Components.Shared
 @inject TaskWorkflowService TaskWorkflowService
 
 <PageTitle>Specialist task queue</PageTitle>
 
-<main class="page-shell">
+<div class="page-shell">
     <section class="hero" aria-labelledby="queue-title">
         <p class="eyebrow">Governance work · prototype</p>
         <h1 id="queue-title">Specialist task queue</h1>
@@ -59,7 +60,7 @@
                 <article class="queue-task" @key="task.Id">
                     <div class="queue-task-heading">
                         <div>
-                            <p class="eyebrow">@DisplayRole(task.Role)</p>
+                            <p class="eyebrow">@WorkflowLabels.RoleText(task.Role.ToString())</p>
                             <h3>@task.Title</h3>
                         </div>
                         <p class="due-date">Due <strong>@task.DueDateUtc.LocalDateTime.ToString("dd MMM yyyy")</strong></p>
@@ -79,17 +80,19 @@
                         }
                     </fieldset>
 
-                    <button class="primary-button" type="button" disabled="@(_busyTaskId == task.Id)" @onclick="() => CompleteTaskAsync(task.Id)">
-                        @(_busyTaskId == task.Id ? "Updating task…" : "Complete task")
-                    </button>
-                    <button class="secondary-button" type="button" disabled="@(_busyTaskId == task.Id)" @onclick="() => RequestInformationAsync(task.Id)">
-                        Request missing information
-                    </button>
+                    <div class="action-group">
+                        <button class="primary-button" type="button" disabled="@(_busyTaskId == task.Id)" @onclick="() => CompleteTaskAsync(task.Id)">
+                            @(_busyTaskId == task.Id ? "Updating task…" : "Complete task")
+                        </button>
+                        <button class="secondary-button" type="button" disabled="@(_busyTaskId == task.Id)" @onclick="() => RequestInformationAsync(task.Id)">
+                            Request missing information
+                        </button>
+                    </div>
                 </article>
             }
         </section>
     }
-</main>
+</div>
 
 @code {
     private IReadOnlyList<GovernanceTaskDto> _tasks = [];
@@ -226,11 +229,4 @@
 
     private void SetError(IReadOnlyDictionary<string, string[]> errors)
         => _error = string.Join(" ", errors.Values.SelectMany(messages => messages));
-
-    private static string DisplayRole(GovernanceRole role) => role switch
-    {
-        GovernanceRole.Gdpr => "GDPR",
-        GovernanceRole.ItSecurity => "IT Security",
-        _ => role.ToString()
-    };
 }

@@ -1,12 +1,53 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
+using System.Text.RegularExpressions;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Mvc.Testing;
 
 namespace VejleProcurement.IntegrationTests.Cases;
 
 public sealed class CaseNavigationPageTests(ProcurementWebApplicationFactory factory)
     : IClassFixture<ProcurementWebApplicationFactory>
 {
+    [Theory]
+    [InlineData("/cases/new", "Start an acquisition", "Start a new IT acquisition", "New case")]
+    [InlineData("/cases", "Find a case", "Case overview", "Cases")]
+    [InlineData("/tasks", "Work on governance tasks", "Specialist task queue", "Tasks")]
+    public async Task Landing_card_and_header_link_open_existing_workflow_page(
+        string route, string cardHeading, string pageHeading, string navLabel)
+    {
+        using var client = factory.CreateClient();
+        var home = await client.GetStringAsync("/");
+        var cards = Regex.Matches(home, """<a class="task-card" href="([^"]+)">([\s\S]*?)</a>""");
+        var card = Assert.Single(cards, match => match.Groups[1].Value == route);
+
+        Assert.Equal(3, cards.Count);
+        Assert.Contains($"<h2>{cardHeading}</h2>", card.Groups[2].Value);
+        Assert.DoesNotContain("<a ", card.Groups[2].Value);
+        Assert.DoesNotContain("<button", card.Groups[2].Value);
+        Assert.DoesNotContain("id=\"applicant-initials\"", home);
+        Assert.Matches($"""href="{Regex.Escape(route)}"[^>]*>{navLabel}</a>""", home);
+        Assert.Contains(pageHeading, await client.GetStringAsync(route));
+    }
+
+    [Theory]
+    [InlineData("http://localhost", true)]
+    [InlineData("http://127.0.0.1", true)]
+    [InlineData("http://prototype.example", false)]
+    public async Task Official_logo_displays_only_for_loopback_in_development(string address, bool expected)
+    {
+        using var development = factory.WithWebHostBuilder(builder => builder.UseEnvironment("Development"));
+        using var client = development.CreateClient(new WebApplicationFactoryClientOptions
+        {
+            BaseAddress = new Uri(address)
+        });
+        var home = await client.GetStringAsync("/");
+
+        Assert.Contains("IT Agendas", home);
+        Assert.Equal(expected, home.Contains("alt=\"Vejle Kommune logo\"", StringComparison.Ordinal));
+    }
+
     [Fact]
     public async Task Admin_entry_opens_demo_workspace_with_case_navigation()
     {
@@ -20,6 +61,7 @@ public sealed class CaseNavigationPageTests(ProcurementWebApplicationFactory fac
 
     [Theory]
     [InlineData("/")]
+    [InlineData("/cases/new")]
     [InlineData("/admin")]
     [InlineData("/cases")]
     [InlineData("/tasks")]
@@ -32,6 +74,7 @@ public sealed class CaseNavigationPageTests(ProcurementWebApplicationFactory fac
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var page = await response.Content.ReadAsStringAsync();
+        Assert.DoesNotContain("alt=\"Vejle Kommune logo\"", page, StringComparison.Ordinal);
         Assert.Contains("Prototype boundary:", page, StringComparison.Ordinal);
         Assert.Contains("Synthetic data only.", page, StringComparison.Ordinal);
         Assert.Contains("Demo personas are not authentication.", page, StringComparison.Ordinal);
@@ -43,7 +86,7 @@ public sealed class CaseNavigationPageTests(ProcurementWebApplicationFactory fac
     {
         using var client = factory.CreateClient();
 
-        var response = await client.GetAsync("/");
+        var response = await client.GetAsync("/cases/new");
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var page = await response.Content.ReadAsStringAsync();
@@ -84,6 +127,7 @@ public sealed class CaseNavigationPageTests(ProcurementWebApplicationFactory fac
         var page = await response.Content.ReadAsStringAsync();
         Assert.Contains("href=\"/cases\"", page, StringComparison.Ordinal);
         Assert.Contains("Back to overview", page, StringComparison.Ordinal);
+        Assert.Contains("Case submitted", page, StringComparison.Ordinal);
     }
 
     [Fact]

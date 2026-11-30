@@ -1,17 +1,41 @@
-﻿@inherits LayoutComponentBase
+@inherits LayoutComponentBase
+@inject NavigationManager Navigation
+@inject IWebHostEnvironment Environment
+
+<a class="skip-link" href="@SkipLink">Skip to main content</a>
+<header class="site-header">
+    <div class="site-header-inner">
+        <a class="site-brand" href="/">
+            @if (Environment.IsDevelopment() && new Uri(Navigation.Uri).IsLoopback)
+            {
+                <img src="@Assets["vejle-kommune.svg"]" width="91" height="36" alt="Vejle Kommune logo" />
+            }
+            <span>IT Agendas <small>Prototype</small></span>
+        </a>
+
+        <nav class="site-nav" aria-label="Main navigation">
+            <NavLink href="/cases/new">New case</NavLink>
+            <NavLink href="/cases" Match="NavLinkMatch.All">Cases</NavLink>
+            <NavLink href="/tasks">Tasks</NavLink>
+            <NavLink href="/admin">Admin</NavLink>
+        </nav>
+    </div>
+</header>
 
 <aside class="prototype-note app-shell-prototype-notice" aria-label="Prototype notice">
     <strong>Prototype boundary:</strong> Synthetic data only. Demo personas are not authentication. Seeded rules are course examples, not municipal policy.
 </aside>
 
-<nav aria-label="Main navigation">
-    <a href="/">New case</a> · <a href="/cases">Cases</a> · <a href="/tasks">Tasks</a> · <a href="/admin">Admin</a>
-</nav>
-
-@Body
+<main id="main-content" tabindex="-1">
+    @Body
+</main>
 
 <div id="blazor-error-ui" data-nosnippet>
     An unhandled error has occurred.
-    <a href="." class="reload">Reload</a>
-    <span class="dismiss">🗙</span>
+    <a href="" class="reload">Reload</a>
+    <button type="button" class="dismiss" aria-label="Dismiss error">×</button>
 </div>
+
+@code {
+    private string SkipLink => $"{new Uri(Navigation.Uri).PathAndQuery}#main-content";
+}

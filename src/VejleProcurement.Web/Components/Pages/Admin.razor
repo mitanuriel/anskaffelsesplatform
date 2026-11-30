@@ -1,26 +1,36 @@
 @page "/admin"
+@using VejleProcurement.Web.Components.Shared
 @inject CaseQueryService CaseQueryService
 
 <PageTitle>Admin</PageTitle>
-<main class="page-shell">
-    <h1>Admin</h1>
-    <p>Demo Administrator workspace. Open a case to review outstanding work or closure.</p>
-    <h2>Cases requiring attention</h2>
-    @if (_cases.Count == 0)
-    {
-        <p>No cases currently need Admin attention.</p>
-    }
-    else
-    {
-        <ul>
-            @foreach (var item in _cases)
-            {
-                <li><a href="@($"/cases/{item.Id}")">@item.CaseNumber · @item.SystemName</a> — @(item.Status == CaseStatus.ReadyToClose ? "Ready to close" : "Manual coordination required")</li>
-            }
-        </ul>
-    }
-    <a href="/cases">View all cases</a>
-</main>
+<div class="page-shell">
+    <section class="hero" aria-labelledby="admin-title">
+        <h1 id="admin-title">Admin</h1>
+        <p>Demo Administrator workspace. Open a case to review outstanding work or closure.</p>
+        <a class="secondary-link" href="/cases">View all cases</a>
+    </section>
+
+    <section class="detail-card" aria-labelledby="admin-cases-title">
+        <h2 id="admin-cases-title">Cases requiring attention</h2>
+        @if (_cases.Count == 0)
+        {
+            <p>No cases currently need Admin attention.</p>
+        }
+        else
+        {
+            <ul class="generated-task-list">
+                @foreach (var item in _cases)
+                {
+                    <li>
+                        <h3><a href="@($"/cases/{item.Id}")">@item.SystemName</a></h3>
+                        <p>@item.CaseNumber</p>
+                        <p class="status-label">Status: <strong>@WorkflowLabels.CaseStatusText(item.Status)</strong></p>
+                    </li>
+                }
+            </ul>
+        }
+    </section>
+</div>
 
 @code {
     private IReadOnlyList<CaseOverviewItemDto> _cases = [];

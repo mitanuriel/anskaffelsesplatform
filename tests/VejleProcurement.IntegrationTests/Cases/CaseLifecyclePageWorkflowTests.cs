@@ -37,6 +37,9 @@ public sealed class CaseLifecyclePageWorkflowTests(ProcurementWebApplicationFact
         await InvokeAsync(page, "RequestInformationAsync");
 
         Assert.Equal(CaseStatus.WaitingForInformation, (await GetCaseAsync(client, caseId)).Status);
+        var casePage = await client.GetStringAsync($"/cases/{caseId}");
+        Assert.Contains("Information requested", casePage);
+        Assert.Contains("Waiting for information", casePage);
     }
 
     [Fact]
@@ -53,6 +56,7 @@ public sealed class CaseLifecyclePageWorkflowTests(ProcurementWebApplicationFact
         await InvokeAsync(waitingPage, "MarkInformationSuppliedAsync");
 
         Assert.Equal(CaseStatus.Screening, (await GetCaseAsync(client, waitingCaseId)).Status);
+        Assert.Contains("Information received", await client.GetStringAsync($"/cases/{waitingCaseId}"));
 
         var readyCaseId = await CreateReadyToCloseCaseAsync(client, "Case detail close");
         var readyPage = CreateCaseDetailPage(scope.ServiceProvider, readyCaseId);
@@ -60,6 +64,10 @@ public sealed class CaseLifecyclePageWorkflowTests(ProcurementWebApplicationFact
         await InvokeAsync(readyPage, "CloseCaseAsync");
 
         Assert.Equal(CaseStatus.Closed, (await GetCaseAsync(client, readyCaseId)).Status);
+        var closedPage = await client.GetStringAsync($"/cases/{readyCaseId}");
+        Assert.Contains("Screening completed", closedPage);
+        Assert.Contains("All required tasks completed", closedPage);
+        Assert.Contains("Case closed", closedPage);
     }
 
     [Fact]
@@ -79,6 +87,9 @@ public sealed class CaseLifecyclePageWorkflowTests(ProcurementWebApplicationFact
         var waitingCase = await GetCaseAsync(client, caseId);
         Assert.Equal(CaseStatus.WaitingForInformation, waitingCase.Status);
         Assert.Equal(0, waitingCase.OpenTaskCount);
+        var casePage = await client.GetStringAsync($"/cases/{caseId}");
+        Assert.Contains("GDPR</strong>", casePage);
+        Assert.Contains(" · Waiting for information", System.Net.WebUtility.HtmlDecode(casePage));
     }
 
     [Fact]
