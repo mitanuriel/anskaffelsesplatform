@@ -754,4 +754,8 @@ For every meaningful work batch, record:
 2. The evidence or assumption used.
 3. The implementation and review outcome.
 4. The exact verification command/result, or the reason it could not run.
+### MVP alignment — manual coordination
+
+A completed screening without a routing match now directs the case to Admin. Closure requires completed routed work. Release tests passed (11 domain and 39 integration), including repeated screening completion and rejection of premature closure.
+
 5. Any new risk, decision, or open question.

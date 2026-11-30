@@ -54,6 +54,7 @@
     private static string DisplayStatus(CaseStatus status) => status switch
     {
         CaseStatus.GovernanceReview => "Governance review",
+        CaseStatus.ManualCoordinationRequired => "Manual coordination required",
         CaseStatus.ReadyToClose => "Ready to close",
         CaseStatus.WaitingForInformation => "Waiting for information",
         _ => status.ToString()

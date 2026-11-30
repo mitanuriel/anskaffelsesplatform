@@ -149,13 +149,28 @@ public sealed class CaseLifecyclePageWorkflowTests(ProcurementWebApplicationFact
         return document.RootElement.GetProperty("id").GetGuid();
     }
 
-    private static async Task<Guid> CreateReadyToCloseCaseAsync(HttpClient client, string systemName)
+    private async Task<Guid> CreateReadyToCloseCaseAsync(HttpClient client, string systemName)
     {
-        var caseId = await CreateSubmittedCaseAsync(client, systemName);
-        (await client.PostAsync($"/api/v1/cases/{caseId}/screening/start", null)).EnsureSuccessStatusCode();
-        (await client.PutAsJsonAsync($"/api/v1/cases/{caseId}/screening/answers", new { answers = NoRouteAnswers() }))
-            .EnsureSuccessStatusCode();
-        (await client.PostAsync($"/api/v1/cases/{caseId}/screening/complete", null)).EnsureSuccessStatusCode();
+        var caseId = await CreateRoutedCaseAsync(client, systemName);
+        var routedCase = await GetCaseAsync(client, caseId);
+        using var scope = factory.Services.CreateScope();
+        var taskWorkflowService = scope.ServiceProvider.GetRequiredService<TaskWorkflowService>();
+
+        foreach (var task in routedCase.Tasks)
+        {
+            foreach (var checklistItem in task.Checklist.Where(item => item.IsRequired))
+            {
+                var checklistResult = await taskWorkflowService.MarkChecklistItemCompleteAsync(
+                    task.Id,
+                    checklistItem.Id,
+                    CancellationToken.None);
+                Assert.True(checklistResult.IsSuccess);
+            }
+
+            (await client.PostAsync($"/api/v1/tasks/{task.Id}/complete", null)).EnsureSuccessStatusCode();
+        }
+
+        Assert.Equal(CaseStatus.ReadyToClose, (await GetCaseAsync(client, caseId)).Status);
         return caseId;
     }
 

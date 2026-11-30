@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using Microsoft.Extensions.DependencyInjection;
 using VejleProcurement.Application.Cases;
 using VejleProcurement.Application.Tasks;
 using VejleProcurement.Domain.Enums;
@@ -77,14 +78,7 @@ public sealed class CaseLifecycleEndpointTests(ProcurementWebApplicationFactory 
     public async Task Ready_to_close_case_can_be_closed_through_the_demo_workflow()
     {
         using var client = factory.CreateClient();
-        var caseId = await CreateSubmittedCaseAsync(client, "Close case workflow");
-
-        (await client.PostAsync($"/api/v1/cases/{caseId}/screening/start", null)).EnsureSuccessStatusCode();
-        (await client.PutAsJsonAsync($"/api/v1/cases/{caseId}/screening/answers", new
-        {
-            answers = NoRouteAnswers()
-        })).EnsureSuccessStatusCode();
-        (await client.PostAsync($"/api/v1/cases/{caseId}/screening/complete", null)).EnsureSuccessStatusCode();
+        var caseId = await CreateReadyToCloseCaseAsync(client, "Close case workflow");
 
         var closeResponse = await client.PostAsync($"/api/v1/cases/{caseId}/close", null);
         Assert.Equal(HttpStatusCode.OK, closeResponse.StatusCode);
@@ -104,6 +98,22 @@ public sealed class CaseLifecycleEndpointTests(ProcurementWebApplicationFactory 
         var response = await client.PostAsync($"/api/v1/cases/{caseId}/close", null);
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Manual_coordination_case_cannot_be_closed_through_the_demo_workflow()
+    {
+        using var client = factory.CreateClient();
+        var caseId = await CreateManualCoordinationCaseAsync(client, "Manual coordination closure rejection");
+
+        var manualCoordinationCase = await GetCaseAsync(client, caseId);
+        Assert.Equal(CaseStatus.ManualCoordinationRequired, manualCoordinationCase.Status);
+        Assert.Equal("Admin", manualCoordinationCase.NextResponsibleRole);
+
+        var response = await client.PostAsync($"/api/v1/cases/{caseId}/close", null);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal(CaseStatus.ManualCoordinationRequired, (await GetCaseAsync(client, caseId)).Status);
     }
 
     private static async Task<Guid> CreateSubmittedCaseAsync(HttpClient client, string systemName)
@@ -133,6 +143,43 @@ public sealed class CaseLifecycleEndpointTests(ProcurementWebApplicationFactory 
                 new { questionKey = "uses-external-supplier", value = "No", comment = (string?)null },
                 new { questionKey = "exceeds-demo-budget-threshold", value = "No", comment = (string?)null }
             }
+        })).EnsureSuccessStatusCode();
+        (await client.PostAsync($"/api/v1/cases/{caseId}/screening/complete", null)).EnsureSuccessStatusCode();
+        return caseId;
+    }
+
+    private async Task<Guid> CreateReadyToCloseCaseAsync(HttpClient client, string systemName)
+    {
+        var caseId = await CreateRoutedCaseAsync(client, systemName);
+        var routedCase = await GetCaseAsync(client, caseId);
+        using var scope = factory.Services.CreateScope();
+        var taskWorkflowService = scope.ServiceProvider.GetRequiredService<TaskWorkflowService>();
+
+        foreach (var task in routedCase.Tasks)
+        {
+            foreach (var checklistItem in task.Checklist.Where(item => item.IsRequired))
+            {
+                var checklistResult = await taskWorkflowService.MarkChecklistItemCompleteAsync(
+                    task.Id,
+                    checklistItem.Id,
+                    CancellationToken.None);
+                Assert.True(checklistResult.IsSuccess);
+            }
+
+            (await client.PostAsync($"/api/v1/tasks/{task.Id}/complete", null)).EnsureSuccessStatusCode();
+        }
+
+        Assert.Equal(CaseStatus.ReadyToClose, (await GetCaseAsync(client, caseId)).Status);
+        return caseId;
+    }
+
+    private static async Task<Guid> CreateManualCoordinationCaseAsync(HttpClient client, string systemName)
+    {
+        var caseId = await CreateSubmittedCaseAsync(client, systemName);
+        (await client.PostAsync($"/api/v1/cases/{caseId}/screening/start", null)).EnsureSuccessStatusCode();
+        (await client.PutAsJsonAsync($"/api/v1/cases/{caseId}/screening/answers", new
+        {
+            answers = NoRouteAnswers()
         })).EnsureSuccessStatusCode();
         (await client.PostAsync($"/api/v1/cases/{caseId}/screening/complete", null)).EnsureSuccessStatusCode();
         return caseId;

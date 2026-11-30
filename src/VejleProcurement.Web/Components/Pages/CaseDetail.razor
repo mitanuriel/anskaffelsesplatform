@@ -41,7 +41,11 @@
             }
             <a class="secondary-link" href="@($"/cases/{CaseId}/screening")">Open Architect screening</a>
             <a class="secondary-link secondary-link-inline" href="/tasks">Open specialist task queue</a>
-            @if (_case.Status == CaseStatus.WaitingForInformation)
+            @if (_case.Status == CaseStatus.ManualCoordinationRequired)
+            {
+                <p class="section-intro">No demo routing rule matched this screening. Manual coordination is required outside this prototype, so the case is not ready to close.</p>
+            }
+            else if (_case.Status == CaseStatus.WaitingForInformation)
             {
                 <button class="primary-button" type="button" disabled="@_isUpdatingWorkflow" @onclick="MarkInformationSuppliedAsync">
                     @(_isUpdatingWorkflow ? "Updating case…" : "Mark requested information supplied")
@@ -366,6 +370,7 @@
     private static string DisplayStatus(CaseStatus status) => status switch
     {
         CaseStatus.GovernanceReview => "Governance review",
+        CaseStatus.ManualCoordinationRequired => "Manual coordination required",
         CaseStatus.ReadyToClose => "Ready to close",
         CaseStatus.WaitingForInformation => "Waiting for information",
         _ => status.ToString()

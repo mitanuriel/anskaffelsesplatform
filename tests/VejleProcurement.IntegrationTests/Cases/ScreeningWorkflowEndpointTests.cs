@@ -1,8 +1,10 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using VejleProcurement.Application.Cases;
 using VejleProcurement.Application.Screening;
 using VejleProcurement.Domain.Enums;
 using VejleProcurement.Infrastructure.Persistence;
@@ -12,6 +14,11 @@ namespace VejleProcurement.IntegrationTests.Cases;
 public sealed class ScreeningWorkflowEndpointTests(ProcurementWebApplicationFactory factory)
     : IClassFixture<ProcurementWebApplicationFactory>
 {
+    private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web)
+    {
+        Converters = { new JsonStringEnumConverter() }
+    };
+
     [Fact]
     public async Task Start_save_and_complete_persists_the_screening_answers()
     {
@@ -96,7 +103,7 @@ public sealed class ScreeningWorkflowEndpointTests(ProcurementWebApplicationFact
     }
 
     [Fact]
-    public async Task Complete_with_no_matching_rules_moves_the_case_to_ready_to_close()
+    public async Task Complete_with_no_matching_rules_requires_manual_coordination_without_creating_tasks()
     {
         using var client = factory.CreateClient();
         var caseId = await CreateSubmittedCaseAsync(client);
@@ -119,15 +126,31 @@ public sealed class ScreeningWorkflowEndpointTests(ProcurementWebApplicationFact
         var completeResponse = await client.PostAsync($"/api/v1/cases/{caseId}/screening/complete", null);
         Assert.Equal(HttpStatusCode.OK, completeResponse.StatusCode);
 
+        var manualCoordinationCase = await GetCaseAsync(client, caseId);
+        Assert.Equal(CaseStatus.ManualCoordinationRequired, manualCoordinationCase.Status);
+        Assert.Equal("Admin", manualCoordinationCase.NextResponsibleRole);
+        Assert.Equal(0, manualCoordinationCase.OpenTaskCount);
+        Assert.Empty(manualCoordinationCase.Tasks);
+        Assert.Single(manualCoordinationCase.History, historyEvent => historyEvent.EventType == "ScreeningCompleted");
+
         using var scope = factory.Services.CreateScope();
         var dbContext = scope.ServiceProvider.GetRequiredService<ProcurementDbContext>();
         var routedCase = await dbContext.Cases
             .Include(caseItem => caseItem.History)
             .SingleAsync(caseItem => caseItem.Id == caseId);
 
-        Assert.Equal(CaseStatus.ReadyToClose, routedCase.Status);
+        Assert.Equal(CaseStatus.ManualCoordinationRequired, routedCase.Status);
         Assert.Empty(await dbContext.GovernanceTasks.Where(task => task.CaseId == caseId).ToListAsync());
         Assert.Single(routedCase.History, historyEvent => historyEvent.EventType == "ScreeningCompleted");
+
+        var retryResponse = await client.PostAsync($"/api/v1/cases/{caseId}/screening/complete", null);
+        Assert.Equal(HttpStatusCode.OK, retryResponse.StatusCode);
+
+        var retriedCase = await GetCaseAsync(client, caseId);
+        Assert.Equal(CaseStatus.ManualCoordinationRequired, retriedCase.Status);
+        Assert.Equal("Admin", retriedCase.NextResponsibleRole);
+        Assert.Empty(retriedCase.Tasks);
+        Assert.Single(retriedCase.History, historyEvent => historyEvent.EventType == "ScreeningCompleted");
     }
 
     private static async Task<Guid> CreateSubmittedCaseAsync(HttpClient client)
@@ -142,5 +165,14 @@ public sealed class ScreeningWorkflowEndpointTests(ProcurementWebApplicationFact
 
         using var document = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
         return document.RootElement.GetProperty("id").GetGuid();
+    }
+
+    private static async Task<CaseDetailDto> GetCaseAsync(HttpClient client, Guid caseId)
+    {
+        var response = await client.GetAsync($"/api/v1/cases/{caseId}");
+        response.EnsureSuccessStatusCode();
+        return JsonSerializer.Deserialize<CaseDetailDto>(
+            await response.Content.ReadAsStringAsync(),
+            JsonOptions)!;
     }
 }

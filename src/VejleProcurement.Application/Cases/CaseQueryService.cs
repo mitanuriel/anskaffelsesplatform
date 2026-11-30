@@ -97,6 +97,11 @@ public sealed class CaseQueryService(IProcurementCaseStore caseStore)
             return "Applicant";
         }
 
+        if (status == CaseStatus.ManualCoordinationRequired)
+        {
+            return "Admin";
+        }
+
         if (openTasks.Count > 0)
         {
             return openTasks[0].Role.ToString();
