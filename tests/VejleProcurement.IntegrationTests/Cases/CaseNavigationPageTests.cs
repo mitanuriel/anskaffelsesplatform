@@ -7,8 +7,20 @@ namespace VejleProcurement.IntegrationTests.Cases;
 public sealed class CaseNavigationPageTests(ProcurementWebApplicationFactory factory)
     : IClassFixture<ProcurementWebApplicationFactory>
 {
+    [Fact]
+    public async Task Admin_entry_opens_demo_workspace_with_case_navigation()
+    {
+        using var client = factory.CreateClient();
+        Assert.Matches("href=\"/admin\"[^>]*>Admin</a>", await client.GetStringAsync("/"));
+        var html = await client.GetStringAsync("/admin");
+        Assert.Contains("Demo Administrator workspace", html);
+        Assert.Contains("Demo personas are not authentication", html);
+        Assert.Contains("View all cases", html);
+    }
+
     [Theory]
     [InlineData("/")]
+    [InlineData("/admin")]
     [InlineData("/cases")]
     [InlineData("/tasks")]
     [InlineData("/not-found")]

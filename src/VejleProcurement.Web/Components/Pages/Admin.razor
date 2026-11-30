@@ -1,0 +1,33 @@
+@page "/admin"
+@inject CaseQueryService CaseQueryService
+
+<PageTitle>Admin</PageTitle>
+<main class="page-shell">
+    <h1>Admin</h1>
+    <p>Demo Administrator workspace. Open a case to review outstanding work or closure.</p>
+    <h2>Cases requiring attention</h2>
+    @if (_cases.Count == 0)
+    {
+        <p>No cases currently need Admin attention.</p>
+    }
+    else
+    {
+        <ul>
+            @foreach (var item in _cases)
+            {
+                <li><a href="@($"/cases/{item.Id}")">@item.CaseNumber · @item.SystemName</a> — @(item.Status == CaseStatus.ReadyToClose ? "Ready to close" : "Manual coordination required")</li>
+            }
+        </ul>
+    }
+    <a href="/cases">View all cases</a>
+</main>
+
+@code {
+    private IReadOnlyList<CaseOverviewItemDto> _cases = [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        var cases = await CaseQueryService.GetOverviewAsync(CancellationToken.None);
+        _cases = cases.Where(item => item.Status is CaseStatus.ManualCoordinationRequired or CaseStatus.ReadyToClose).ToList();
+    }
+}
