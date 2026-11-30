@@ -812,3 +812,9 @@ PASS: `dotnet test -c Release --no-restore -m:1 --nologo` (11 domain, 41 integra
 - Verified the YAML, package paths, exact match with the reviewed example, specification checker, and 14 checker tests. Live job verification remains open under SA-T15 until release.
 
 - Set both Dependabot update checks to Monday at 09:00 Europe/Copenhagen and verified both YAML files match.
+
+### 2026-11-30 — Align EF Core dependency updates
+
+- Dependabot PR #39 updated Design alone. The application build failed with CS1705 because Infrastructure resolved EF Core 10.0.15 while Web still referenced 10.0.13. The passive ZAP workflow stopped while building the same image.
+- Replaced the separate Design and SQLite proposals with one update for the Design, SQLite, and InMemory package references. Verified the resolved EF Core packages in Infrastructure, Web, and IntegrationTests are all 10.0.15.
+- Restore, Release build with zero warnings and errors, all 11 domain and 50 integration tests, and the specification checker passed.
