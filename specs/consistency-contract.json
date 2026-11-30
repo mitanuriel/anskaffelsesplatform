@@ -8,12 +8,12 @@
       "taskPrefix": "SA-T",
       "requiredHeadings": ["Status and purpose", "User story", "Non-functional requirements", "Scope", "Requirements", "Acceptance scenarios"],
       "references": [
-        { "document": "spec.md", "path": "specs/002-static-analysis/sonar-triage.md", "text": "sonar-triage.md" }
+        { "document": "spec.md", "path": "specs/changes/002-static-analysis/sonar-triage.md", "text": "sonar-triage.md" }
       ]
     },
     {
       "id": "003-dynamic-analysis",
-      "status": "planned",
+      "status": "active",
       "requirementPrefix": "DA",
       "taskPrefix": "DA-T",
       "requiredHeadings": ["Status and purpose", "User story", "Non-functional requirements", "Scope", "Requirements", "Acceptance scenarios"],
@@ -21,7 +21,7 @@
     },
     {
       "id": "004-mvp-alignment",
-      "status": "active",
+      "status": "complete",
       "requirementPrefix": "MA",
       "taskPrefix": "MA-T",
       "requiredHeadings": ["Summary", "User story", "Non-functional requirements", "Baseline", "Scope", "Requirement", "Acceptance"],
@@ -31,7 +31,7 @@
     },
     {
       "id": "005-continuous-spec-consistency",
-      "status": "active",
+      "status": "complete",
       "requirementPrefix": "SC",
       "taskPrefix": "SC-T",
       "requiredHeadings": ["Summary", "User story", "Scope", "Non-functional requirements", "Requirements", "Acceptance"],
@@ -41,12 +41,12 @@
     },
     {
       "id": "006-vejle-frontend",
-      "status": "active",
+      "status": "complete",
       "requirementPrefix": "VF",
       "taskPrefix": "VF-T",
       "requiredHeadings": ["Status and purpose", "User story", "Non-functional requirements", "Scope", "Requirements", "Acceptance scenarios"],
       "references": [
-        { "document": "spec.md", "path": "specs/004-mvp-alignment", "text": "specs/004-mvp-alignment/" }
+        { "document": "spec.md", "path": "specs/archive/004-mvp-alignment", "text": "specs/archive/004-mvp-alignment/" }
       ]
     }
   ]

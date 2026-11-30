@@ -1,5 +1,7 @@
 # Feature specification - acquisition workflow MVP
 
+**Completed baseline.** This record preserves the original MVP requirements. [004 MVP alignment](../004-mvp-alignment/spec.md) records the later no-match workflow and Admin entry. [006 English frontend](../006-vejle-frontend/spec.md) records the updated routes and presentation.
+
 ## Scope
 
 Deliver a synthetic-data prototype for the lifecycle of one IT acquisition. The application has eight selectable demo personas: Applicant, Architect, GDPR, IT Security, Legal, Finance, Procurement, and Administrator. The selector only demonstrates views; it is not authentication.

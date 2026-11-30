@@ -396,7 +396,7 @@ All listed implementation tasks T-001 through T-015 are complete. Future work ne
 **Scope**
 
 - This work updates the specification and planning layer only. It does not add a scanner, coverage collector, SonarQube Cloud project, GitHub secret, CI step, dependency, or quality gate.
-- The planned feature is recorded in `specs/002-static-analysis/` with its own specification, technical plan, acceptance scenarios, and staged tasks.
+- The planned feature is recorded in `specs/changes/002-static-analysis/` with its own specification, technical plan, acceptance scenarios, and staged tasks.
 
 **Evaluation of delivered changes**
 
@@ -481,11 +481,11 @@ SA-T02: the project owner confirms the SonarQube Cloud project/organisation and 
 
 - Created `feature/sonar-triage` from the current `origin/develop` head `b3cb0e6`; no `develop`-to-`main` action was created or changed.
 - Read the authenticated SonarQube Cloud main-branch issue dashboard. Its passed Quality Gate reported `70.9%` overall coverage, 30 open/confirmed issues, 2 low-severity Security issues, 3 medium-severity Reliability issues, 25 Maintainability issues, and no Security Hotspots.
-- Recorded all five in-scope findings and stable issue identifiers in `specs/002-static-analysis/sonar-triage.md`: non-root final image (`AaH_ICioZ0QmHVDJMQ8z`), clear-text development-container startup (`AaH_ICinZ0QmHVDJMQ8y`), and unawaited `Migrate`, `EnsureCreated`, and `Run` calls (`AaH_ICiWZ0QmHVDJMQ8q`, `AaH_ICiWZ0QmHVDJMQ8r`, and `AaH_ICiWZ0QmHVDJMQ8s`). No issue was dismissed, accepted, suppressed, or otherwise changed in SonarQube Cloud.
+- Recorded all five in-scope findings and stable issue identifiers in `specs/changes/002-static-analysis/sonar-triage.md`: non-root final image (`AaH_ICioZ0QmHVDJMQ8z`), clear-text development-container startup (`AaH_ICinZ0QmHVDJMQ8y`), and unawaited `Migrate`, `EnsureCreated`, and `Run` calls (`AaH_ICiWZ0QmHVDJMQ8q`, `AaH_ICiWZ0QmHVDJMQ8r`, and `AaH_ICiWZ0QmHVDJMQ8s`). No issue was dismissed, accepted, suppressed, or otherwise changed in SonarQube Cloud.
 
 **Specification-first implementation**
 
-- Updated `specs/002-static-analysis/spec.md`, `plan.md`, and `tasks.md` before executable changes. Added `sonar-triage.md` as the evidence ledger.
+- Updated `specs/changes/002-static-analysis/spec.md`, `plan.md`, and `tasks.md` before executable changes. Added `sonar-triage.md` as the evidence ledger.
 - The final Docker image now assigns `/app` to the official runtime image's existing non-root account and uses that account for the web process. The development target now binds HTTPS and generates an ephemeral in-container development certificate without logging its generated password. Its `dotnet run` command disables the workstation launch profile, so the configured container HTTPS URL remains authoritative. `Program.cs` awaits `MigrateAsync`, `EnsureCreatedAsync`, and `RunAsync`.
 - Docker test invocations now use `-m:1`. The same full test suite is retained; serial project execution matches the established host verification command and avoids an emulated-container orchestration stall.
 
@@ -575,7 +575,7 @@ PR #11 has since been merged into `develop`. The owner has explicitly delegated 
 
 **Scope and decision**
 
-- Created `specs/003-dynamic-analysis/` with a behavioural specification, technical plan, and staged task list for an independent DAST capability. It is separate from the existing CI/SonarQube Cloud feature and does not modify the procurement workflow.
+- Created `specs/changes/003-dynamic-analysis/` with a behavioural specification, technical plan, and staged task list for an independent DAST capability. It is separate from the existing CI/SonarQube Cloud feature and does not modify the procurement workflow.
 - The proposed initial implementation is limited to an OWASP ZAP passive baseline scan of the commit's final runtime image in a disposable GitHub Actions runner environment. The target must use synthetic data and a fresh SQLite database, remain runner-loopback-only or on a dedicated Docker network, and be unconditionally destroyed after the scan.
 - Active scans, production/shared-environment scans, authenticated scans, GitHub issue-writing, additional permissions/secrets, and merge-blocking rules are expressly deferred. Each needs separate owner approval and an updated specification where applicable.
 
@@ -647,7 +647,7 @@ PR #11 has since been merged into `develop`. The owner has explicitly delegated 
 
 **Scope and implementation**
 
-- Created the concise active increment in `specs/004-mvp-alignment/`, using the archived MVP as its behavioural baseline rather than repeating it.
+- Created the concise active increment in `specs/archive/004-mvp-alignment/`, using the archived MVP as its behavioural baseline rather than repeating it.
 - Resolved C-06 by moving the prototype boundary into `MainLayout` and removing redundant page-level notices. The shared notice states that data is synthetic, demo personas are not authentication, and seeded rules are not municipal policy.
 
 **Verification**
@@ -702,7 +702,7 @@ PR #11 has since been merged into `develop`. The owner has explicitly delegated 
 **Pending evidence**
 
 - **PASS remotely:** PR #26 commit `78c0889` completed both `Build test and containerize` runs, SonarCloud, CodeRabbit, and the independent DAST workflow. DAST run `45656422735` built the final image, started the isolated HTTPS target, completed the passive baseline, passed its sensitive-marker check, uploaded `dast-zap-baseline-45656422735` for 14 days, and removed the target, network, certificate, and SQLite data.
-- The downloaded artifact passed the sensitive-marker check. Its 17 alert references were recorded as evidence-based baseline acceptances or named follow-up work in `specs/003-dynamic-analysis/zap-triage.md`; no alert is silently ignored. DA-T04 through DA-T06 are complete. No alert severity is a merge-blocking policy.
+- The downloaded artifact passed the sensitive-marker check. Its 17 alert references were recorded as evidence-based baseline acceptances or named follow-up work in `specs/changes/003-dynamic-analysis/zap-triage.md`; no alert is silently ignored. DA-T04 through DA-T06 are complete. No alert severity is a merge-blocking policy.
 
 ### 2026-11-30 - 004 MVP-alignment implementation baseline
 
@@ -793,3 +793,9 @@ PASS: `dotnet test -c Release --no-restore -m:1 --nologo` (11 domain, 41 integra
 
 - Verified three findings in the signed-in SonarQube Cloud analysis for release PR #31. Added compile-time generation and a 250 ms timeout to the initials regex. A timeout returns the existing field validation error. Carried forward the form-model null assertion from the frontend follow-up.
 - Release build passed with 0 warnings and 0 errors. The full Release suite passed 11 domain and 50 integration tests, including the existing initials cases. The specification consistency checker and all 13 checker tests passed. The release analysis will verify the findings after integration into `develop`.
+
+### 2026-11-30 — Specification folders and status review
+
+- Confirmed release PR #31 merged into `main` at `b04cf12`. Archived the original MVP alongside completed 004, 005, and 006. Moved 002 and 003 to `specs/changes/` with their nine open checklist items.
+- Revised feature status summaries and repository paths. Updated the read-only checker to validate both numbered locations and reject unchecked tasks in archived increments.
+- The consistency checker, all 14 Python tests, the CI-equivalent trace run, and Git whitespace checks passed. The trace run covered 136 of 140 executable checker lines.

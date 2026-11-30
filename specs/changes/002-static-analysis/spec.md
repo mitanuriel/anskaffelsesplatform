@@ -2,6 +2,8 @@
 
 ## Status and purpose
 
+**Active follow-up.** Coverage and Sonar analysis are running in CI. The initials regex and intake-test findings cleared in release PR #31, which passed at 83.3% new-code coverage. SA-T07 stays open for a repository-specific quality-gate decision. The older findings in the consistency matrix remain separate triage work.
+
 The delivery-quality infrastructure is implemented: CI generates coverage with Coverlet and executes SonarQube Cloud analysis after a successful Release build and full test run. It does not change the procurement workflow. The initial pull-request result in PR #6 proved the integration but measured configuration/documentation lines only.
 
 This triage increment is implemented and remotely verified on `feature/sonar-triage`. PR #11 remediates the five open Security and Reliability findings reported on `main` and the two temporary Maintainability findings introduced during remediation, while preserving the informational, owner-approved nature of any future quality threshold.

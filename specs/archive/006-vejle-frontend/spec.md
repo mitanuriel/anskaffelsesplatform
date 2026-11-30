@@ -2,9 +2,11 @@
 
 ## Status and purpose
 
-**Active.** Rework the prototype's frontend into an English-language, task-oriented entry experience using Vejle Kommune's public procurement page strictly as a visual reference. The feature may draw from the reference's warm neutral surfaces, dark teal actions, compact header, restrained typography, and clear card treatment; it does not copy the site's information architecture, code, content, or workflow. The local, non-deployed exam prototype may use the official logo under the boundary in VF-09.
+**Completed.** PR #30 delivered all nine tasks to `develop`, and PR #31 released the feature to `main`. The verified frontend moves intake to `/cases/new`.
 
-This feature depends on `specs/004-mvp-alignment/` for the MVP behaviour it presents. It changes presentation and route orientation only unless a separate scheduled MVP task explicitly changes workflow behaviour.
+The feature reworks the prototype's frontend into an English-language, task-oriented entry experience using Vejle Kommune's public procurement page strictly as a visual reference. The feature may draw from the reference's warm neutral surfaces, dark teal actions, compact header, restrained typography, and clear card treatment; it does not copy the site's information architecture, code, content, or workflow. The local, non-deployed exam prototype may use the official logo under the boundary in VF-09.
+
+This feature depends on `specs/archive/004-mvp-alignment/` for the MVP behaviour it presents. It changes presentation and route orientation only unless a separate scheduled MVP task explicitly changes workflow behaviour.
 
 ## User story
 
