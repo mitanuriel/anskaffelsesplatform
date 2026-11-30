@@ -818,3 +818,5 @@ PASS: `dotnet test -c Release --no-restore -m:1 --nologo` (11 domain, 41 integra
 - Dependabot PR #39 updated Design alone. The application build failed with CS1705 because Infrastructure resolved EF Core 10.0.15 while Web still referenced 10.0.13. The passive ZAP workflow stopped while building the same image.
 - Replaced the separate Design and SQLite proposals with one update for the Design, SQLite, and InMemory package references. Verified the resolved EF Core packages in Infrastructure, Web, and IntegrationTests are all 10.0.15.
 - Restore, Release build with zero warnings and errors, all 11 domain and 50 integration tests, and the specification checker passed.
+
+- Consolidated the two checked GitHub Actions version bumps into the same dependency PR. `setup-dotnet` uses v6 and `upload-artifact` uses v7. Reran all 61 xUnit tests and all 14 checker tests successfully before the combined CI run.
