@@ -38,6 +38,16 @@
       "references": [
         { "document": "spec.md", "path": "specs/consistency-contract.json", "text": "consistency contract" }
       ]
+    },
+    {
+      "id": "006-vejle-frontend",
+      "status": "active",
+      "requirementPrefix": "VF",
+      "taskPrefix": "VF-T",
+      "requiredHeadings": ["Status and purpose", "User story", "Non-functional requirements", "Scope", "Requirements", "Acceptance scenarios"],
+      "references": [
+        { "document": "spec.md", "path": "specs/004-mvp-alignment", "text": "specs/004-mvp-alignment/" }
+      ]
     }
   ]
 }

@@ -1,6 +1,26 @@
-﻿<Router AppAssembly="typeof(Program).Assembly" NotFoundPage="typeof(Pages.NotFound)">
+@inject NavigationManager Navigation
+
+<Router AppAssembly="typeof(Program).Assembly" NotFoundPage="typeof(Pages.NotFound)">
     <Found Context="routeData">
         <RouteView RouteData="routeData" DefaultLayout="typeof(Layout.MainLayout)" />
-        <FocusOnNavigate RouteData="routeData" Selector="h1" />
+        @if (HasNavigated())
+        {
+            <FocusOnNavigate RouteData="routeData" Selector="h1" />
+        }
     </Found>
 </Router>
+
+@code {
+    private string _initialPath = "";
+    private bool _hasNavigated;
+
+    protected override void OnInitialized() =>
+        _initialPath = new Uri(Navigation.Uri).PathAndQuery;
+
+    private bool HasNavigated()
+    {
+        // Keep the skip link first in the tab order on a fresh page load.
+        _hasNavigated |= new Uri(Navigation.Uri).PathAndQuery != _initialPath;
+        return _hasNavigated;
+    }
+}

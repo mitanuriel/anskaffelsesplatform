@@ -1,177 +1,23 @@
 @page "/"
-@inject CaseSubmissionService CaseSubmissionService
-@inject NavigationManager Navigation
+@using VejleProcurement.Web.Components.Shared
 
-<PageTitle>New acquisition case</PageTitle>
+<PageTitle>IT Agendas</PageTitle>
 
-<main class="page-shell">
-    <section class="hero" aria-labelledby="page-title">
-        <p class="eyebrow">Vejle Kommune · prototype</p>
-        <h1 id="page-title">Start a new IT acquisition</h1>
-        <p>Describe the proposed solution so the right governance review can begin. Fields marked <span aria-label="required">*</span> are required to submit.</p>
+<div class="page-shell landing-page">
+    <section class="hero landing-intro" aria-labelledby="page-title">
+        <h1 id="page-title">IT acquisitions</h1>
+        <p>Submit a request, follow its progress, or pick up open governance work.</p>
     </section>
 
-    @if (_submissionError is not null)
-    {
-        <div class="alert alert-error" role="alert">@_submissionError</div>
-    }
-
-    <EditForm class="case-form" Model="@_form" OnSubmit="SubmitAsync" FormName="procurement-case">
-        <div class="form-section">
-            <h2>About the request</h2>
-
-            <div class="form-grid">
-                <div class="form-field">
-                    <label for="applicant-initials">Your initials <span aria-hidden="true">*</span></label>
-                    <input id="applicant-initials" class="@InputClass(nameof(CaseFormModel.ApplicantInitials))" @bind="_form.ApplicantInitials" @bind:event="oninput" aria-describedby="applicant-initials-help" required pattern="\p{L}+(?:(?:[ .]|-)\p{L}+)*\.?" title="Use letters only. Spaces, periods, and hyphens are allowed." />
-                    <p id="applicant-initials-help" class="field-hint">Use letters only. Spaces, periods, and hyphens are allowed, for example EK or A.B.</p>
-                    @if (_errors.TryGetValue(nameof(CaseFormModel.ApplicantInitials), out var initialsErrors))
-                    {
-                        <ul class="field-errors" aria-live="polite">
-                            @foreach (var error in initialsErrors)
-                            {
-                                <li>@error</li>
-                            }
-                        </ul>
-                    }
-                </div>
-
-                <div class="form-field">
-                    <label for="department-location">Department / location</label>
-                    <InputText id="department-location" class="form-control" @bind-Value="_form.DepartmentLocation" />
-                </div>
-
-                <div class="form-field form-field-wide">
-                    <label for="system-name">System or solution name <span aria-hidden="true">*</span></label>
-                    <input id="system-name" class="@InputClass(nameof(CaseFormModel.SystemName))" @bind="_form.SystemName" @bind:event="oninput" />
-                    @if (_errors.TryGetValue(nameof(CaseFormModel.SystemName), out var systemNameErrors))
-                    {
-                        <ul class="field-errors" aria-live="polite">
-                            @foreach (var error in systemNameErrors)
-                            {
-                                <li>@error</li>
-                            }
-                        </ul>
-                    }
-                </div>
-
-                <div class="form-field form-field-wide">
-                    <label for="purpose">Purpose and expected use <span aria-hidden="true">*</span></label>
-                    <textarea id="purpose" class="@InputClass(nameof(CaseFormModel.Purpose))" @bind="_form.Purpose" @bind:event="oninput"></textarea>
-                    @if (_errors.TryGetValue(nameof(CaseFormModel.Purpose), out var purposeErrors))
-                    {
-                        <ul class="field-errors" aria-live="polite">
-                            @foreach (var error in purposeErrors)
-                            {
-                                <li>@error</li>
-                            }
-                        </ul>
-                    }
-                </div>
-            </div>
-        </div>
-
-        <div class="form-section">
-            <h2>Known details <span class="optional-label">Optional</span></h2>
-            <p class="section-intro">Add what you know now. Missing details can be clarified during review.</p>
-
-            <div class="form-grid">
-                <div class="form-field">
-                    <label for="supplier">Supplier</label>
-                    <InputText id="supplier" class="form-control" @bind-Value="_form.Supplier" />
-                </div>
-
-                <div class="form-field">
-                    <label for="budget">Expected budget (DKK)</label>
-                    <InputNumber id="budget" class="@InputClass(nameof(CaseFormModel.Budget))" @bind-Value="_form.Budget" />
-                    @if (_errors.TryGetValue(nameof(CaseFormModel.Budget), out var budgetErrors))
-                    {
-                        <ul class="field-errors" aria-live="polite">
-                            @foreach (var error in budgetErrors)
-                            {
-                                <li>@error</li>
-                            }
-                        </ul>
-                    }
-                </div>
-
-                <div class="form-field form-field-wide">
-                    <label for="data-categories">Expected data categories</label>
-                    <InputTextArea id="data-categories" class="form-control compact-textarea" @bind-Value="_form.DataCategories" />
-                </div>
-
-                <div class="form-field form-field-wide">
-                    <label for="timeline">Desired timeline</label>
-                    <InputText id="timeline" class="form-control" @bind-Value="_form.Timeline" />
-                </div>
-            </div>
-        </div>
-
-        <div class="form-actions">
-            <button class="primary-button" type="submit" disabled="@_isSubmitting">
-                @(_isSubmitting ? "Submitting case…" : "Submit case")
-            </button>
-            <p>Submission starts technical screening; it does not approve a purchase.</p>
-        </div>
-    </EditForm>
-</main>
-
-@code {
-    private readonly CaseFormModel _form = new();
-    private IReadOnlyDictionary<string, string[]> _errors = new Dictionary<string, string[]>();
-    private string? _submissionError;
-    private bool _isSubmitting;
-
-    private async Task SubmitAsync(EditContext _)
-    {
-        _errors = new Dictionary<string, string[]>();
-        _submissionError = null;
-        _isSubmitting = true;
-
-        try
-        {
-            var result = await CaseSubmissionService.SubmitAsync(
-                new CreateProcurementCaseCommand(
-                    _form.ApplicantInitials,
-                    _form.SystemName,
-                    _form.Purpose,
-                    _form.DepartmentLocation,
-                    _form.Supplier,
-                    _form.DataCategories,
-                    _form.Budget,
-                    _form.Timeline),
-                CancellationToken.None);
-
-            if (!result.IsSuccess)
-            {
-                _errors = result.Errors;
-                return;
-            }
-
-            Navigation.NavigateTo($"/cases/{result.Case!.Id}");
-        }
-        catch
-        {
-            _submissionError = "The case could not be submitted. Please try again.";
-        }
-        finally
-        {
-            _isSubmitting = false;
-        }
-    }
-
-    private string InputClass(string field)
-        => _errors.ContainsKey(field) ? "form-control invalid" : "form-control";
-
-    private sealed class CaseFormModel
-    {
-        public string? ApplicantInitials { get; set; }
-        public string? SystemName { get; set; }
-        public string? Purpose { get; set; }
-        public string? DepartmentLocation { get; set; }
-        public string? Supplier { get; set; }
-        public string? DataCategories { get; set; }
-        public decimal? Budget { get; set; }
-        public string? Timeline { get; set; }
-    }
-}
+    <ul class="task-card-grid" aria-label="Acquisition actions" role="list">
+        <TaskCard Href="/cases/new" Title="Start an acquisition"
+                  Description="Tell us about the system you need and how you plan to use it."
+                  Action="Create a case" />
+        <TaskCard Href="/cases" Title="Find a case"
+                  Description="See the status of a request, what work is open, and who is responsible."
+                  Action="View cases" />
+        <TaskCard Href="/tasks" Title="Work on governance tasks"
+                  Description="Open a specialist queue to review tasks and complete checklists."
+                  Action="Open task queue" />
+    </ul>
+</div>

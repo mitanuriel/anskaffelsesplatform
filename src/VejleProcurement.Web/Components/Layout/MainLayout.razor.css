@@ -1,25 +1,102 @@
-#blazor-error-ui {
-    color-scheme: light only;
-    background: lightyellow;
-    bottom: 0;
-    box-shadow: 0 -1px 2px rgba(0, 0, 0, 0.2);
-    box-sizing: border-box;
-    display: none;
-    left: 0;
-    padding: 0.6rem 1.25rem 0.7rem 1.25rem;
-    position: fixed;
-    width: 100%;
-    z-index: 1000;
+.site-header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--divider);
 }
 
-    #blazor-error-ui .dismiss {
-        cursor: pointer;
-        position: absolute;
-        right: 0.75rem;
-        top: 0.5rem;
-    }
+.site-header-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: .5rem 1.5rem;
+    width: min(100% - var(--gutter) * 2, var(--content-width));
+    margin: 0 auto;
+    padding: .75rem 0;
+}
+
+.site-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: .75rem;
+    color: var(--teal-dark);
+    font-weight: 750;
+    text-decoration: none;
+}
+
+.site-brand img { display: block; }
+
+.site-brand small {
+    display: block;
+    color: var(--muted-ink);
+    font-size: .8rem;
+    font-weight: 500;
+}
+
+.site-nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .25rem .5rem;
+}
+
+.site-nav ::deep a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: .4rem .55rem;
+    font-size: .95rem;
+    font-weight: 650;
+    text-decoration: none;
+}
+
+.site-nav ::deep a:hover,
+.site-nav ::deep a.active { text-decoration: underline; }
 
 .app-shell-prototype-notice {
-    width: min(100% - 2rem, 920px);
-    margin: 1.5rem auto 0;
+    width: min(100% - var(--gutter) * 2, var(--content-width));
+    margin: 1rem auto 0;
+}
+
+.skip-link {
+    position: absolute;
+    z-index: 2;
+    inset-block-start: .5rem;
+    inset-inline-start: var(--gutter);
+    padding: .55rem .85rem;
+    background: var(--teal-dark);
+    color: var(--surface);
+}
+
+.skip-link:not(:focus) {
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+.skip-link:hover { color: var(--surface); }
+
+#blazor-error-ui {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    inset: auto 0 0;
+    padding: .65rem 1rem;
+    background: var(--error-surface);
+    color: var(--error);
+}
+
+#blazor-error-ui .dismiss {
+    margin-inline-start: .6rem;
+    border: 1px solid currentColor;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+}
+
+@media (max-width: 40rem) {
+    .site-nav { gap: .25rem; }
+    .site-nav ::deep a { padding-inline: .38rem; }
 }

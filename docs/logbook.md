@@ -763,3 +763,26 @@ A completed screening without a routing match now directs the case to Admin. Clo
 ### MVP alignment — Admin navigation
 
 PASS: `dotnet test -c Release --no-restore -m:1 --nologo` (11 domain, 41 integration). The loopback browser flow from New case through the shared Admin link opened the demo workspace with its prototype notice, empty queue and case overview link. The specification consistency check passed.
+
+### 2026-11-30 — 006 frontend specification and baseline
+
+- VF-T01–T02: activated the three local 006 documents and registered them with the consistency checker. Fetched `origin/develop` at `54b611d` (PR #28 merge). The remote branch had no 006 files. The merge tree matches `b216ebd`.
+- The stakeholder replies and acquisition use case establish a need to see pending work and ownership. Examples introduced by “fx.” are questions. The stakeholder reply leaves status names unspecified. 004 remains the functional baseline.
+- The new homepage will link to the intake form at `/cases/new`, cases, and governance tasks. Admin stays in the shared header. The private repository carries the logo source record for the loopback exam preview. The working name is **IT Agendas**.
+- `python3 tools/verify_spec_consistency.py --root .`: PASS. The 006 specification commit contains documentation and a consistency manifest entry.
+
+### 2026-11-30 — 006 English frontend implementation
+
+- VF-T03–T08: added the three semantic homepage cards, the shared English header and prototype notice, and a compact layout using the 006 palette. The header shows the official logo only on a Development loopback URL. Moved the existing intake form to `/cases/new` and updated its entry links. Case, screening, queue, and Admin pages share the new presentation. Status and history labels are formatted for display.
+- VF-T09: `dotnet build VejleProcurement.sln --no-restore -c Release -m:1 --disable-build-servers -p:UseSharedCompilation=false -v:minimal` passed with 0 warnings and 0 errors. `dotnet test VejleProcurement.sln --no-build --no-restore -c Release -m:1 --disable-build-servers -v:minimal` passed 11 domain and 48 integration tests. The initial sandboxed run aborted because the runner could not bind loopback. A rerun with loopback access passed, including OpenCover collection on the implementation build.
+- `python3 tools/verify_spec_consistency.py --root .` passed. `python3 -m unittest tools/tests/test_verify_spec_consistency.py` passed all 13 checker tests.
+- Chromium with a fresh loopback SQLite database verified Tab order and focus, the skip link, pointer/Enter/Space activation, the header and card destinations, initials validation and optional-field absence. The routed flow passed the information-request round trip, checklist guard, specialist completion and Admin closure. The unmatched flow showed Admin as next responsible, no governance tasks and no close action. The existing integration suite verifies repeated screening completion.
+- Chromium found no horizontal overflow on the homepage, intake, overview, case detail, screening, queue and Admin at 320, 768 and 1280 px. The homepage showed one column at 320 px and two at 768 and 1280 px. Desktop and narrow screenshots were reviewed. The checked card, button, muted-copy and error contrast ratios ranged from 7.21:1 to 12.96:1.
+- The inherited `develop` commit `54b611d` had green build and passive ZAP checks. Its Sonar analysis reported 73.3% new-code coverage against 80% and B new-code security against A. GitHub annotations identify two findings on `CaseSubmissionService.cs:12–14`: compile-time regex generation and a missing regex timeout. The feature PR tracks its own CI results.
+
+### 2026-11-30 — 006 Sonar coverage follow-up
+
+- PR #30 on `436d7a1` passed both build jobs and the passive ZAP baseline. Sonar failed the 80% new-code coverage condition at 49.7% and annotated the route test's fixed regex. CodeRabbit skipped review because reviews are disabled for `develop`.
+- Added a rendered component test that invokes the relocated intake form's submit callback, checks field errors and verifies navigation to a persisted case. Extended page checks for Admin's ready and manual queues, the specialist queue, routed task labels and the shared error page. The task-card test now uses a generated regex.
+- Release build passed with 0 warnings and 0 errors. Full Release tests with OpenCover passed 11 domain and 50 integration tests. The local check of added or modified instrumented lines and branches improved from 96/193 to 165/193 (85.5%). Sonar will calculate the official PR result on the pushed commit. The 80% condition remains in force.
+- `python3 tools/verify_spec_consistency.py --root .` passed.
