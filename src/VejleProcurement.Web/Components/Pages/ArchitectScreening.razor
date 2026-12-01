@@ -30,16 +30,6 @@
             <p class="section-intro">This screening uses project-owned prototype configuration. Its seeded questions, routing rules, deadlines, and checklists are course examples, not Vejle Kommune policy.</p>
         </section>
 
-        @if (_formError is not null)
-        {
-            <div class="alert alert-error" role="alert">@_formError</div>
-        }
-
-        @if (_successMessage is not null)
-        {
-            <div class="alert alert-success" role="status">@_successMessage</div>
-        }
-
         @if (_session is not null && _session.CompletedAtUtc is not null)
         {
             <section class="confirmation-card" aria-labelledby="completed-title">
@@ -52,7 +42,7 @@
             <EditForm class="case-form" Model="@_answers" OnSubmit="SaveAsync" FormName="architect-screening">
                 <div class="form-section">
                     <h2>Screening questions</h2>
-                    <p class="section-intro">Select an answer for every question. You can save a draft before completing the screening.</p>
+                    <p class="section-intro">You can save selected answers and their context before completing the screening. Answer every required question to complete it.</p>
 
                     @foreach (var question in _session.Questions)
                     {
@@ -70,12 +60,22 @@
                 </div>
 
                 <div class="form-actions">
-                    <button class="secondary-button" type="submit" disabled="@_isSaving">@(_isSaving ? "Saving answers…" : "Save answers")</button>
+                    <button class="secondary-button" type="submit" disabled="@(_isSaving || _isCompleting)">@(_isSaving ? "Saving answers…" : "Save answers")</button>
                     <button class="primary-button" type="button" @onclick="CompleteAsync" disabled="@(_isSaving || _isCompleting)">@(_isCompleting ? "Completing screening…" : "Complete screening")</button>
                     <button class="secondary-button" type="button" @onclick="RequestInformationAsync" disabled="@(_isSaving || _isCompleting)">Request missing information</button>
                     <p>Completion creates the matching governance tasks exactly once.</p>
                 </div>
             </EditForm>
+        }
+
+        @if (_formError is not null)
+        {
+            <div class="alert alert-error" role="alert">@_formError</div>
+        }
+
+        @if (_successMessage is not null)
+        {
+            <div class="alert alert-success" role="status">@_successMessage</div>
         }
 
         @if (_session is not null && _session.CompletedAtUtc is not null)
@@ -156,21 +156,31 @@
 
     private async Task SaveAsync(EditContext _)
     {
-        _isSaving = true;
         _formError = null;
         _successMessage = null;
+        var command = ToCommand();
+        if (command.Answers.Count == 0)
+        {
+            _formError = "Select Yes or No for at least one question before saving.";
+            return;
+        }
 
+        _isSaving = true;
         try
         {
-            var result = await ScreeningWorkflowService.SaveAnswersAsync(CaseId, ToCommand(), CancellationToken.None);
+            var result = await ScreeningWorkflowService.SaveAnswersAsync(CaseId, command, CancellationToken.None);
             if (!result.IsSuccess)
             {
                 SetFormError(result.Errors);
                 return;
             }
 
-            SetSession(result.Session!);
-            _successMessage = "Answers saved. Complete the screening when you are ready.";
+            _session = result.Session!;
+            var hasContextWithoutAnswer = _answers.Values.Any(answer =>
+                string.IsNullOrWhiteSpace(answer.Value) && !string.IsNullOrWhiteSpace(answer.Comment));
+            _successMessage = hasContextWithoutAnswer
+                ? "Selected answers saved. Select Yes or No to save context for any unanswered question."
+                : "Answers saved. You can return to this screening later.";
         }
         catch
         {
@@ -184,10 +194,16 @@
 
     private async Task CompleteAsync()
     {
-        _isCompleting = true;
         _formError = null;
         _successMessage = null;
+        if (_session is not null && _session.Questions.Any(question =>
+            question.IsRequired && string.IsNullOrWhiteSpace(_answers[question.Key].Value)))
+        {
+            _formError = "Answer all required questions before completing the screening.";
+            return;
+        }
 
+        _isCompleting = true;
         try
         {
             var saveResult = await ScreeningWorkflowService.SaveAnswersAsync(CaseId, ToCommand(), CancellationToken.None);
@@ -247,6 +263,7 @@
 
     private SaveScreeningAnswersCommand ToCommand()
         => new(_answers.Values
+            .Where(answer => !string.IsNullOrWhiteSpace(answer.Value))
             .OrderBy(answer => answer.QuestionKey)
             .Select(answer => new ScreeningAnswerInputDto(answer.QuestionKey, answer.Value, answer.Comment))
             .ToArray());

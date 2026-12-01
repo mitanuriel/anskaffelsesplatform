@@ -111,9 +111,9 @@ Sources: [spec](archive/mvp/spec.md), [plan](archive/mvp/plan.md), [checked task
 
 ## MVP alignment coverage (004)
 
-Sources: [alignment specification](archive/004-mvp-alignment/spec.md), [plan](archive/004-mvp-alignment/plan.md), and [tasks](archive/004-mvp-alignment/tasks.md). All 14 MA tasks are checked. PR #28 integrated 004 and PR #31 released it. The original plan's intake-file reference to `Home.razor` describes its historical location. Feature 006 moved intake to `NewCase.razor` at `/cases/new`.
+Sources: [alignment specification](archive/004-mvp-alignment/spec.md), [plan](archive/004-mvp-alignment/plan.md), and [tasks](archive/004-mvp-alignment/tasks.md). PR #28 integrated the original 14 tasks and PR #31 released them. MA-09 adds the subsequent partial-screening save correction. The original plan's intake-file reference to `Home.razor` describes its historical location. Feature 006 moved intake to `NewCase.razor` at `/cases/new`.
 
-| Requirement / acceptance | Alignment plan and completed tasks | Released evidence | Coverage |
+| Requirement / acceptance | Alignment plan and completed tasks | Implementation and verification evidence | Coverage |
 |---|---|---|---|
 | MA-01 / MAC-01 — shared prototype boundary | Approach 1 and 8. MA-T01–04, MA-T14. | `MainLayout` shows the notice on the shared shell. Seven rendered routes, including error and not-found pages, assert the notice. Feature 006 retains it. | **Covered.** |
 | MA-02 / MAC-02 — valid initials and incomplete intake | Approach 3, 4 and 8. MA-T05–07, MA-T14. | `NewCase.razor` declares native initials validation. `CaseSubmissionService` enforces required fields and the server initials policy. API tests cover missing, invalid and valid values including Danish letters. Rendered-page tests verify guidance, and the form test exercises validation and save. | **Covered for the tested inputs.** |
@@ -123,6 +123,7 @@ Sources: [alignment specification](archive/004-mvp-alignment/spec.md), [plan](ar
 | MA-06 / MAC-06 — English Admin entry | Approach 7 and 8. MA-T05, MA-T12–14. | `MainLayout` links to `/admin`. Rendered tests verify the demo workspace and case links, including populated queues. The logbook records the manual browser path. | **Covered for demo navigation.** |
 | MA-07 / MAC-07 — case transparency | Approach 2, 6 and 8. MA-T05, MA-T11, MA-T14. | Rendered case-detail assertions cover Submitted, Screening, Governance review, Waiting for information, Manual coordination required, Ready to close and Closed. Draft is transient under D-15. Closed shows that no further action is required. | **Covered for the represented states.** |
 | MA-08 — evidence for each change | Approach 8. MA-T05, MA-T07–08, MA-T11, MA-T13–14. | Domain, API, rendered-route and page-handler suites passed again. The logbook records the original browser checks and Release runs. | **Covered.** Rendered evidence spans all seven user-visible states. FR-03 adds the supplied-value readback for all five optional fields. |
+| MA-09 / MAC-08 — save and resume partial screening | Partial screening save steps 1–4. MA-T15–17. | `CaseLifecyclePageWorkflowTests` invokes the rendered form's submit handler, checks action feedback, and reads the saved answer and context through the SQLite-backed API. A Chrome flow verifies reload, the completion guard, and one GDPR task after completion. | **Covered for the demo Architect workflow.** Extends FR-04 and AC-02. |
 
 Alignment preserves the stated prototype boundaries. UI text and the stakeholder decision log keep demo rules and statuses tied to the course implementation. The logo remains limited to Development loopback by feature 006, with rendered coverage. The no-match delta has focused tests and a documented API effect. A replacement live OpenAPI contract was outside this audit.
 

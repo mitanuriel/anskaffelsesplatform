@@ -841,3 +841,10 @@ PASS: `dotnet test -c Release --no-restore -m:1 --nologo` (11 domain, 41 integra
 - FR-05: completing screening with only the demo budget rule matched creates one Finance task with its required checklist and assigns Finance as the next responsible role in Governance review.
 - SA-T15: verified the live NuGet and GitHub Actions jobs against `develop`, the four bot proposals and the checks on consolidated PR #41. The linked evidence is in [the static-analysis tasks](../specs/changes/002-static-analysis/tasks.md). SA-T07 remains open for the owner's gate decision.
 - `dotnet test VejleProcurement.sln --no-restore -c Release -m:1 --disable-build-servers -p:UseSharedCompilation=false -v:minimal` passed 11 domain and 51 integration tests. The sandboxed attempt could not bind the test runner's loopback socket. The retry with loopback access passed. The specification checker, its 14 tests and `git diff --check` passed.
+
+### 2026-12-01 — MA-09 partial Architect screening save
+
+- Reproduced the reported failure in Chrome. One selected answer plus blank questions sent empty values to the service, which correctly rejected them. The generic error appeared above the form, away from **Save answers**.
+- The form now saves selected answers and their context, displays confirmation or guidance beside the action buttons, and keeps text for an unanswered question in the current form. Completion still requires every required question. Updated the MVP alignment specification, plan, tasks, and coverage matrix under MA-09/MAC-08.
+- Chrome verified the empty-save guidance, successful partial save, retained answer on reload, blocked incomplete completion, and one GDPR task after finishing the questions. The rendered handler test verified persistence of both the selection and context through a separate SQLite-backed API request, with no governance task created by partial save.
+- `dotnet test VejleProcurement.sln --no-restore -c Release -m:1 --disable-build-servers -p:UseSharedCompilation=false -v:minimal` passed 11 domain and 52 integration tests. The structural checker, its 14 tests and Git whitespace checks passed.
