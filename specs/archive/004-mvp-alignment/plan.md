@@ -11,6 +11,13 @@
 7. Add the visible Admin navigation entry and its dedicated demo starting route. Server-side role enforcement, identity, and permission design remain a future security increment.
 8. Add tests beside each change: unit/domain validation and transition tests, API/persistence tests, rendered-route tests, and a manual browser path for status text and responsive UI.
 
+## Partial screening save (MA-09)
+
+1. Reproduce the rejected save by choosing one answer in `ArchitectScreening.razor` and leaving the other questions blank. Confirm where the existing error renders and inspect the save request passed to `ScreeningWorkflowService`.
+2. Build the save command from selected answers and their context. Use the existing service and SQLite persistence. Leave context for unanswered questions in the current form and explain how to save it. Show confirmation or validation beside the action buttons.
+3. Before completion, identify unanswered required questions and show completion guidance. Retain the existing server completion check and seeded routing.
+4. Run the rendered form regression through its submit handler, confirm persisted data through the screening API, and run MAC-08 in a browser using a disposable SQLite database. Run the Release suite and the structural spec checker.
+
 ## Affected implementation areas when scheduled
 
 | Concern | Existing area to inspect first | Expected evidence |
@@ -18,6 +25,7 @@
 | Intake validation | `CaseSubmissionService`, `CreateProcurementCaseCommand`, `Home.razor` | API and rendered-form validation tests |
 | Optional-data display | `CaseQueryService`, `CaseDetail.razor` | Integration persistence assertion and rendered text check |
 | Dialog-tree boundary | `ScreeningWorkflowService`, persisted seed configuration, `ArchitectScreening.razor` | Deterministic screening/routing test plus prototype label check |
+| Partial screening save | `ArchitectScreening.razor` and the existing screening service | Rendered feedback, SQLite-backed answer readback, and the MAC-08 browser flow |
 | No-route/manual coordination | `WorkflowStateMachine`, `ProcurementCase`, screening workflow, case-detail UI | Domain transition and end-to-end integration tests |
 | Admin entry | `MainLayout`, Admin route, case overview/task queue links | Rendered-route/navigation test; no authorization claim |
 

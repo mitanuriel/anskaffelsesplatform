@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Net.Http.Json;
 using System.Reflection;
 using System.Text.Json;
@@ -30,7 +31,7 @@ public sealed class CaseLifecyclePageWorkflowTests(ProcurementWebApplicationFact
         using var client = factory.CreateClient();
         using var scope = factory.Services.CreateScope();
         var navigation = new TestNavigationManager();
-        var activator = new IntakeComponentActivator();
+        var activator = new FormComponentActivator();
         using var services = new ServiceCollection()
             .AddLogging()
             .AddSingleton<IComponentActivator>(activator)
@@ -76,6 +77,85 @@ public sealed class CaseLifecyclePageWorkflowTests(ProcurementWebApplicationFact
             Assert.Contains("0 open governance tasks", submittedPage);
             Assert.Contains("Case submitted", submittedPage);
         });
+    }
+
+    [Fact]
+    public async Task Architect_page_saves_partial_answers_and_keeps_screening_open()
+    {
+        using var client = factory.CreateClient();
+        var caseId = await CreateSubmittedCaseAsync(client, "Partial screening");
+        using var scope = factory.Services.CreateScope();
+        var activator = new FormComponentActivator();
+        using var services = new ServiceCollection()
+            .AddLogging()
+            .AddSingleton<IComponentActivator>(activator)
+            .AddSingleton<NavigationManager>(new TestNavigationManager())
+            .AddSingleton(scope.ServiceProvider.GetRequiredService<CaseQueryService>())
+            .AddSingleton(scope.ServiceProvider.GetRequiredService<ScreeningWorkflowService>())
+            .AddSingleton(scope.ServiceProvider.GetRequiredService<ScreeningTaskSummaryService>())
+            .BuildServiceProvider();
+        await using var renderer = new HtmlRenderer(services, services.GetRequiredService<ILoggerFactory>());
+
+        await renderer.Dispatcher.InvokeAsync(async () =>
+        {
+            var page = await renderer.RenderComponentAsync<ArchitectScreening>(
+                ParameterView.FromDictionary(new Dictionary<string, object?> { [nameof(ArchitectScreening.CaseId)] = caseId }));
+            var form = Assert.IsType<EditForm>(activator.Form);
+            var answers = Assert.IsAssignableFrom<IDictionary>(form.Model);
+            var editContext = new EditContext(answers);
+
+            await form.OnSubmit.InvokeAsync(editContext);
+            Assert.Matches("(?s)Save answers.*role=\"alert\">Select Yes or No for at least one question", page.ToHtmlString());
+
+            var selectedAnswer = answers["processes-personal-data"];
+            var unansweredQuestion = answers["exceeds-demo-budget-threshold"];
+            Assert.NotNull(selectedAnswer);
+            Assert.NotNull(unansweredQuestion);
+            Inject(selectedAnswer, "Value", "Yes");
+            Inject(selectedAnswer, "Comment", "Synthetic contact details");
+            await form.OnSubmit.InvokeAsync(editContext);
+            Assert.Contains("Answers saved. You can return to this screening later.", page.ToHtmlString());
+
+            Inject(unansweredQuestion, "Comment", "Budget context to finish later");
+
+            await form.OnSubmit.InvokeAsync(editContext);
+            var savedPage = page.ToHtmlString();
+            Assert.Matches("(?s)Save answers.*role=\"status\">Selected answers saved.", savedPage);
+            Assert.Contains("Budget context to finish later", savedPage);
+
+            var screening = Assert.IsType<ArchitectScreening>(activator.Screening);
+            var complete = EventCallback.Factory.Create(screening, () => InvokeAsync(screening, "CompleteAsync"));
+            await complete.InvokeAsync();
+            Assert.Contains("Answer all required questions before completing the screening.", page.ToHtmlString());
+
+            var savedScreening = await client.GetFromJsonAsync<ScreeningSessionDto>($"/api/v1/cases/{caseId}/screening");
+            Assert.NotNull(savedScreening);
+            Assert.Null(savedScreening.CompletedAtUtc);
+            var savedAnswer = Assert.Single(savedScreening.Answers);
+            Assert.Equal("processes-personal-data", savedAnswer.QuestionKey);
+            Assert.Equal("Yes", savedAnswer.Value);
+            Assert.Equal("Synthetic contact details", savedAnswer.Comment);
+
+            var savedCase = await GetCaseAsync(client, caseId);
+            Assert.Equal(CaseStatus.Screening, savedCase.Status);
+            Assert.Empty(savedCase.Tasks);
+
+            foreach (var key in new[] { "processes-sensitive-data", "uses-external-supplier", "exceeds-demo-budget-threshold" })
+            {
+                var answer = answers[key];
+                Assert.NotNull(answer);
+                Inject(answer, "Value", "No");
+            }
+
+            await complete.InvokeAsync();
+            var completedPage = page.ToHtmlString();
+            Assert.Contains("Screening completed.", completedPage);
+            Assert.Contains("GDPR review", completedPage);
+        });
+
+        var completedCase = await GetCaseAsync(client, caseId);
+        Assert.Equal(CaseStatus.GovernanceReview, completedCase.Status);
+        Assert.Equal(GovernanceRole.Gdpr, Assert.Single(completedCase.Tasks).Role);
     }
 
     [Fact]
@@ -315,9 +395,10 @@ public sealed class CaseLifecyclePageWorkflowTests(ProcurementWebApplicationFact
             JsonOptions)!;
     }
 
-    private sealed class IntakeComponentActivator : IComponentActivator
+    private sealed class FormComponentActivator : IComponentActivator
     {
         public EditForm? Form { get; private set; }
+        public ArchitectScreening? Screening { get; private set; }
 
         public IComponent CreateInstance(Type componentType)
         {
@@ -325,6 +406,10 @@ public sealed class CaseLifecyclePageWorkflowTests(ProcurementWebApplicationFact
             if (component is EditForm form)
             {
                 Form = form;
+            }
+            else if (component is ArchitectScreening screening)
+            {
+                Screening = screening;
             }
 
             return component;
