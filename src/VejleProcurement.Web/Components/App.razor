@@ -1,4 +1,6 @@
-﻿<!DOCTYPE html>
+﻿@using System.Security.Cryptography
+
+<!DOCTYPE html>
 <html lang="en">
 
 <head>
@@ -8,7 +10,7 @@
     <ResourcePreloader />
     <link rel="stylesheet" href="@Assets["app.css"]" />
     <link rel="stylesheet" href="@Assets["VejleProcurement.Web.styles.css"]" />
-    <ImportMap />
+    <ImportMap nonce="@_cspNonce" />
     <HeadOutlet @rendermode="InteractiveServer" />
 </head>
 
@@ -20,3 +22,22 @@
 </body>
 
 </html>
+
+@code {
+    [CascadingParameter]
+    private HttpContext HttpContext { get; set; } = default!;
+
+    private string _cspNonce = string.Empty;
+
+    protected override void OnInitialized()
+    {
+        _cspNonce = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32));
+
+        // The root document combines Blazor's frame protection with its resource policy.
+        HttpContext.Response.Headers.ContentSecurityPolicy =
+            "base-uri 'self'; default-src 'self'; object-src 'none'; form-action 'self'; " +
+            "frame-ancestors 'none'; frame-src 'none'; img-src 'self' data:; font-src 'self'; " +
+            $"style-src 'self'; script-src 'self' 'nonce-{_cspNonce}'; connect-src 'self'; " +
+            "media-src 'none'; worker-src 'self'; manifest-src 'self'";
+    }
+}
