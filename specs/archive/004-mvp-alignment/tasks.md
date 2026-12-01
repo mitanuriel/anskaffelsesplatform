@@ -19,3 +19,9 @@
 - [x] MA-T12 Add the visible English **Admin** navigation entry and dedicated demo starting route with the explicit no-authentication boundary. (MA-06)
 - [x] MA-T13 Add rendered-route and manual-browser evidence for the Admin entry; create a separate security specification before real authorization. (MA-06, MA-08)
 - [x] MA-T14 Run the relevant build, domain/integration tests, rendered-route tests, and manual browser flow; update the logbook with actual PASS/FAIL/BLOCKED evidence. (MA-01 to MA-08)
+
+## Partial screening save
+
+- [x] MA-T15 Reproduce the failed partial save and identify why the page submits unanswered questions. (MA-09)
+- [x] MA-T16 Save selected answers and their context, place feedback beside the actions, and keep completion gated on every required answer. (MA-09)
+- [x] MA-T17 Verify empty and partial saves, persisted answers and context, incomplete completion, and successful seeded routing. Record the Release suite and browser results in the logbook. (MA-08, MA-09)

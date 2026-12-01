@@ -2,7 +2,7 @@
 
 ## Summary
 
-**Completed.** PR #28 delivered all 14 tasks to `develop`. PR #31 released the alignment to `main`. The no-match outcome routes to demo Admin for manual coordination. Real administrator and departmental super-user capabilities remain outside this increment.
+**Original alignment completed.** PR #28 delivered the original 14 tasks to `develop`. PR #31 released the alignment to `main`. The no-match outcome routes to demo Admin for manual coordination. Real administrator and departmental super-user capabilities remain outside this increment. MA-09 records the subsequent partial-screening save correction.
 
 Align the delivered course MVP with the clarified stakeholder needs without presenting prototype assumptions as Vejle Kommune policy. The existing shared prototype notice remains delivered; this increment records the project-defined MVP choices, implementation work, and focused tests that accompany the work. In particular, the stakeholder answers establish a need for case transparency; they do not establish a status vocabulary or transition model.
 
@@ -62,6 +62,7 @@ The stakeholder answers confirm that the case process should be transparent: a r
 | MA-06 | The MVP shall provide a visible English **Admin** entry in the shared navigation. It shall open a dedicated Admin starting page, present the prototype boundary, and provide a discoverable starting point for the existing demonstration administration flow. It is navigation for a demo persona only and must not claim real authentication or authorization. |
 | MA-07 | The UI shall make the represented case situation transparent by showing its currently represented label (if any), open work, next responsible role, and a clear explanation when information or manual coordination is required. This is a presentation requirement based on the stakeholder transparency need; it does not define or claim a real-world status vocabulary or transitions. |
 | MA-08 | Each alignment change shall have positive, negative, and regression evidence at the appropriate domain, API/integration, and rendered-page/manual-browser level. |
+| MA-09 | The Architect shall be able to save selected screening answers and their associated context while required questions remain unanswered. The page shall show save feedback or actionable validation beside the controls. A saved screening remains available to resume in Screening. Completion requires an answer to every required question. |
 
 ## Acceptance
 
@@ -92,6 +93,13 @@ Given a user selects **Admin** from the shared navigation, when the route render
 ### MAC-07 — Transparency without a status-model claim
 
 Given a case is in any state currently represented by the MVP, when an involved demo persona opens the case, then the reader can identify the currently represented situation, open work, and next responsible role or manual-coordination need without relying on colour alone. This scenario verifies transparency only; it does not state that the current labels or transitions came from stakeholder answers or are real-world municipal policy.
+
+### MAC-08 — Save and resume partial screening
+
+1. As the demo Architect, open screening for a submitted synthetic case. Select **Yes** for personal data and add answer context. Leave the other questions blank.
+2. Select **Save answers**. A confirmation appears beside the buttons. Reopen or reload screening and verify the saved answer and its context. The case remains in Screening and has zero governance tasks.
+3. If no answer is selected, **Save answers** displays guidance to select at least one answer. Context entered for an unanswered question stays on the page during a save and the feedback explains how to save it with a selection.
+4. With required questions unanswered, **Complete screening** displays guidance and leaves the case in Screening. Answer **No** to the remaining questions and complete screening. The case moves to Governance review and gains exactly one GDPR task.
 
 ## Project-defined MVP baseline
 
