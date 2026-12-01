@@ -107,29 +107,55 @@ public sealed class CaseLifecyclePageWorkflowTests(ProcurementWebApplicationFact
             await form.OnSubmit.InvokeAsync(editContext);
             Assert.Matches("(?s)Save answers.*role=\"alert\">Select Yes or No for at least one question", page.ToHtmlString());
 
-            var selectedAnswer = answers["processes-personal-data"]!;
-            var unansweredQuestion = answers["exceeds-demo-budget-threshold"]!;
+            var selectedAnswer = answers["processes-personal-data"];
+            var unansweredQuestion = answers["exceeds-demo-budget-threshold"];
+            Assert.NotNull(selectedAnswer);
+            Assert.NotNull(unansweredQuestion);
             Inject(selectedAnswer, "Value", "Yes");
             Inject(selectedAnswer, "Comment", "Synthetic contact details");
+            await form.OnSubmit.InvokeAsync(editContext);
+            Assert.Contains("Answers saved. You can return to this screening later.", page.ToHtmlString());
+
             Inject(unansweredQuestion, "Comment", "Budget context to finish later");
 
             await form.OnSubmit.InvokeAsync(editContext);
             var savedPage = page.ToHtmlString();
             Assert.Matches("(?s)Save answers.*role=\"status\">Selected answers saved.", savedPage);
             Assert.Contains("Budget context to finish later", savedPage);
+
+            var screening = Assert.IsType<ArchitectScreening>(activator.Screening);
+            var complete = EventCallback.Factory.Create(screening, () => InvokeAsync(screening, "CompleteAsync"));
+            await complete.InvokeAsync();
+            Assert.Contains("Answer all required questions before completing the screening.", page.ToHtmlString());
+
+            var savedScreening = await client.GetFromJsonAsync<ScreeningSessionDto>($"/api/v1/cases/{caseId}/screening");
+            Assert.NotNull(savedScreening);
+            Assert.Null(savedScreening.CompletedAtUtc);
+            var savedAnswer = Assert.Single(savedScreening.Answers);
+            Assert.Equal("processes-personal-data", savedAnswer.QuestionKey);
+            Assert.Equal("Yes", savedAnswer.Value);
+            Assert.Equal("Synthetic contact details", savedAnswer.Comment);
+
+            var savedCase = await GetCaseAsync(client, caseId);
+            Assert.Equal(CaseStatus.Screening, savedCase.Status);
+            Assert.Empty(savedCase.Tasks);
+
+            foreach (var key in new[] { "processes-sensitive-data", "uses-external-supplier", "exceeds-demo-budget-threshold" })
+            {
+                var answer = answers[key];
+                Assert.NotNull(answer);
+                Inject(answer, "Value", "No");
+            }
+
+            await complete.InvokeAsync();
+            var completedPage = page.ToHtmlString();
+            Assert.Contains("Screening completed.", completedPage);
+            Assert.Contains("GDPR review", completedPage);
         });
 
-        var savedScreening = await client.GetFromJsonAsync<ScreeningSessionDto>($"/api/v1/cases/{caseId}/screening");
-        Assert.NotNull(savedScreening);
-        Assert.Null(savedScreening.CompletedAtUtc);
-        var savedAnswer = Assert.Single(savedScreening.Answers);
-        Assert.Equal("processes-personal-data", savedAnswer.QuestionKey);
-        Assert.Equal("Yes", savedAnswer.Value);
-        Assert.Equal("Synthetic contact details", savedAnswer.Comment);
-
-        var savedCase = await GetCaseAsync(client, caseId);
-        Assert.Equal(CaseStatus.Screening, savedCase.Status);
-        Assert.Empty(savedCase.Tasks);
+        var completedCase = await GetCaseAsync(client, caseId);
+        Assert.Equal(CaseStatus.GovernanceReview, completedCase.Status);
+        Assert.Equal(GovernanceRole.Gdpr, Assert.Single(completedCase.Tasks).Role);
     }
 
     [Fact]
@@ -372,6 +398,7 @@ public sealed class CaseLifecyclePageWorkflowTests(ProcurementWebApplicationFact
     private sealed class FormComponentActivator : IComponentActivator
     {
         public EditForm? Form { get; private set; }
+        public ArchitectScreening? Screening { get; private set; }
 
         public IComponent CreateInstance(Type componentType)
         {
@@ -379,6 +406,10 @@ public sealed class CaseLifecyclePageWorkflowTests(ProcurementWebApplicationFact
             if (component is EditForm form)
             {
                 Form = form;
+            }
+            else if (component is ArchitectScreening screening)
+            {
+                Screening = screening;
             }
 
             return component;
