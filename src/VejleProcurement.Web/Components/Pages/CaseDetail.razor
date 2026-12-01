@@ -31,8 +31,12 @@
         </section>
 
         <section class="confirmation-card" aria-labelledby="what-next-title">
-            <h2 id="what-next-title">What happens next</h2>
-            @if (_case.NextResponsibleRole is not null)
+            <h2 id="what-next-title">@(_case.Status == CaseStatus.Closed ? "Case outcome" : "What happens next")</h2>
+            @if (_case.Status == CaseStatus.Closed)
+            {
+                <p>This case is closed. No further action is required.</p>
+            }
+            else if (_case.NextResponsibleRole is not null)
             {
                 <p><strong>@WorkflowLabels.RoleText(_case.NextResponsibleRole)</strong> is the next responsible role. There are @_case.OpenTaskCount open governance @TaskCountLabel(_case.OpenTaskCount).</p>
             }

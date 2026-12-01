@@ -70,6 +70,11 @@ public sealed class CaseLifecyclePageWorkflowTests(ProcurementWebApplicationFact
             Assert.Equal(CaseStatus.Submitted, saved.Status);
             Assert.Equal("Æ.B.", saved.ApplicantInitials);
             Assert.Equal(200m, saved.Budget);
+            var submittedPage = await client.GetStringAsync(destination);
+            Assert.Contains("Status: <strong>Submitted</strong>", submittedPage);
+            Assert.Contains("<strong>Architect</strong> is the next responsible role", submittedPage);
+            Assert.Contains("0 open governance tasks", submittedPage);
+            Assert.Contains("Case submitted", submittedPage);
         });
     }
 
@@ -91,7 +96,9 @@ public sealed class CaseLifecyclePageWorkflowTests(ProcurementWebApplicationFact
         Assert.Equal(CaseStatus.WaitingForInformation, (await GetCaseAsync(client, caseId)).Status);
         var casePage = await client.GetStringAsync($"/cases/{caseId}");
         Assert.Contains("Information requested", casePage);
-        Assert.Contains("Waiting for information", casePage);
+        Assert.Contains("Status: <strong>Waiting for information</strong>", casePage);
+        Assert.Contains("<strong>Applicant</strong> is the next responsible role", casePage);
+        Assert.Contains("Mark requested information supplied", casePage);
     }
 
     [Fact]
@@ -108,12 +115,21 @@ public sealed class CaseLifecyclePageWorkflowTests(ProcurementWebApplicationFact
         await InvokeAsync(waitingPage, "MarkInformationSuppliedAsync");
 
         Assert.Equal(CaseStatus.Screening, (await GetCaseAsync(client, waitingCaseId)).Status);
-        Assert.Contains("Information received", await client.GetStringAsync($"/cases/{waitingCaseId}"));
+        var screeningPage = await client.GetStringAsync($"/cases/{waitingCaseId}");
+        Assert.Contains("Status: <strong>Screening</strong>", screeningPage);
+        Assert.Contains("<strong>Architect</strong> is the next responsible role", screeningPage);
+        Assert.Contains("Screening in progress", screeningPage);
+        Assert.Contains("Information received", screeningPage);
 
         var readyCaseId = await CreateReadyToCloseCaseAsync(client, "Case detail close");
         var adminPage = await client.GetStringAsync("/admin");
         Assert.Contains($"/cases/{readyCaseId}", adminPage);
         Assert.Contains("Ready to close", adminPage);
+        var readyCasePage = await client.GetStringAsync($"/cases/{readyCaseId}");
+        Assert.Contains("Status: <strong>Ready to close</strong>", readyCasePage);
+        Assert.Contains("There are no open governance tasks.", readyCasePage);
+        Assert.Contains("Demo Administrator action", readyCasePage);
+        Assert.Contains(">Close case</button>", readyCasePage);
         var readyPage = CreateCaseDetailPage(scope.ServiceProvider, readyCaseId);
 
         await InvokeAsync(readyPage, "CloseCaseAsync");
@@ -123,6 +139,13 @@ public sealed class CaseLifecyclePageWorkflowTests(ProcurementWebApplicationFact
         Assert.Contains("Screening completed", closedPage);
         Assert.Contains("All required tasks completed", closedPage);
         Assert.Contains("Case closed", closedPage);
+        Assert.Contains("Status: <strong>Closed</strong>", closedPage);
+        Assert.Contains("Case outcome", closedPage);
+        Assert.Contains("This case is closed. No further action is required.", closedPage);
+        Assert.DoesNotContain("What happens next", closedPage);
+        Assert.DoesNotContain("ready for the next lifecycle decision", closedPage);
+        Assert.DoesNotContain(">Close case</button>", closedPage);
+        Assert.DoesNotContain("Mark requested information supplied", closedPage);
     }
 
     [Fact]
@@ -131,10 +154,18 @@ public sealed class CaseLifecyclePageWorkflowTests(ProcurementWebApplicationFact
         using var client = factory.CreateClient();
         var caseId = await CreateRoutedCaseAsync(client, "Specialist page request", sensitiveData: "Yes");
         var routedPage = await client.GetStringAsync($"/cases/{caseId}");
-        Assert.Contains("Governance review", routedPage);
-        Assert.Contains("IT Security</strong>", routedPage);
+        Assert.Contains("Status: <strong>Governance review</strong>", routedPage);
+        Assert.Contains("<strong>IT Security</strong> is the next responsible role", routedPage);
+        Assert.Contains("2 open governance tasks", routedPage);
+        Assert.Contains("GDPR review", routedPage);
+        Assert.Contains("Due ", routedPage);
+        Assert.Contains("Screening complete.", routedPage);
+        Assert.Contains("Screening completed", routedPage);
+        Assert.DoesNotContain("Synthetic screening context", routedPage);
         var screeningPage = await client.GetStringAsync($"/cases/{caseId}/screening");
         Assert.Contains("IT Security</strong>", screeningPage);
+        var savedScreening = await client.GetStringAsync($"/api/v1/cases/{caseId}/screening");
+        Assert.Contains("Synthetic screening context", savedScreening);
         var queuePage = await client.GetStringAsync("/tasks");
         Assert.Contains("GDPR review", queuePage);
         Assert.Contains("Complete task", queuePage);
@@ -257,7 +288,7 @@ public sealed class CaseLifecyclePageWorkflowTests(ProcurementWebApplicationFact
         {
             answers = new[]
             {
-                new { questionKey = "processes-personal-data", value = "Yes", comment = (string?)null },
+                new { questionKey = "processes-personal-data", value = "Yes", comment = (string?)"Synthetic screening context" },
                 new { questionKey = "processes-sensitive-data", value = sensitiveData, comment = (string?)null },
                 new { questionKey = "uses-external-supplier", value = "No", comment = (string?)null },
                 new { questionKey = "exceeds-demo-budget-threshold", value = "No", comment = (string?)null }

@@ -113,6 +113,13 @@ public sealed class CaseLifecycleEndpointTests(ProcurementWebApplicationFactory 
         Assert.Contains("Manual coordination required", adminPage);
         Assert.Equal("Admin", manualCoordinationCase.NextResponsibleRole);
 
+        var casePage = await client.GetStringAsync($"/cases/{caseId}");
+        Assert.Contains("Status: <strong>Manual coordination required</strong>", casePage);
+        Assert.Contains("<strong>Admin</strong> is the next responsible role", casePage);
+        Assert.Contains("0 open governance tasks", casePage);
+        Assert.Contains("No demo routing rule matched this screening.", casePage);
+        Assert.DoesNotContain(">Close case</button>", casePage);
+
         var response = await client.PostAsync($"/api/v1/cases/{caseId}/close", null);
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
