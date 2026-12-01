@@ -827,3 +827,10 @@ PASS: `dotnet test -c Release --no-restore -m:1 --nologo` (11 domain, 41 integra
 - Recorded how MA-05 supersedes the FR-06 unmatched path and adds `ManualCoordinationRequired` to the live API. The matrix flags the unsaved-only Draft path, Closed-case wording and gaps in direct persistence, routing and rendered transparency evidence.
 - `dotnet test VejleProcurement.sln --no-restore -c Release -m:1 --disable-build-servers -p:UseSharedCompilation=false -v:minimal` passed (11 domain and 50 integration tests). Both builds, SonarQube Cloud, passive ZAP and CodeRabbit passed on release PR #42.
 - `python3 tools/verify_spec_consistency.py --root .`, all 14 checker tests and `git diff --check` passed. Browser and Compose restart evidence was taken from the existing record. No new browser or Compose restart run was performed.
+
+### 2026-12-01 — FR-01 and MA-07 audit follow-up
+
+- Recorded D-15. Intake is submitted once, and Draft remains transient. Applicants can view submitted cases. Saved drafts, editing submitted intake and reopening cases are outside scope.
+- Changed the Closed case detail to say that no further action is required. Added rendered assertions for all seven user-visible case states, including the closed outcome, Admin's manual coordination, and earlier-deadline IT Security responsibility with screening-answer context omitted from case detail.
+- A first test run found that the completed screening page does not display saved answer context. The regression now checks that the context was saved through the screening API before checking its absence in the case view.
+- `dotnet test VejleProcurement.sln --no-restore -c Release -m:1 --disable-build-servers -p:UseSharedCompilation=false -v:minimal` passed (11 domain and 50 integration tests). The specification consistency checker, its 14 tests and Git whitespace checks passed.
