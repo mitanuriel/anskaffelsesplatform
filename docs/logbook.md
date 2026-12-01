@@ -834,3 +834,10 @@ PASS: `dotnet test -c Release --no-restore -m:1 --nologo` (11 domain, 41 integra
 - Changed the Closed case detail to say that no further action is required. Added rendered assertions for all seven user-visible case states, including the closed outcome, Admin's manual coordination, and earlier-deadline IT Security responsibility with screening-answer context omitted from case detail.
 - A first test run found that the completed screening page does not display saved answer context. The regression now checks that the context was saved through the screening API before checking its absence in the case view.
 - `dotnet test VejleProcurement.sln --no-restore -c Release -m:1 --disable-build-servers -p:UseSharedCompilation=false -v:minimal` passed (11 domain and 50 integration tests). The specification consistency checker, its 14 tests and Git whitespace checks passed.
+
+### 2026-12-01 — FR-03, FR-05 and SA-T15 evidence follow-up
+
+- FR-03 and MA-03: verified that one intake submission stores department/location, supplier, data categories, a fractional budget, and timeline together. A separate case-detail API request reads all five back from the test SQLite database.
+- FR-05: completing screening with only the demo budget rule matched creates one Finance task with its required checklist and assigns Finance as the next responsible role in Governance review.
+- SA-T15: verified the live NuGet and GitHub Actions jobs against `develop`, the four bot proposals and the checks on consolidated PR #41. The linked evidence is in [the static-analysis tasks](../specs/changes/002-static-analysis/tasks.md). SA-T07 remains open for the owner's gate decision.
+- `dotnet test VejleProcurement.sln --no-restore -c Release -m:1 --disable-build-servers -p:UseSharedCompilation=false -v:minimal` passed 11 domain and 51 integration tests. The sandboxed attempt could not bind the test runner's loopback socket. The retry with loopback access passed. The specification checker, its 14 tests and `git diff --check` passed.
