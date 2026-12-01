@@ -47,6 +47,25 @@ The local topology proof is not the feature-pull-request baseline. It verified t
 
 These local observations do not replace the verified remote baseline above.
 
+## Follow-up passive scan — 1 December 2026
+
+[PR #47 passive run](https://github.com/mitanuriel/anskaffelsesplatform/actions/runs/46735573953) scanned commit `883641ac82193a574c112f12da174b4b9c67f05a`. The final image built, the disposable HTTPS target reached readiness, and passive scanning, sensitive-marker review, artifact upload, and cleanup succeeded. The downloaded JSON report contained nine alert references.
+
+| ZAP reference | Instances | Disposition and evidence |
+|---|---:|---|
+| `10055-13`, `10055-4`, `10055-5`, `10055-6` | 0 | Fixed under DA-F01. The report omits the original CSP findings. Integration tests assert one response policy with a fresh nonce matching the generated import map. Chrome verified intake and the same-origin Blazor circuit. |
+| `90004-1`, `90004-2`, `90004-3` | 0 | Fixed under DA-F02. The report omits the original cross-origin header findings. Integration tests assert the resource, embedder, and opener policies. |
+| `10063-1` | 0 | Fixed under DA-F03. The report omits the missing Permissions-Policy finding. Integration tests verify restricted camera and microphone access. |
+| `10021` | 0 | Fixed under DA-F05. The report omits the missing content-type options finding. Integration tests verify `nosniff`. |
+| `10011` | 1 | Open under DA-F04. The finding identifies the ASP.NET antiforgery cookie and awaits the deferred identity, session, and transport design. |
+| `10035-1` | 5 | Accepted for the isolated Development target. The original boundary and rationale for HSTS still apply. |
+| `10027` | 1 | Accepted. The reported text is a reconnect-script comment about reloading the page. |
+| `10109` | 5 | Accepted as informational framework detection. The instances identify the Blazor reconnect modal's Reload link. |
+| `10049-1`, `10015` | 5 each | Accepted. The observed dynamic responses specify `no-store` or `no-cache, no-store, max-age=0`. |
+| `10112` | 1 | Accepted as informational antiforgery detection in the anonymous prototype. |
+| `10049-3` | 4 | Accepted. Long-lived caching applies to fingerprinted JavaScript and CSS assets. |
+| `10031` | 1 | DA-F06 reviewed and accepted as an informational signal. The reported location is the `_handler` field on POST `/cases/new`, with no evidence value. The form name is fixed in `NewCase.razor`. The page uses server-side submission validation and Razor renders the stored case name as literal text. The integration test and Chrome synthetic intake exercise this display path. |
+
 ## Superseded remote evidence
 
 The first feature-pull-request workflow completed the original HTTP topology and uploaded a report, but the PR SonarCloud gate failed on two clear-text internal URL findings and a world-writable report directory. The workflow was changed to the documented self-signed HTTPS target and restricted report ownership.

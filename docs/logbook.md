@@ -835,6 +835,13 @@ PASS: `dotnet test -c Release --no-restore -m:1 --nologo` (11 domain, 41 integra
 - A first test run found that the completed screening page does not display saved answer context. The regression now checks that the context was saved through the screening API before checking its absence in the case view.
 - `dotnet test VejleProcurement.sln --no-restore -c Release -m:1 --disable-build-servers -p:UseSharedCompilation=false -v:minimal` passed (11 domain and 50 integration tests). The specification consistency checker, its 14 tests and Git whitespace checks passed.
 
+### 2026-12-01 — DA-F01–F03 and DA-F05–F06 header and encoding verification
+
+- Reviewed the uncommitted November 25 work in the older `feature/dast-security-headers` checkout. Adapted the approved response headers and output-encoding regression to the current frontend. The root document sends CSP as an HTTP header with a fresh nonce for the generated Blazor import map. The policy permits the same-origin application resources and connection needed by the documented startup flow.
+- `dotnet test VejleProcurement.sln --no-restore -c Release -m:1 --disable-build-servers -p:UseSharedCompilation=false -v:minimal` passed 11 domain and 54 integration tests on the DAST branch's PR #44 base. Tests cover distinct import-map nonces, headers on HTML and JSON responses, and literal rendering of synthetic intake text containing inert markup.
+- The README loopback startup worked against a temporary SQLite database. In Chrome, navigated from the homepage to intake, submitted a synthetic case, saw markup characters displayed as text, and reached the interactive Architect screening form. Chrome logged the Blazor WebSocket connection and no Content Security Policy error during the smoke test.
+- [PR #47 passive run](https://github.com/mitanuriel/anskaffelsesplatform/actions/runs/46735573953) passed final-image build, HTTPS readiness, passive scan, report redaction and upload, and cleanup. The report no longer lists the tracked CSP, cross-origin, Permissions-Policy, or nosniff findings. The form-handler signal remains informational and was dispositioned using the source review and encoding regression. The cookie remains DA-F04. [The triage ledger](../specs/changes/003-dynamic-analysis/zap-triage.md) records all nine report references.
+
 ### 2026-12-01 — FR-03, FR-05 and SA-T15 evidence follow-up
 
 - FR-03 and MA-03: verified that one intake submission stores department/location, supplier, data categories, a fractional budget, and timeline together. A separate case-detail API request reads all five back from the test SQLite database.

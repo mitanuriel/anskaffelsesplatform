@@ -46,7 +46,7 @@ The build order is intentionally visible:
 | Open work | Current status |
 | --- | --- |
 | [002 Static analysis](specs/changes/002-static-analysis/tasks.md) | SA-T07 remains open for the project-specific Sonar gate policy. |
-| [003 Dynamic analysis](specs/changes/003-dynamic-analysis/tasks.md) | DA-F01–F03 and DA-F05–F06 await final passive verification and alert review. DA-F04 awaits an identity and session design. DA-T07–T08 are deferred policy and scope decisions. |
+| [003 Dynamic analysis](specs/changes/003-dynamic-analysis/tasks.md) | DA-F01–F03 and DA-F05–F06 have passive verification and dispositions in the [triage ledger](specs/changes/003-dynamic-analysis/zap-triage.md). DA-F04 awaits an identity and session design. DA-T07–T08 are deferred policy and scope decisions. |
 
 The [consistency matrix](specs/consistency-analysis.md) records longer-term gaps and older external triage.
 

@@ -8,11 +8,16 @@ Tasks are staged to keep runtime scanning safe. Do not configure a scanner, alte
 - [x] DA-T04 Add the independent passive-baseline DAST workflow only after DA-T02 and DA-T03 pass. PR #26 run `45656422735` scanned the commit under test, uploaded its redacted HTML/JSON report, completed unconditional cleanup, and passed alongside the unchanged CI workflow. Local unreachable-target evidence confirms ZAP exit code 3 is visible as a failed DAST result. (DA-01, DA-05 to DA-08, DA-11, DAC-01 to DAC-03)
 - [x] DA-T05 Run the workflow on a feature pull request and record the baseline findings. PR #26 run `45656422735` produced 17 alert references. Each is recorded as an evidence-based DAST-target acceptance or a named follow-up in `zap-triage.md`; no alert is silently ignored. (DA-07, DA-09, DAC-04)
 - [x] DA-T06 Complete the cross-document consistency review after the feature is implemented. Reviewed constitution, dynamic-analysis specification/plan/tasks/triage, README, decision log, CI/DAST workflows, logbook, and consistency analysis after PR #26's green CI, SonarCloud, and DAST evidence. All describe the same independent passive baseline; blocking policy and advanced scan modes remain deferred. (DA-11, DAC-05)
-- [ ] DA-F01 Define and test a Content-Security-Policy compatible with Blazor's runtime requirements, then reassess `10055-13`, `10055-4`, `10055-5`, and `10055-6`. (DA-09)
-- [ ] DA-F02 Decide and test the required Cross-Origin-Embedder/Opener/Resource policies before addressing `90004-1`, `90004-2`, and `90004-3`. (DA-09)
-- [ ] DA-F03 Decide and test a Permissions-Policy before addressing `10063-1`. (DA-09)
+
+## Passive-baseline follow-up
+
+The [triage ledger](zap-triage.md) records the alert dispositions from the [PR #47 passive scan](https://github.com/mitanuriel/anskaffelsesplatform/actions/runs/46735573953).
+
+- [x] DA-F01 Define and test a Content-Security-Policy compatible with Blazor's runtime requirements, then reassess `10055-13`, `10055-4`, `10055-5`, and `10055-6`. The report omits all four CSP references. The integration test checks the fresh nonce and Chrome verified the Blazor circuit. (DA-09)
+- [x] DA-F02 Decide and test the required Cross-Origin-Embedder/Opener/Resource policies before addressing `90004-1`, `90004-2`, and `90004-3`. The report omits all three cross-origin findings. The response tests cover the three policies. (DA-09)
+- [x] DA-F03 Decide and test a Permissions-Policy before addressing `10063-1`. The report omits the finding and integration tests verify the response policy. (DA-09)
 - [ ] DA-F04 Define real authentication/session and antiforgery-cookie transport policy before addressing `10011`. (DA-09)
-- [ ] DA-F05 Decide and test `X-Content-Type-Options` before addressing `10021`. (DA-09)
-- [ ] DA-F06 Review the passive form-handler attribute alert `10031` against the application input/encoding paths. (DA-09)
+- [x] DA-F05 Decide and test `X-Content-Type-Options` before addressing `10021`. The report omits the finding and integration tests verify nosniff. (DA-09)
+- [x] DA-F06 Review the passive form-handler attribute alert `10031` against the application input/encoding paths. The report still emits an informational handler signal. The triage ledger records the accepted disposition with the form-name review and output-encoding evidence. (DA-09)
 - [ ] DA-T07 Propose any merge-blocking DAST policy only after DA-T05 baseline review and explicit owner approval. Check: the proposal names confirmed severities, exceptions, evidence/triage process, reviewer, and merge effect. (DA-09, DA-10)
 - [ ] DA-T08 Consider active, API, or authenticated DAST only through a new approved specification increment. Check: the update defines a safe scope, state-reset plan, test identities or contract inputs, and non-production target. (DA-06)

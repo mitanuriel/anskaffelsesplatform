@@ -161,7 +161,8 @@ Alignment preserves the stated prototype boundaries. UI text and the stakeholder
 |---|---|---|
 | DA-01 to DA-12 | `.github/workflows/dast.yml` is separate from CI and uses an official pinned ZAP image, an internal dedicated Docker network, a fresh unmounted SQLite database, a workflow-generated self-signed HTTPS target, a bounded readiness check, 14-day redacted reports, and unconditional cleanup. It has `contents: read` only and no GitHub secret. PR #26 run `45656422735` completed all DAST stages successfully, and the downloaded artifact passed the sensitive-marker check. | **Delivered and remotely verified; informational alert follow-up remains** |
 | DA-T01 to DA-T06 | Specification, approval, local target/failure-path evidence, remote workflow evidence, alert triage, and cross-document review are recorded. | **Covered** |
-| DA-F01 to DA-F06, DA-T07 to DA-T08 | CSP, cross-origin, permissions, cookie, response-header, and form-handler reviews remain explicit follow-up work. Blocking policy and active/authenticated scans remain deferred. | **Open future scope; no current merge enforcement** |
+| DA-F01–F03, DA-F05–F06 | [PR #47 passive run](https://github.com/mitanuriel/anskaffelsesplatform/actions/runs/46735573953) verifies the response-header fixes. The form-handler signal remains informational with its disposition and encoding evidence recorded in [the triage ledger](changes/003-dynamic-analysis/zap-triage.md). | **Verified and dispositioned.** |
+| DA-F04, DA-T07–T08 | The antiforgery-cookie finding awaits the identity and session design. Blocking policy and broader scanning remain deferred. | **Open future scope.** |
 
 No contradiction was found between the dynamic-analysis specification and the implementation. It is remotely verified as a passive baseline, and it must not be described as a severity-based merge policy or as active/authenticated/production scanning.
 

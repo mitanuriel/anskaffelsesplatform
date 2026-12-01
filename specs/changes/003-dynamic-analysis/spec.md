@@ -49,6 +49,10 @@ As a security reviewer, I want a safe runtime signal without exposing a real env
 - Treat ZAP exit codes `1` (alerts configured as fail) and `2` (warnings) as completed informational baseline results that require triage. Treat exit code `3`, or any other unexpected exit code, as a visible scan-execution failure. This is not a merge-blocking finding policy.
 - Teardown always removes the target container and dedicated network. Removing the target also removes its unmounted disposable SQLite file.
 
+## Approved passive-baseline follow-up
+
+The owner directed the response-header and form-encoding follow-ups on 25 November 2026. DA-F01–F03 and DA-F05 cover a nonce-based Content Security Policy for the Blazor HTML document, same-origin cross-origin policies, a restrictive Permissions-Policy, and `X-Content-Type-Options: nosniff`. DA-F06 covers server-side intake validation and Razor output encoding. The existing passive workflow supplies the fresh report for reviewing each alert disposition. The antiforgery-cookie follow-up (DA-F04) depends on the deferred identity and session design.
+
 ## Out of scope
 
 - Scanning production, a shared development environment, or any endpoint containing real municipal or personal data.
