@@ -103,6 +103,43 @@ public sealed class ScreeningWorkflowEndpointTests(ProcurementWebApplicationFact
     }
 
     [Fact]
+    public async Task Complete_with_only_the_budget_threshold_matching_creates_a_finance_task()
+    {
+        using var client = factory.CreateClient();
+        var caseId = await CreateSubmittedCaseAsync(client);
+
+        var startResponse = await client.PostAsync($"/api/v1/cases/{caseId}/screening/start", null);
+        Assert.Equal(HttpStatusCode.OK, startResponse.StatusCode);
+
+        var saveResponse = await client.PutAsJsonAsync($"/api/v1/cases/{caseId}/screening/answers", new
+        {
+            answers = new[]
+            {
+                new { questionKey = "processes-personal-data", value = "No" },
+                new { questionKey = "processes-sensitive-data", value = "No" },
+                new { questionKey = "uses-external-supplier", value = "No" },
+                new { questionKey = "exceeds-demo-budget-threshold", value = "Yes" }
+            }
+        });
+        Assert.Equal(HttpStatusCode.OK, saveResponse.StatusCode);
+
+        var completeResponse = await client.PostAsync($"/api/v1/cases/{caseId}/screening/complete", null);
+        Assert.Equal(HttpStatusCode.OK, completeResponse.StatusCode);
+
+        var caseDetail = await GetCaseAsync(client, caseId);
+        Assert.Equal(CaseStatus.GovernanceReview, caseDetail.Status);
+        Assert.Equal("Finance", caseDetail.NextResponsibleRole);
+        Assert.Equal(1, caseDetail.OpenTaskCount);
+
+        var task = Assert.Single(caseDetail.Tasks);
+        Assert.Equal(GovernanceRole.Finance, task.Role);
+        Assert.Equal("Finance review", task.Title);
+        var checklistItem = Assert.Single(task.Checklist);
+        Assert.Equal("Confirm funding and budget approval.", checklistItem.Text);
+        Assert.True(checklistItem.IsRequired);
+    }
+
+    [Fact]
     public async Task Complete_with_no_matching_rules_requires_manual_coordination_without_creating_tasks()
     {
         using var client = factory.CreateClient();
