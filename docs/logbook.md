@@ -820,3 +820,10 @@ PASS: `dotnet test -c Release --no-restore -m:1 --nologo` (11 domain, 41 integra
 - Restore, Release build with zero warnings and errors, all 11 domain and 50 integration tests, and the specification checker passed.
 
 - Consolidated the two checked GitHub Actions version bumps into the same dependency PR. `setup-dotnet` uses v6 and `upload-artifact` uses v7. Reran all 61 xUnit tests and all 14 checker tests successfully before the combined CI run.
+
+### 2026-12-01 — Archived MVP and alignment consistency review
+
+- Reviewed GitHub `main` at `650fb0e` and `develop` at `502646d`. Their trees match. Traced every archived FR, AC, MA and MAC to the plan, checked tasks and released evidence in [the consistency analysis and coverage matrix](../specs/consistency-analysis.md).
+- Recorded how MA-05 supersedes the FR-06 unmatched path and adds `ManualCoordinationRequired` to the live API. The matrix flags the unsaved-only Draft path, Closed-case wording and gaps in direct persistence, routing and rendered transparency evidence.
+- `dotnet test VejleProcurement.sln --no-restore -c Release -m:1 --disable-build-servers -p:UseSharedCompilation=false -v:minimal` passed (11 domain and 50 integration tests). Both builds, SonarQube Cloud, passive ZAP and CodeRabbit passed on release PR #42.
+- `python3 tools/verify_spec_consistency.py --root .`, all 14 checker tests and `git diff --check` passed. Browser and Compose restart evidence was taken from the existing record. No new browser or Compose restart run was performed.
