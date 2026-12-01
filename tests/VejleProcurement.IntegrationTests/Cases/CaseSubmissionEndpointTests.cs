@@ -24,20 +24,25 @@ public sealed class CaseSubmissionEndpointTests(ProcurementWebApplicationFactory
     };
 
     [Fact]
-    public async Task Post_with_required_case_details_creates_a_submitted_case()
+    public async Task Post_creates_a_submitted_case_and_round_trips_all_optional_details()
     {
         using var client = factory.CreateClient();
+        const string departmentLocation = "Digitalisation";
+        const string supplier = "Demo supplier";
+        const string dataCategories = "Contact details";
+        const decimal budget = 75000.25m;
+        const string timeline = "Q1";
 
         var response = await client.PostAsJsonAsync("/api/v1/cases", new
         {
             applicantInitials = "EK",
             systemName = "Demo acquisition platform",
             purpose = "Coordinate governance tasks for a proposed SaaS acquisition.",
-            departmentLocation = "Digitalisation",
-            supplier = "Demo supplier",
-            dataCategories = "Contact details",
-            budget = 75000m,
-            timeline = "Q1"
+            departmentLocation,
+            supplier,
+            dataCategories,
+            budget,
+            timeline
         });
 
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
@@ -51,6 +56,14 @@ public sealed class CaseSubmissionEndpointTests(ProcurementWebApplicationFactory
         Assert.Equal(CaseStatus.Submitted, submittedCase.Status);
         Assert.Equal("Architect", submittedCase.NextResponsibleRole);
         Assert.Equal(0, submittedCase.OpenTaskCount);
+
+        var caseDetail = await client.GetFromJsonAsync<CaseDetailDto>($"/api/v1/cases/{submittedCase.Id}", JsonOptions);
+        Assert.NotNull(caseDetail);
+        Assert.Equal(departmentLocation, caseDetail.DepartmentLocation);
+        Assert.Equal(supplier, caseDetail.Supplier);
+        Assert.Equal(dataCategories, caseDetail.DataCategories);
+        Assert.Equal(budget, caseDetail.Budget);
+        Assert.Equal(timeline, caseDetail.Timeline);
 
         using var scope = factory.Services.CreateScope();
         var dbContext = scope.ServiceProvider.GetRequiredService<ProcurementDbContext>();
