@@ -2,7 +2,7 @@
 
 ## Approach
 
-1. Preserve `MA-01` as delivered regression coverage; do not remove the application-shell prototype notice during the frontend redesign.
+1. Retain the completed application-shell work as historical evidence. Apply D-16 by removing the banner and its dedicated styles, then check the Prototype header label and absence of the banner on the existing rendered routes.
 2. Implement the project-defined MVP baseline in `spec.md`; no external Vejle Kommune validation or approval is expected for this exam prototype. Treat the stakeholder transparency need as a presentation need, not a claim about a real-world state model.
 3. For the intake delta, keep validation in `CaseSubmissionService` and its API boundary, then make the Blazor form expose the same field errors. Do not let client validation be the only enforcement.
 4. For optional intake data, verify persistence and render a consistent absence value on the case-detail UI. Do not create placeholder data.
@@ -35,4 +35,4 @@
 - A no-rule result currently has a materially different meaning from manual coordination; implement the specified outcome deliberately and protect it with regression tests.
 - Changing required fields, states, or role behaviour may affect the public API and persisted database. Inspect the migration and data impact before applying a local migration; never apply a shared/production migration.
 - MA-05 adds the additive JSON status value `ManualCoordinationRequired`. Statuses and history statuses are already persisted as strings with sufficient length, so no EF schema migration is required. The change is forward-only: existing `ReadyToClose` records cannot safely be inferred to be no-route cases and are not reclassified. The archived MVP OpenAPI contract remains historical; this active specification and its tests record the live prototype delta.
-- The frontend feature at `specs/archive/006-vejle-frontend/` may redesign navigation and styling, but it must not hide validation, alter workflow results, or remove the MA-01 notice.
+- Preserve visible validation, navigation, and the existing prototype explanations on the relevant screens.

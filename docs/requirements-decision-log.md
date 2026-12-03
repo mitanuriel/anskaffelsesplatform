@@ -37,6 +37,7 @@ The two-page project description defines the required platform and technology st
 | D-13 | Support SQLite only as the persistence provider for this course prototype. | Resolves C-09 by making the actual EF Core SQLite implementation the declared prototype boundary. SQL Server portability, provider configuration, and migration compatibility require a separate approved and verified increment. |
 | D-14 | Add a deterministic, offline consistency gate to the existing CI workflow. It validates declared structural specification relationships and fails the workflow on violations. | The owner approved this quality gate for push, pull-request, and manual workflow runs. It uses no AI, secret, token, external service, or Sonar-policy change, and it does not replace human semantic consistency review. |
 | D-15 | Keep FR-01 as a single submission. The intake form holds unsaved data, and the domain's Draft state is transient. Applicants can view submitted cases. Saving and reopening an unsubmitted draft, editing submitted intake details, and reopening a case are outside the course MVP. | Owner clarification on 1 December 2026. The existing information-request response remains part of FR-014. |
+| D-16 | Remove the shared prototype boundary banner. Keep the compact Prototype label in the header and the existing explanations on the screens that use demo personas or seeded rules. | Owner request on 3 December 2026. Updates the presentation required by MA-01 and MAC-01. |
 
 ## Open questions to validate later
 

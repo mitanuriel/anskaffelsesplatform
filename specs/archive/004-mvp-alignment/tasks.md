@@ -25,3 +25,7 @@
 - [x] MA-T15 Reproduce the failed partial save and identify why the page submits unanswered questions. (MA-09)
 - [x] MA-T16 Save selected answers and their context, place feedback beside the actions, and keep completion gated on every required answer. (MA-09)
 - [x] MA-T17 Verify empty and partial saves, persisted answers and context, incomplete completion, and successful seeded routing. Record the Release suite and browser results in the logbook. (MA-08, MA-09)
+
+## Shared banner removal
+
+- [x] MA-T18 Apply D-16 by removing the shared banner and its styles. Verify the Prototype label and banner absence on the seven rendered routes. (MA-01, MA-08)

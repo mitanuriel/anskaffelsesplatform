@@ -4,7 +4,7 @@
 
 **Original alignment completed.** PR #28 delivered the original 14 tasks to `develop`. PR #31 released the alignment to `main`. The no-match outcome routes to demo Admin for manual coordination. Real administrator and departmental super-user capabilities remain outside this increment. MA-09 records the subsequent partial-screening save correction.
 
-Align the delivered course MVP with the clarified stakeholder needs without presenting prototype assumptions as Vejle Kommune policy. The existing shared prototype notice remains delivered; this increment records the project-defined MVP choices, implementation work, and focused tests that accompany the work. In particular, the stakeholder answers establish a need for case transparency; they do not establish a status vocabulary or transition model.
+Align the delivered course MVP with the clarified stakeholder needs. This increment records the project-defined MVP choices, implementation work, and focused tests. The stakeholder answers establish a need for case transparency. The project defines the demo status vocabulary and transitions. D-16 records the later removal of the shared banner.
 
 ## User story
 
@@ -16,7 +16,7 @@ As a Vejle Kommune stakeholder, I want the MVP to make a case understandable eve
 - Demo personas are presentation-only. A role-oriented screen must not be described as authentication or server-side authorization.
 - No real personal data or municipal rules may be added to the prototype. The local-exam logo boundary is defined in `specs/archive/006-vejle-frontend/`.
 - Existing API, persistence, and workflow behaviour remains unchanged until the associated requirement task is implemented. Every behaviour change requires a requirement-linked test.
-- The shared prototype notice remains accessible text on every route.
+- The shared header identifies the app as a prototype in accessible text.
 
 ## Baseline
 
@@ -54,7 +54,7 @@ The stakeholder answers confirm that the case process should be transparent: a r
 
 | ID | Requirement |
 |---|---|
-| MA-01 | The shared application layout shall state that the prototype uses synthetic data, demo personas are not authentication, and seeded rules are course examples rather than municipal policy. |
+| MA-01 | The shared header shall identify the application as a prototype. Explain demo personas and seeded rules in context on the relevant screens. Omit the separate shared prototype boundary banner (D-16). |
 | MA-02 | The intake shall validate employee initials on both client and server as a required alphabetic identifier. For this MVP, initials may contain letters including `Æ`, `Ø`, and `Å` in either case, with spaces, periods, and hyphens as separators; digits and other punctuation are invalid. System name and purpose remain required, while the other intake fields remain optional. |
 | MA-03 | Department/location, supplier, data categories, budget, and timeline shall remain optional at intake. When a value is absent, the case detail shall consistently present it as not supplied rather than inventing or silently omitting information that is relevant to the reader. |
 | MA-04 | The screening shall continue to use the project-owned seeded demonstration configuration. The MVP must label it as a prototype example and must not claim that its questions, routes, deadlines, or checklists are real-world municipal policy. A configuration-management UI is not required. |
@@ -68,7 +68,7 @@ The stakeholder answers confirm that the case process should be transparent: a r
 
 ### MAC-01 — Visible prototype boundary
 
-Given any application route, when it renders, then the shared prototype notice is visible as accessible text. This is already delivered and remains a regression check.
+Given an application page using the shared layout, when it renders, then the header shows the Prototype label and the separate boundary banner is absent.
 
 ### MAC-02 — Initials and incomplete intake
 

@@ -58,7 +58,6 @@ public sealed partial class CaseNavigationPageTests(ProcurementWebApplicationFac
         Assert.Matches("href=\"/admin\"[^>]*>Admin</a>", await client.GetStringAsync("/"));
         var html = await client.GetStringAsync("/admin");
         Assert.Contains("Demo Administrator workspace", html);
-        Assert.Contains("Demo personas are not authentication", html);
         Assert.Contains("View all cases", html);
     }
 
@@ -70,7 +69,7 @@ public sealed partial class CaseNavigationPageTests(ProcurementWebApplicationFac
     [InlineData("/tasks")]
     [InlineData("/not-found")]
     [InlineData("/Error")]
-    public async Task Shared_layout_renders_the_prototype_notice_on_every_tested_route(string route)
+    public async Task Shared_layout_shows_the_prototype_brand_without_the_banner(string route)
     {
         using var client = factory.CreateClient();
 
@@ -79,10 +78,8 @@ public sealed partial class CaseNavigationPageTests(ProcurementWebApplicationFac
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var page = await response.Content.ReadAsStringAsync();
         Assert.DoesNotContain("alt=\"Vejle Kommune logo\"", page, StringComparison.Ordinal);
-        Assert.Contains("Prototype boundary:", page, StringComparison.Ordinal);
-        Assert.Contains("Synthetic data only.", page, StringComparison.Ordinal);
-        Assert.Contains("Demo personas are not authentication.", page, StringComparison.Ordinal);
-        Assert.Contains("Seeded rules are course examples, not municipal policy.", page, StringComparison.Ordinal);
+        Assert.Matches("IT Agendas <small[^>]*>Prototype</small>", page);
+        Assert.DoesNotContain("app-shell-prototype-notice", page, StringComparison.Ordinal);
     }
 
     [Fact]
