@@ -20,16 +20,28 @@ RUN dotnet build VejleProcurement.sln --no-restore --configuration Release
 FROM build AS tested
 RUN dotnet test VejleProcurement.sln --no-build --no-restore --configuration Release --verbosity minimal -m:1
 
-FROM tested AS publish
-RUN dotnet publish src/VejleProcurement.Web/VejleProcurement.Web.csproj \
-    --no-build \
-    --no-restore \
-    --configuration Release \
-    --output /app/publish
+# A solution-level Release build can leave the Blazor framework static-web-asset
+# manifest incomplete. Refresh the web project's restore metadata after the
+# tested solution build so both Docker runtime targets include that framework asset.
+FROM tested AS web-restored
+RUN dotnet restore src/VejleProcurement.Web/VejleProcurement.Web.csproj --force
+
+FROM web-restored AS web-release
+RUN dotnet clean src/VejleProcurement.Web/VejleProcurement.Web.csproj --configuration Release \
+    && dotnet build src/VejleProcurement.Web/VejleProcurement.Web.csproj \
+        --no-restore \
+        --configuration Release
+
+FROM web-restored AS publish
+RUN dotnet clean src/VejleProcurement.Web/VejleProcurement.Web.csproj --configuration Release \
+    && dotnet publish src/VejleProcurement.Web/VejleProcurement.Web.csproj \
+        --no-restore \
+        --configuration Release \
+        --output /app/publish
 
 # This image is deliberately used by docker compose during local development.
 # Its startup command runs the tests again before starting the web application.
-FROM tested AS development
+FROM web-release AS development
 COPY scripts/container-start.sh /usr/local/bin/container-start
 RUN chmod +x /usr/local/bin/container-start
 ENV ASPNETCORE_ENVIRONMENT=Development
