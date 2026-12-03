@@ -862,3 +862,9 @@ PASS: `dotnet test -c Release --no-restore -m:1 --nologo` (11 domain, 41 integra
 - Applied D-16 by removing the shared prototype boundary banner and its dedicated styles. The header still identifies IT Agendas as a prototype. Recorded the change in MA-01, MAC-01, and MA-T18.
 - The first Release run identified two assertion changes needed by D-16. The branding check now accepts Blazor's scoped attribute, and the Admin test checks the page's own demo workspace copy. The Release rerun passed 11 domain and 56 integration tests, including seven rendered-route checks. The structural checker, its 14 tests, and Git whitespace checks passed.
 - Rebuilt and restarted the local app. The Cases response showed the compact Prototype label and omitted the banner.
+
+### 2026-12-03 — Exam quality policy and security scope
+
+- D-17 records the existing Sonar way gate as the manual feature-merge criterion. Where the coverage condition applies, it uses at least 80% coverage on new code. Overall coverage remains a reported metric. Completed SA-T07 and C-11. The older findings remain in C-12.
+- D-18 defers real login, session design, and cookie-policy changes beyond the exam. DA-F04 continues to track the observed antiforgery-cookie alert. The prototype retains its demonstration personas and existing safeguards.
+- The structural checker, its 14 tests, and Git whitespace checks passed for the documentation changes.

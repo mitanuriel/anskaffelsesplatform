@@ -2,7 +2,7 @@
 
 ## Status and purpose
 
-**Active follow-up.** Coverage and Sonar analysis are running in CI. The initials regex and intake-test findings cleared in release PR #31, which passed at 83.3% new-code coverage. SA-T07 stays open for a repository-specific quality-gate decision. The older findings in the consistency matrix remain separate triage work.
+**Active follow-up.** Coverage and Sonar analysis are running in CI. The initials regex and intake-test findings cleared in release PR #31, which passed at 83.3% new-code coverage. D-17 and SA-T07 record the decision to use the existing Sonar way gate for the exam project. The older findings in the consistency matrix remain separate triage work.
 
 The delivery-quality infrastructure is implemented: CI generates coverage with Coverlet and executes SonarQube Cloud analysis after a successful Release build and full test run. It does not change the procurement workflow. The initial pull-request result in PR #6 proved the integration but measured configuration/documentation lines only.
 
@@ -96,7 +96,6 @@ Given the five Security and Reliability findings in the main-branch baseline, wh
 
 The configuration example includes no credentials. The current Sonar workflow expects `SONAR_TOKEN` from GitHub Actions secrets. Dependabot-triggered workflows receive secrets from the Dependabot secret store. Review this difference before enabling the template and keep the current gate in place. See [GitHub's Dependabot workflow guidance](https://docs.github.com/en/code-security/reference/supply-chain-security/troubleshoot-dependabot/dependabot-on-actions).
 
-## Open implementation decisions
+## Exam quality policy
 
-1. After baseline review, which metrics, if any, should block a feature merge rather than only report information?
-2. Should the first enforcement focus on new code only, overall code, or no threshold until more project history exists?
+D-17 adopts the existing Sonar way gate as the manual feature-merge criterion. Where the coverage condition applies, it requires at least 80% on new code. Report overall coverage as evidence. Let Sonar apply its current handling of small changes. If the gate fails, review the cause, address it and rerun checks before merging. Existing CI and GitHub settings implement the same workflow as before this decision. [Sonar way documentation](https://docs.sonarsource.com/sonarqube-cloud/standards/managing-quality-gates/introduction-to-quality-gates)

@@ -51,7 +51,7 @@ As a security reviewer, I want a safe runtime signal without exposing a real env
 
 ## Approved passive-baseline follow-up
 
-The owner directed the response-header and form-encoding follow-ups on 25 November 2026. DA-F01–F03 and DA-F05 cover a nonce-based Content Security Policy for the Blazor HTML document, same-origin cross-origin policies, a restrictive Permissions-Policy, and `X-Content-Type-Options: nosniff`. DA-F06 covers server-side intake validation and Razor output encoding. The existing passive workflow supplies the fresh report for reviewing each alert disposition. The antiforgery-cookie follow-up (DA-F04) depends on the deferred identity and session design.
+The owner directed the response-header and form-encoding follow-ups on 25 November 2026. DA-F01–F03 and DA-F05 cover a nonce-based Content Security Policy for the Blazor HTML document, same-origin cross-origin policies, a restrictive Permissions-Policy, and `X-Content-Type-Options: nosniff`. DA-F06 covers server-side intake validation and Razor output encoding. The existing passive workflow supplies the fresh report for reviewing each alert disposition. D-18 defers real login, session design and antiforgery-cookie policy changes beyond the exam. DA-F04 tracks the existing finding for a future project with real users.
 
 ## Out of scope
 

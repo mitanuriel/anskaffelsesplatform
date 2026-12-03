@@ -39,6 +39,9 @@ The two-page project description defines the required platform and technology st
 | D-15 | Keep FR-01 as a single submission. The intake form holds unsaved data, and the domain's Draft state is transient. Applicants can view submitted cases. Saving and reopening an unsubmitted draft, editing submitted intake details, and reopening a case are outside the course MVP. | Owner clarification on 1 December 2026. The existing information-request response remains part of FR-014. |
 | D-16 | Remove the shared prototype boundary banner. Keep the compact Prototype label in the header and the existing explanations on the screens that use demo personas or seeded rules. | Owner request on 3 December 2026. Updates the presentation required by MA-01 and MAC-01. |
 
+| D-17 | Use the existing Sonar way quality gate for exam project review. It checks at least 80% coverage on new code where Sonar applies the condition. | A failed gate pauses feature merge for review and remediation. Overall coverage remains a reported metric. Use Sonar’s existing small-change handling and add no project-specific exceptions or GitHub branch rules. See SA-T07. |
+| D-18 | Keep real login, session design, and antiforgery-cookie policy changes outside the exam prototype. | Demo personas suffice for the synthetic-data walkthrough. ZAP alert `10011` remains recorded under deferred DA-F04. Revisit it if the project moves toward real users. |
+
 ## Open questions to validate later
 
 1. Which exact intake fields are mandatory beyond staff initials?
