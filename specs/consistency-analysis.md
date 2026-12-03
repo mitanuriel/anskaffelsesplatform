@@ -30,11 +30,11 @@ The original C-series register is retained here. The matrices below record the n
 
 ### Task-status overview
 
-| ✅ Resolved implementation tasks | 🔴 Owner decisions required (P1) | 🟠 Follow-up / scope work (P2) | Total tracked items |
+| ✅ Resolved items | 🔴 Owner decisions required (P1) | 🟠 Follow-up / scope work (P2) | Total tracked items |
 |---:|---:|---:|---:|
-| 8 | 1 | 3 | 12 |
+| 9 | 0 | 3 | 12 |
 
-The icons are a visual status key: **✅ Resolved** means the stated remediation is implemented and verified; **🔴 Owner decision required** means implementation would set policy or product scope; **🟠 Follow-up / scope work** means the evidence gap or prototype variance still needs a documented resolution.
+The icons are a visual status key: **✅ Resolved** means the stated remediation or documented decision has been verified; **🔴 Owner decision required** means implementation would set policy or product scope; **🟠 Follow-up / scope work** means the evidence gap or prototype variance still needs a documented resolution.
 
 ### Resolved tasks ✅
 
@@ -48,6 +48,7 @@ The icons are a visual status key: **✅ Resolved** means the stated remediation
 | ✅ | C-07 | Requirement-to-implementation-to-test traceability was not centralised. | Created this canonical matrix and added the deterministic `005` gate for declared structural relationships. | The matrices map requirements to evidence; `tools/verify_spec_consistency.py` checks declared files, headings, identifiers, and references. |
 | ✅ | C-09 | SQL Server was stated as a target while the implementation was SQLite-specific. | The owner declared SQLite the course prototype's sole supported persistence provider in D-13. No SQL Server portability claim remains. | D-13, archived MVP NFR/plan, T-023, README, and logbook agree. |
 | ✅ | C-10 | `WaitingForInformation` existed as an unused enum/API state. | Made the status a reachable workflow state through the Specialist information-request flow. | Specialist information-request integration test passed. |
+| ✅ | C-11 | Record the policy for the observed 80% Sonar new-code condition. | D-17 adopts the existing Sonar way gate as the manual feature-merge criterion. | SA-T07 records scope, small-change handling, and response to a failed gate. |
 
 ### Open policy and follow-up items
 
@@ -55,7 +56,6 @@ The icons are a visual status key: **✅ Resolved** means the stated remediation
 |---|---|---|---|---|---|
 | 🟠 Future scope | C-05 | P2 | **Broader stakeholder need:** 004 delivers demo coordination and leaves the full operating model for a later increment. | Decision-log R-07 requires IT administration and departmental super-user task management. The demo Admin workspace supports manual coordination visibility and case closure. Real configuration, assignment, and departmental super-user workflows remain open. | 004 explicitly limits the exam MVP to demo coordination and closure. Confirm the full R-07 operating model before any production increment. |
 | 🟠 Scope decision | C-08 | P2 | **Broader stakeholder need:** 004 defines seeded rules as the exam MVP boundary. | Decision-log R-03 says configurable dialogue tree; D-03, MVP plan decision 3, and code use EF seed configuration without an admin workflow. The real dialogue tree was not supplied. | Determine ownership and configuration requirements if the project proceeds beyond the exam MVP. |
-| 🔴 Owner decision | C-11 | P1 | **Policy documentation gap:** the observed SonarQube Cloud gate applies an 80% new-code condition. SA-T07 remains open for a repository-specific policy decision. | PR #20 initially failed at 63.0%; follow-up commit `48d495e` passed at 83.5%. PR #31 still used 80%, and PR #42 passed its release check. The external gate settings were outside this audit. | The project owner must either approve and document the 80% threshold (including scope/exceptions/merge effect) or change the external gate through the separate approved configuration process. |
 | 🟠 External triage | C-12 | P2 | **Missing evidence:** the passing follow-up SonarCloud result reports two new issues, but their item-level details were unavailable through the unauthenticated non-main-branch API and the check emitted no annotations. | SonarCloud's passing result for `48d495e` reports “2 New issues”, 0 security hotspots, 83.5% coverage, and 0.0% duplication. The public issue API rejects non-main branch access without organization authorization. | A project owner with SonarCloud access must triage each issue as fixed, accepted with rationale, or follow-up work and record the result. Do not represent this run as zero-new-issue evidence. |
 
 ## Original MVP requirement and coverage matrix
@@ -151,9 +151,9 @@ Alignment preserves the stated prototype boundaries. UI text and the stakeholder
 | SA-01 to SA-03 — coverage and scanner ordering/configuration | `coverlet.runsettings` creates OpenCover reports; CI installs SonarScanner, begins analysis before Release build, runs full tests with coverage, and uploads after tests. PR #20's follow-up analysis passed at 83.5% new-code coverage. Release PR #42 also passed SonarQube Cloud. | **Covered in configuration and recorded runs** |
 | SA-04 and SA-07 — secret and visible failure handling | CI supplies `SONAR_TOKEN` through a GitHub secret environment variable; normal workflow step failure stops the job. No token value is in the reviewed repository. | **Covered in configuration** |
 | SA-05, SA-06, SA-08, SA-10 to SA-13 — external result, baseline, and triage | Baseline/triage records and checked tasks exist. PR #20 initially failed at 63.0% coverage; follow-up `48d495e` passed the gate at 83.5%, but reports two new issues without available item-level triage evidence. | **Gate passed; issue triage pending — C-12** |
-| SA-09 — cross-document consistency | The recorded external SonarQube Cloud gate applied an 80% new-code condition. The repository-specific policy is still open. | **Policy documentation gap — C-11** |
+| SA-09 — cross-document consistency | D-17 records the existing Sonar way gate and its 80% new-code condition for manual feature-merge review. | **Covered — C-11** |
 | SA-14 — cover a changed application path rather than lower a threshold | `NonRelationalStartupTests` exercises the non-relational `EnsureCreatedAsync` startup path. | **Covered in source and full-suite run** |
-| SA-T07 — repository-specific quality threshold | The task to decide repository-specific threshold scope, exceptions and merge effect remains unchecked. | **Open — C-11** |
+| SA-T07 — repository-specific quality threshold | D-17 records new-code scope, existing Sonar small-change handling, and the feature-merge procedure. | **Complete — C-11** |
 | SA-T15 — live Dependabot updates | [NuGet run](https://github.com/mitanuriel/anskaffelsesplatform/actions/runs/46470541062) and [GitHub Actions run](https://github.com/mitanuriel/anskaffelsesplatform/actions/runs/46470541496) succeeded against `develop`. PRs #37–#40 targeted `develop`; [PR #41](https://github.com/mitanuriel/anskaffelsesplatform/pull/41) consolidated the checked updates. | **Covered by live job and PR evidence.** |
 
 ### Dynamic analysis (`specs/changes/003-dynamic-analysis`)
@@ -163,7 +163,7 @@ Alignment preserves the stated prototype boundaries. UI text and the stakeholder
 | DA-01 to DA-12 | `.github/workflows/dast.yml` is separate from CI and uses an official pinned ZAP image, an internal dedicated Docker network, a fresh unmounted SQLite database, a workflow-generated self-signed HTTPS target, a bounded readiness check, 14-day redacted reports, and unconditional cleanup. It has `contents: read` only and no GitHub secret. PR #26 run `45656422735` completed all DAST stages successfully, and the downloaded artifact passed the sensitive-marker check. | **Delivered and remotely verified; informational alert follow-up remains** |
 | DA-T01 to DA-T06 | Specification, approval, local target/failure-path evidence, remote workflow evidence, alert triage, and cross-document review are recorded. | **Covered** |
 | DA-F01–F03, DA-F05–F06 | [PR #47 passive run](https://github.com/mitanuriel/anskaffelsesplatform/actions/runs/46735573953) verifies the response-header fixes. The form-handler signal remains informational with its disposition and encoding evidence recorded in [the triage ledger](changes/003-dynamic-analysis/zap-triage.md). | **Verified and dispositioned.** |
-| DA-F04, DA-T07–T08 | The antiforgery-cookie finding awaits the identity and session design. Blocking policy and broader scanning remain deferred. | **Open future scope.** |
+| DA-F04, DA-T07–T08 | D-18 defers the antiforgery-cookie finding, real login and session design beyond the exam. Blocking policy and broader scanning remain deferred. | **Open future scope.** |
 
 No contradiction was found between the dynamic-analysis specification and the implementation. It is remotely verified as a passive baseline, and it must not be described as a severity-based merge policy or as active/authenticated/production scanning.
 
