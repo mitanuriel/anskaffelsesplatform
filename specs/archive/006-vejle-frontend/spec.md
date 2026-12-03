@@ -38,7 +38,7 @@ The prototype navigation and cards are local product choices, not an adoption of
 - Use existing Blazor, CSS, and test tooling. Adding a UI library, font package, image pipeline, or testing framework requires separate approval.
 - A keyboard user must reach the header and every landing-card destination in a logical order with visible focus.
 - Text, status, errors, and required/optional fields must not be communicated by colour alone.
-- Preserve the `MA-01` shared prototype notice on every route.
+- Preserve the shared prototype notice as part of the original frontend delivery. D-16 later supersedes this banner requirement under MA-01.
 - The frontend remains a demo persona experience; hiding or showing a card is not authorization.
 - For this local, non-deployed exam prototype, use a locally stored official Vejle Kommune logo asset in the header alongside a visible prototype label. Record the asset source and meaningful alternative text. Do not publish, deploy, or present the prototype as an official Vejle Kommune service.
 

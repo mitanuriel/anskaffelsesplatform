@@ -52,11 +52,6 @@
 .site-nav ::deep a:hover,
 .site-nav ::deep a.active { text-decoration: underline; }
 
-.app-shell-prototype-notice {
-    width: min(100% - var(--gutter) * 2, var(--content-width));
-    margin: 1rem auto 0;
-}
-
 .skip-link {
     position: absolute;
     z-index: 2;

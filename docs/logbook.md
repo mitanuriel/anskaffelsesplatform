@@ -856,3 +856,9 @@ PASS: `dotnet test -c Release --no-restore -m:1 --nologo` (11 domain, 41 integra
 - Chrome verified the empty-save guidance, successful partial save, retained answer on reload, blocked incomplete completion, and one GDPR task after finishing the questions. The rendered handler test verified persistence of both the selection and context through a separate SQLite-backed API request, with no governance task created by partial save.
 - `dotnet test VejleProcurement.sln --no-restore -c Release -m:1 --disable-build-servers -p:UseSharedCompilation=false -v:minimal` passed 11 domain and 52 integration tests. The structural checker, its 14 tests and Git whitespace checks passed.
 - The first SonarQube Cloud check reported 67.4% new-code coverage. Extended the rendered test through both save confirmations, rejected incomplete completion, and successful seeded routing. The same Release suite with the CI OpenCover settings passed all 63 tests and covered all 23 changed executable lines in the screening component locally.
+
+### 2026-12-03 — MA-01 shared banner removal
+
+- Applied D-16 by removing the shared prototype boundary banner and its dedicated styles. The header still identifies IT Agendas as a prototype. Recorded the change in MA-01, MAC-01, and MA-T18.
+- The first Release run identified two assertion changes needed by D-16. The branding check now accepts Blazor's scoped attribute, and the Admin test checks the page's own demo workspace copy. The Release rerun passed 11 domain and 56 integration tests, including seven rendered-route checks. The structural checker, its 14 tests, and Git whitespace checks passed.
+- Rebuilt and restarted the local app. The Cases response showed the compact Prototype label and omitted the banner.
