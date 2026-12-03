@@ -39,7 +39,7 @@ This is the chronological evidence log for the AI Spec Driven Development course
 - `specs/archive/mvp/tasks.md`
 - `specs/archive/mvp/contracts/openapi.yaml`
 - `docs/requirements-decision-log.md`
-- `docs/draft-review.md`
+- Initial draft review (superseded by the MVP specification and decision log)
 - `docs/two-day-build-plan.md`
 
 ### 2026-10-26 - Development environment and solution scaffold
@@ -868,3 +868,8 @@ PASS: `dotnet test -c Release --no-restore -m:1 --nologo` (11 domain, 41 integra
 - D-17 records the existing Sonar way gate as the manual feature-merge criterion. Where the coverage condition applies, it uses at least 80% coverage on new code. Overall coverage remains a reported metric. Completed SA-T07 and C-11. The older findings remain in C-12.
 - D-18 defers real login, session design, and cookie-policy changes beyond the exam. DA-F04 continues to track the observed antiforgery-cookie alert. The prototype retains its demonstration personas and existing safeguards.
 - The structural checker, its 14 tests, and Git whitespace checks passed for the documentation changes.
+
+### 2026-12-03 — Examiner README
+
+- Retired the initial draft review after confirming its sole reference was the historical logbook entry. The final scope and evidence are recorded in the MVP specification, decision log and coverage matrix.
+- Shortened the README to the current prototype, a single startup command, a short exam walkthrough and the xUnit command. In a clean source snapshot, `dotnet run` restored and built the app, created a healthy SQLite database with four questions and four routing rules, and served the case overview API. Used port 5187 for the check because the running demo occupied 5087. `dotnet test VejleProcurement.sln` passed all 67 tests. The structural checker, its 14 tests and Git whitespace checks passed.
