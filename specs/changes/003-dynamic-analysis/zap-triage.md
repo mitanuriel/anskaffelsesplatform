@@ -57,7 +57,7 @@ These local observations do not replace the verified remote baseline above.
 | `90004-1`, `90004-2`, `90004-3` | 0 | Fixed under DA-F02. The report omits the original cross-origin header findings. Integration tests assert the resource, embedder, and opener policies. |
 | `10063-1` | 0 | Fixed under DA-F03. The report omits the missing Permissions-Policy finding. Integration tests verify restricted camera and microphone access. |
 | `10021` | 0 | Fixed under DA-F05. The report omits the missing content-type options finding. Integration tests verify `nosniff`. |
-| `10011` | 1 | Open under DA-F04. The finding identifies the ASP.NET antiforgery cookie and awaits the deferred identity, session, and transport design. |
+| `10011` | 1 | Deferred beyond the exam under D-18 and DA-F04. The finding identifies the framework’s antiforgery cookie. Revisit it with identity, session and transport design before real use. |
 | `10035-1` | 5 | Accepted for the isolated Development target. The original boundary and rationale for HSTS still apply. |
 | `10027` | 1 | Accepted. The reported text is a reconnect-script comment about reloading the page. |
 | `10109` | 5 | Accepted as informational framework detection. The instances identify the Blazor reconnect modal's Reload link. |
